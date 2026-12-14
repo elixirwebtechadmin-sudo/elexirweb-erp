@@ -334,17 +334,18 @@
     data.enrollments.push(e); return e;
   }
   function SA_period(school, s) { return { start: iso(d(s.start, school.startMonth, 1)), end: iso(lastDayBefore(d(s.start + 1, school.startMonth, 1))) }; }
-  function promoteSchool(data, school, from, to, r, isPast) {
+  function promoteSchool(data, school, from, to, r, isPast, place) {
     var list = data.enrollments.filter(function (e) { return e.school === school.id && e.session === from.id && e.status === 'Studying'; });
     list.sort(function (a, b) { return a.cls - b.cls || (a.sec < b.sec ? -1 : a.sec > b.sec ? 1 : a.roll - b.roll); });
     var made = 0, roll = {};
     list.forEach(function (e) {
       var st = data.students.filter(function (x) { return x.uid === e.uid; })[0];
       var avg = e.marks ? e.marks.reduce(function (a, b) { return a + b; }, 0) / e.marks.length : 60;
-      if (e.cls >= 10) { e.status = 'Passed out'; st.status = 'Alumni'; return; }
+      var nx = place ? place(e) : (e.cls >= 10 ? null : { cls: e.cls + 1, sec: e.sec });
+      if (!nx) { e.status = 'Passed out'; st.status = 'Alumni'; return; }
       e.status = 'Promoted';
-      var k = (e.cls + 1) + e.sec; roll[k] = (roll[k] || 0) + 1;
-      enroll(data, school, to, st, e.cls + 1, e.sec, roll[k], r, isPast); made++;
+      var k = nx.cls + '|' + nx.sec; roll[k] = (roll[k] || 0) + 1;
+      enroll(data, school, to, st, nx.cls, nx.sec, roll[k], r, isPast); made++;
     });
     return made;
   }
@@ -363,9 +364,67 @@
       }
     });
   }
+
+  /* =====================================================================
+     v3: school configuration — classes & sections (created once) and
+     session-wise activation of sessions, classes and sections
+     school.classes = [{ id, name, order, sections: [{ id, name, capacity }] }]
+     school.sessionSetup = { '2026-2027': { active, activatedOn, classes: { classId: { active, sections: { secId: true|false } } } } }
+     Enrollments keep cls = class order (number) and sec = section name.
+     ===================================================================== */
+  function uidOf(p) { return p + Math.random().toString(36).slice(2, 8); }
+  function buildDefaultConfig(data, school) {
+    if (school.classes && school.sessionSetup) return;
+    var en = (data.enrollments || []).filter(function (e) { return e.school === school.id; });
+    var secs = {};
+    en.forEach(function (e) { (secs[e.cls] = secs[e.cls] || {})[e.sec] = 1; });
+    school.classes = [];
+    for (var c = 1; c <= 10; c++) {
+      var names = Object.keys(secs[c] || {}).sort(); if (!names.length) names = en.length ? ['A', 'B'] : ['A'];
+      school.classes.push({ id: 'c' + c, name: String(c), order: c, sections: names.map(function (n) { return { id: 'c' + c + n, name: n, capacity: 40 }; }) });
+    }
+    school.sessionSetup = {};
+    var t = today(), cur = data.sessions.filter(function (s) { return s.current; })[0];
+    data.sessions.forEach(function (s) {
+      var has = en.some(function (e) { return e.session === s.id; });
+      var p = SA_period(school, s), running = parse(p.start) <= t && parse(p.end) >= parse(school.joined);
+      var on = has || (running && s === cur) || (running && !en.length && s === cur);
+      school.sessionSetup[s.id] = { active: !!on, activatedOn: on ? p.start : '', classes: on ? allClassesOn(school) : {} };
+    });
+  }
+  function allClassesOn(school) {
+    var o = {};
+    school.classes.forEach(function (c) { var sx = {}; c.sections.forEach(function (x) { sx[x.id] = true; }); o[c.id] = { active: true, sections: sx }; });
+    return o;
+  }
+  function setupOf(school, sessionId) {
+    var st = school.sessionSetup[sessionId];
+    if (!st) { st = school.sessionSetup[sessionId] = { active: false, activatedOn: '', classes: {} }; }
+    school.classes.forEach(function (c) {
+      if (!st.classes[c.id]) st.classes[c.id] = { active: false, sections: {} };
+      c.sections.forEach(function (x) { if (st.classes[c.id].sections[x.id] === undefined) st.classes[c.id].sections[x.id] = false; });
+    });
+    return st;
+  }
+  function classByOrder(school, order) { return (school.classes || []).filter(function (c) { return c.order === +order; })[0] || null; }
+  /* classes running in a session, in order, each with its running sections */
+  function activeClasses(school, sessionId) {
+    var st = setupOf(school, sessionId);
+    return school.classes.slice().sort(function (a, b) { return a.order - b.order; }).filter(function (c) { return st.classes[c.id].active; }).map(function (c) {
+      return { id: c.id, name: c.name, order: c.order, sections: c.sections.filter(function (x) { return st.classes[c.id].sections[x.id]; }) };
+    });
+  }
+  /* where a student goes on promotion: next running class, same section if it runs, else the first running section */
+  function nextPlacement(school, toSessionId, fromOrder, sec) {
+    var list = activeClasses(school, toSessionId).filter(function (c) { return c.order > fromOrder && c.sections.length; });
+    if (!list.length) return null;
+    var c = list[0], same = c.sections.filter(function (x) { return x.name === sec; })[0];
+    return { cls: c.order, sec: (same || c.sections[0]).name };
+  }
+
   function migrate(data) {
     if (!data.packages) data.packages = JSON.parse(JSON.stringify(DEFAULT_PACKAGES));
-    if (data.meta.version >= 2) return;
+    if (data.meta.version < 2) {
     data.meta.uidSeq = data.meta.uidSeq || 0; data.meta.yidSeq = data.meta.yidSeq || {}; data.meta.admSeq = data.meta.admSeq || {};
     data.schools.forEach(function (s, i) {
       if (!s.code) s.code = makeCode(data, s.name, s.id);
@@ -386,6 +445,8 @@
     data.students = data.students || []; data.enrollments = data.enrollments || [];
     data.schools.slice(0, 5).forEach(function (s) { seedStudents(data, s); });
     data.meta.version = 2;
+    }
+    if (data.meta.version < 3) { data.schools.forEach(function (s) { buildDefaultConfig(data, s); }); data.meta.version = 3; }
   }
 
   /* ---------- load / save ---------- */
@@ -449,6 +510,7 @@
         history: [{ at: iso(today()), text: 'School added with session ' + MONTHS[+o.startMonth] + ' – ' + MONTHS[endMonthOf(+o.startMonth)] + (o.fromLead ? ' (converted from lead ' + o.fromLead + ')' : '') }]
       };
       data.schools.push(s);
+      buildDefaultConfig(data, s);
       var created = generate(data, today());
       log('School ' + s.name + ' added' + (created.length ? ' and first receipt ' + created[0].no + ' generated' : ''));
       save(); return { school: s, receipts: created };
@@ -614,6 +676,10 @@
       return { student: st, enrollment: e || all[all.length - 1], all: all, matchedBy: e ? 'yearly' : (st.uid.toUpperCase() === q ? 'uid' : 'adm') };
     },
     addStudent: function (schoolId, sessionId, o) {
+      var sc0 = SA.config(schoolId);
+      if (!setupOf(sc0, sessionId).active) throw new Error('Session ' + sessionId + ' is not active for this school. Activate it in School Configuration first.');
+      var ac = activeClasses(sc0, sessionId).filter(function (c) { return c.order === +o.cls; })[0];
+      if (!ac || !ac.sections.some(function (x) { return x.name === o.sec; })) throw new Error('Class ' + SA.className(schoolId, o.cls) + '-' + o.sec + ' is not running in ' + sessionId + '.');
       var school = byId(data.schools, schoolId), s = byId(data.sessions, sessionId), r = rng(schoolId + Date.now());
       var st = newStudent(data, school, r, +o.cls, iso(today()));
       st.name = o.name; st.gender = o.gender || st.gender; if (o.dob) st.dob = o.dob; if (o.guardian) st.guardian = o.guardian; if (o.phone) st.phone = o.phone;
@@ -622,14 +688,105 @@
       log('Student ' + st.name + ' added to ' + school.code + ' as ' + e.yid); save(); return { student: st, enrollment: e };
     },
     canPromote: function (schoolId, fromId, toId) {
-      return SA.roster(schoolId, fromId).some(function (e) { return e.status === 'Studying'; }) && !SA.roster(schoolId, toId).length;
+      return SA.isSessionActive(schoolId, toId) && SA.roster(schoolId, fromId).some(function (e) { return e.status === 'Studying'; }) && !SA.roster(schoolId, toId).length;
     },
     promote: function (schoolId, fromId, toId) {
       var school = byId(data.schools, schoolId), from = byId(data.sessions, fromId), to = byId(data.sessions, toId);
       if (SA.roster(schoolId, toId).length) throw new Error(toId + ' already has students for this school.');
-      var n = promoteSchool(data, school, from, to, rng(schoolId + toId), false);
+      if (!SA.isSessionActive(schoolId, toId)) throw new Error('Activate ' + toId + ' for this school in School Configuration first.');
+      SA.config(schoolId);
+      var n = promoteSchool(data, school, from, to, rng(schoolId + toId), false, function (e) { return nextPlacement(school, toId, e.cls, e.sec); });
       data.enrollments.filter(function (e) { return e.school === schoolId && e.session === toId; }).forEach(function (e) { e.marks = null; e.fee.paid = 0; e.fee.pays = []; });
       log(n + ' students of ' + school.code + ' promoted to ' + toId + ' with new Student IDs'); save(); return n;
+    },
+    /* ---------- school configuration: classes once, sessions/classes/sections per session ---------- */
+    config: function (schoolId) { var s = byId(data.schools, schoolId); buildDefaultConfig(data, s); return s; },
+    classes: function (schoolId) { var s = SA.config(schoolId); return s.classes.slice().sort(function (a, b) { return a.order - b.order; }); },
+    className: function (schoolId, order) { var s = byId(data.schools, schoolId); var c = s && s.classes ? classByOrder(s, order) : null; return c ? c.name : String(order); },
+    sessionState: function (schoolId, sessionId) { return setupOf(SA.config(schoolId), sessionId); },
+    isSessionActive: function (schoolId, sessionId) { return !!SA.sessionState(schoolId, sessionId).active; },
+    activeClasses: function (schoolId, sessionId) { return activeClasses(SA.config(schoolId), sessionId); },
+    countIn: function (schoolId, sessionId, cls, sec) { return data.enrollments.filter(function (e) { return e.school === schoolId && e.session === sessionId && (cls === undefined || e.cls === cls) && (sec === undefined || e.sec === sec); }).length; },
+    addClass: function (schoolId, name, position) {
+      var s = SA.config(schoolId); name = String(name).trim();
+      if (!name) throw new Error('Please enter a class name.');
+      if (s.classes.some(function (c) { return c.name.toLowerCase() === name.toLowerCase(); })) throw new Error('Class ' + name + ' already exists.');
+      var orders = s.classes.map(function (c) { return c.order; }), num = parseInt(name, 10);
+      var order = position === 'start' ? Math.min.apply(null, orders.concat([1])) - 1 : (!isNaN(num) && orders.indexOf(num) < 0 ? num : Math.max.apply(null, orders.concat([0])) + 1);
+      var c = { id: uidOf('c'), name: name, order: order, sections: [{ id: uidOf('s'), name: 'A', capacity: 40 }] };
+      s.classes.push(c);
+      // switch it on in sessions that are active and still running or upcoming
+      Object.keys(s.sessionSetup).forEach(function (k) { var st = setupOf(s, k); var se = byId(data.sessions, k); if (st.active && parse(SA_period(s, se).end) >= today()) { st.classes[c.id] = { active: true, sections: {} }; st.classes[c.id].sections[c.sections[0].id] = true; } });
+      s.history.unshift({ at: iso(today()), text: 'Class ' + name + ' created' }); save(); return c;
+    },
+    renameClass: function (schoolId, classId, name) {
+      var s = SA.config(schoolId); name = String(name).trim();
+      if (!name) throw new Error('Please enter a class name.');
+      if (s.classes.some(function (c) { return c.id !== classId && c.name.toLowerCase() === name.toLowerCase(); })) throw new Error('Class ' + name + ' already exists.');
+      byId(s.classes, classId).name = name; save();
+    },
+    moveClass: function (schoolId, classId, dir) {
+      var s = SA.config(schoolId), list = SA.classes(schoolId), i = list.findIndex(function (c) { return c.id === classId; }), j = i + dir;
+      if (j < 0 || j >= list.length) return;
+      var a = list[i], b = list[j];
+      if (data.enrollments.some(function (e) { return e.school === schoolId && (e.cls === a.order || e.cls === b.order); })) throw new Error('Classes that already have students can’t be moved. Their order decides where students are promoted.');
+      var t = a.order; a.order = b.order; b.order = t; save();
+    },
+    removeClass: function (schoolId, classId) {
+      var s = SA.config(schoolId), c = byId(s.classes, classId);
+      if (data.enrollments.some(function (e) { return e.school === schoolId && e.cls === c.order; })) throw new Error('Class ' + c.name + ' has student records, so it can’t be deleted. Switch it off for the sessions where it doesn’t run.');
+      s.classes = s.classes.filter(function (x) { return x.id !== classId; });
+      Object.keys(s.sessionSetup).forEach(function (k) { delete s.sessionSetup[k].classes[classId]; });
+      s.history.unshift({ at: iso(today()), text: 'Class ' + c.name + ' deleted' }); save();
+    },
+    addSection: function (schoolId, classId, name, capacity) {
+      var s = SA.config(schoolId), c = byId(s.classes, classId); name = String(name).trim().toUpperCase();
+      if (!name) throw new Error('Please enter a section name.');
+      if (c.sections.some(function (x) { return x.name === name; })) throw new Error('Section ' + name + ' already exists in class ' + c.name + '.');
+      var x = { id: uidOf('s'), name: name, capacity: +capacity || 40 }; c.sections.push(x);
+      Object.keys(s.sessionSetup).forEach(function (k) { var st = setupOf(s, k); var se = byId(data.sessions, k); if (st.active && st.classes[c.id].active && parse(SA_period(s, se).end) >= today()) st.classes[c.id].sections[x.id] = true; });
+      save(); return x;
+    },
+    updateSection: function (schoolId, classId, secId, capacity) { var c = byId(SA.config(schoolId).classes, classId); byId(c.sections, secId).capacity = +capacity || 0; save(); },
+    removeSection: function (schoolId, classId, secId) {
+      var s = SA.config(schoolId), c = byId(s.classes, classId), x = byId(c.sections, secId);
+      if (data.enrollments.some(function (e) { return e.school === schoolId && e.cls === c.order && e.sec === x.name; })) throw new Error('Section ' + c.name + '-' + x.name + ' has student records, so it can’t be deleted. Switch it off for sessions where it doesn’t run.');
+      if (c.sections.length === 1) throw new Error('A class needs at least one section.');
+      c.sections = c.sections.filter(function (y) { return y.id !== secId; });
+      Object.keys(s.sessionSetup).forEach(function (k) { if (s.sessionSetup[k].classes[c.id]) delete s.sessionSetup[k].classes[c.id].sections[secId]; });
+      save();
+    },
+    /* activate / deactivate a session for one school. Activating copies the latest active session's classes. */
+    setSessionActive: function (schoolId, sessionId, on) {
+      var s = SA.config(schoolId), st = setupOf(s, sessionId);
+      if (on && !Object.keys(st.classes).some(function (k) { return st.classes[k].active; })) {
+        var prev = data.sessions.slice().sort(function (a, b) { return b.start - a.start; }).filter(function (x) { return x.id !== sessionId && s.sessionSetup[x.id] && s.sessionSetup[x.id].active; })[0];
+        st.classes = prev ? JSON.parse(JSON.stringify(setupOf(s, prev.id).classes)) : allClassesOn(s);
+      }
+      st.active = !!on; if (on) st.activatedOn = iso(today());
+      s.history.unshift({ at: iso(today()), text: 'Session ' + sessionId + (on ? ' activated' : ' deactivated') + ' for the school' });
+      log(s.name + ': session ' + sessionId + (on ? ' activated' : ' deactivated')); save(); return st;
+    },
+    setClassActive: function (schoolId, sessionId, classId, on) {
+      var s = SA.config(schoolId), st = setupOf(s, sessionId), c = byId(s.classes, classId);
+      if (!on && SA.countIn(schoolId, sessionId, c.order) > 0) throw new Error('Class ' + c.name + ' has ' + SA.countIn(schoolId, sessionId, c.order) + ' students in ' + sessionId + '. Move them before switching it off.');
+      st.classes[classId].active = !!on;
+      if (on && !c.sections.some(function (x) { return st.classes[classId].sections[x.id]; })) c.sections.forEach(function (x) { st.classes[classId].sections[x.id] = true; });
+      save();
+    },
+    setSectionActive: function (schoolId, sessionId, classId, secId, on) {
+      var s = SA.config(schoolId), st = setupOf(s, sessionId), c = byId(s.classes, classId), x = byId(c.sections, secId);
+      if (!on && SA.countIn(schoolId, sessionId, c.order, x.name) > 0) throw new Error('Section ' + c.name + '-' + x.name + ' has students in ' + sessionId + '. Move them before switching it off.');
+      st.classes[classId].sections[secId] = !!on;
+      if (on) st.classes[classId].active = true;
+      if (!c.sections.some(function (y) { return st.classes[classId].sections[y.id]; })) st.classes[classId].active = false;
+      save();
+    },
+    copySetup: function (schoolId, fromId, toId) {
+      var s = SA.config(schoolId), from = setupOf(s, fromId), to = setupOf(s, toId);
+      var blocked = []; s.classes.forEach(function (c) { c.sections.forEach(function (x) { if (!(from.classes[c.id] && from.classes[c.id].sections[x.id]) && SA.countIn(schoolId, toId, c.order, x.name) > 0) blocked.push(c.name + '-' + x.name); }); });
+      if (blocked.length) throw new Error('These sections have students in ' + toId + ' and would be switched off: ' + blocked.join(', ') + '.');
+      to.classes = JSON.parse(JSON.stringify(from.classes)); save();
     },
     feeFor: feeFor,
     removeLead: function (id) { data.leads = data.leads.filter(function (l) { return l.id !== id; }); save(); }

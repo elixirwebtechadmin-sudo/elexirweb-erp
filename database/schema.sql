@@ -215,7 +215,7 @@ CREATE TABLE classes (
   id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   school_id  INT UNSIGNED NOT NULL,
   name       VARCHAR(20) NOT NULL,                         -- 'Nursery', '1' … '12'
-  sort_order TINYINT NOT NULL,
+  sort_order TINYINT NOT NULL,                             -- promotion order: students move to the next sort_order
   FOREIGN KEY (school_id) REFERENCES schools(id),
   UNIQUE KEY uq_class (school_id, name)
 ) ENGINE=InnoDB;
@@ -230,6 +230,42 @@ CREATE TABLE sections (
   FOREIGN KEY (class_id)  REFERENCES classes(id),
   UNIQUE KEY uq_section (class_id, name),
   INDEX ix_school (school_id)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------------
+-- School configuration: classes & sections are created ONCE (tables above);
+-- each school then switches sessions, classes and sections on/off per session.
+-- ---------------------------------------------------------------------------
+CREATE TABLE school_sessions (                              -- which platform sessions a school runs
+  school_id     INT UNSIGNED      NOT NULL,
+  session_id    SMALLINT UNSIGNED NOT NULL,
+  is_active     TINYINT(1) NOT NULL DEFAULT 0,              -- 0 = closed / read-only, no new admissions
+  activated_on  DATE NULL,
+  deactivated_on DATE NULL,
+  PRIMARY KEY (school_id, session_id),
+  FOREIGN KEY (school_id)  REFERENCES schools(id),
+  FOREIGN KEY (session_id) REFERENCES academic_sessions(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE session_classes (                              -- classes running in a session
+  school_id   INT UNSIGNED      NOT NULL,
+  session_id  SMALLINT UNSIGNED NOT NULL,
+  class_id    INT UNSIGNED      NOT NULL,
+  is_active   TINYINT(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (school_id, session_id, class_id),
+  FOREIGN KEY (school_id, session_id) REFERENCES school_sessions(school_id, session_id),
+  FOREIGN KEY (class_id) REFERENCES classes(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE session_sections (                             -- sections running in a session
+  school_id   INT UNSIGNED      NOT NULL,
+  session_id  SMALLINT UNSIGNED NOT NULL,
+  section_id  INT UNSIGNED      NOT NULL,
+  is_active   TINYINT(1) NOT NULL DEFAULT 1,
+  capacity    SMALLINT UNSIGNED NULL,                       -- NULL = use sections.capacity
+  PRIMARY KEY (school_id, session_id, section_id),
+  FOREIGN KEY (school_id, session_id) REFERENCES school_sessions(school_id, session_id),
+  FOREIGN KEY (section_id) REFERENCES sections(id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE students (                                    -- one row per child, for life

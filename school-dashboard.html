@@ -921,6 +921,9 @@ tbody tr:hover{background:var(--surface-2)}
 (function(){
   if(!window.SA) return;
   var qs=new URLSearchParams(location.search), s=SA.school(qs.get('school'));
+  /* Configuration → Academic Session / Classes & Sections open the School Configuration page */
+  var cfgBase='school-admin/configuration.html'+(s?'?school='+s.id:'');
+  [['Academic Session','sessions'],['Classes & Sections','classes']].forEach(function(m){var a=document.querySelector('#adminNav .nav-sub a[data-title="'+m[0]+'"]');if(a)a.setAttribute('href',cfgBase+'#'+m[1])});
   if(!s) return;
   var role=qs.get('role')==='teacher'?'Teacher':'Admin', esc=EwtUI.escape;
   document.title=s.name+' · '+role+' Dashboard';

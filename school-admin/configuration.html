@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>School Configuration · School ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/ewt-theme.css">
+<link rel="stylesheet" href="../lib/ewt-ui.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ewt-theme')||'light'}catch(e){}</script>
+<style>
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:14px 28px;background:var(--school,#7A4F00);color:#FFF;flex-wrap:wrap}
+.top .lg{width:46px;height:46px;border-radius:14px;background:#FFF;display:grid;place-items:center;overflow:hidden;font-weight:800;color:var(--school)}
+.top .lg img{width:100%;height:100%;object-fit:contain;padding:4px;box-sizing:border-box}
+.top b{font-size:16px} .top small{display:block;font-size:12px;opacity:.85}
+.top .sp{flex:1}
+.top a,.top select{color:#FFF;font-weight:600;font-size:13px;padding:9px 14px;border-radius:11px;background:rgba(255,255,255,.15);border:0;font-family:inherit}
+.top select option{color:#1D1A14}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 80px;display:flex;flex-direction:column;gap:22px}
+.tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:5px;align-self:flex-start;box-shadow:var(--shadow)}
+.tabs button{border:0;background:transparent;padding:11px 18px;border-radius:12px;font:inherit;font-weight:600;font-size:14px;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:8px}
+.tabs button.on{background:linear-gradient(145deg,var(--brand),var(--brand-2));color:#FFF}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.how div{display:flex;gap:12px;padding:14px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+.how b{display:block;color:var(--ink)}
+.how .n{width:30px;height:30px;border-radius:10px;background:var(--gold-soft);color:var(--brand);display:grid;place-items:center;font-weight:800;flex:0 0 auto}
+/* sessions */
+.ses-list{display:flex;flex-direction:column;gap:12px}
+.ses{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 18px;border-radius:20px;background:var(--surface);border:1.5px solid var(--line);box-shadow:var(--shadow)}
+.ses.on{border-color:color-mix(in srgb,var(--c-green) 45%,transparent)}
+.ses .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--bg-2);color:var(--muted);text-align:center;line-height:1.1}
+.ses.on .ic{background:var(--c-green-s);color:var(--c-green)}
+.ses h3{margin:0;font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ses .meta{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:4px}
+.ses .meta b{color:var(--ink)}
+.ses .right{display:flex;align-items:center;gap:12px}
+.tag{font-size:10.5px;font-weight:700;letter-spacing:.05em;padding:3px 9px;border-radius:99px}
+.tag.cur{background:var(--gold);color:#3A2600}.tag.up{background:var(--c-blue-s);color:var(--c-blue)}.tag.past{background:var(--bg-2);color:var(--muted)}
+.switch.big{width:56px;height:32px}.switch.big span::after{width:26px;height:26px}.switch.big input:checked+span::after{transform:translateX(24px)}
+.state{font-size:12.5px;font-weight:700;min-width:62px;text-align:right}
+/* classes master */
+.cls-list{display:flex;flex-direction:column;gap:10px}
+.cls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border-radius:18px;background:var(--surface-2);border:1px solid var(--line)}
+.cls .ord{display:flex;flex-direction:column;gap:2px}
+.cls .ord button{width:28px;height:22px;border-radius:7px;border:1px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center;color:var(--muted)}
+.cls .ord button:disabled{opacity:.35;cursor:default}
+.cls .nm{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cls .nm b{font-size:16px;min-width:70px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 11px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:12.5px;font-weight:600}
+.chip small{font-weight:500;color:var(--muted)}
+.chip button{width:22px;height:22px;border-radius:50%;border:0;background:var(--bg-2);color:var(--muted);cursor:pointer;display:grid;place-items:center;font-size:12px}
+.chip button:hover{background:var(--c-red-s);color:var(--c-red)}
+.chip.add{border-style:dashed;cursor:pointer;padding:5px 11px;color:var(--muted);background:transparent;font-family:inherit}
+.chip.add:hover{border-color:var(--gold);color:var(--ink)}
+/* session matrix */
+.matrix{display:flex;flex-direction:column;gap:8px}
+.mrow{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 14px;border-radius:16px;border:1px solid var(--line);background:var(--surface-2)}
+.mrow.off{opacity:.6}
+.mrow .cn{display:flex;align-items:center;gap:10px;font-weight:700}
+.secs{display:flex;gap:6px;flex-wrap:wrap}
+.sec{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--muted)}
+.sec.on{border-color:var(--c-green);background:var(--c-green-s);color:var(--c-green)}
+.sec small{font-weight:500}
+.sec:disabled{cursor:not-allowed}
+.mcount{font-size:12px;color:var(--muted);white-space:nowrap}
+.mhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mhead .field{min-width:190px}
+.inactive-note{padding:30px 20px;text-align:center;border:2px dashed var(--line);border-radius:20px;color:var(--muted)}
+@media (max-width:900px){.how{grid-template-columns:1fr}.mrow{grid-template-columns:1fr}.ses{grid-template-columns:auto minmax(0,1fr)}.ses .right{grid-column:1/-1;justify-content:space-between}}
+@media (max-width:600px){.top{padding:12px 16px}.wrap{padding:18px 14px 60px}.tabs{align-self:stretch}.tabs button{flex:1;justify-content:center;padding:10px 8px;font-size:13px}.cls{grid-template-columns:auto minmax(0,1fr)}.cls>.acts{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header class="top" id="top"></header>
+<main class="wrap">
+  <section class="page-head" style="align-items:flex-start">
+    <div><h1>School configuration</h1><p id="sub">Create classes once, then choose which sessions, classes and sections run each year.</p></div>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" class="on" aria-selected="true" data-tab="sessions"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Sessions</button>
+    <button role="tab" aria-selected="false" data-tab="classes"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>Classes &amp; sections</button>
+  </div>
+
+  <!-- SESSIONS TAB -->
+  <section id="tab-sessions" style="display:flex;flex-direction:column;gap:18px">
+    <div class="how">
+      <div><span class="n">1</span><span><b>Sessions come from Elexirweb</b>New sessions such as 2027-2028 are added by the platform. You don’t create them here.</span></div>
+      <div><span class="n">2</span><span><b>Activate when you’re ready</b>Switch a session on to start admissions, promotions and attendance for it. It copies last year’s classes.</span></div>
+      <div><span class="n">3</span><span><b>Deactivate to close it</b>A switched-off session is read-only: records stay, but no new students can be added.</span></div>
+    </div>
+    <div class="ses-list" id="sesList"></div>
+  </section>
+
+  <!-- CLASSES TAB -->
+  <section id="tab-classes" style="display:none;flex-direction:column;gap:22px">
+    <div class="card blue">
+      <div class="card-head"><span class="hic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span><h2>Classes &amp; sections<small>Created once for the school. The order decides where students go on promotion.</small></h2>
+        <div class="right" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" id="addFirst">Add class at the start</button><button class="btn btn-brand btn-sm" id="addClass">Add class</button></div></div>
+      <div class="cls-list" id="clsList"></div>
+    </div>
+
+    <div class="card green">
+      <div class="card-head"><span class="hic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14l2 2 4-4"/></svg></span><h2>Running in a session<small>Choose which classes and sections run in each session</small></h2></div>
+      <div class="mhead">
+        <div class="field"><label for="msSession">Session</label><select id="msSession"></select></div>
+        <span class="sp" style="flex:1"></span>
+        <button class="btn btn-ghost btn-sm" id="copyPrev">Copy from previous session</button>
+      </div>
+      <div id="matrix"></div>
+    </div>
+  </section>
+</main>
+
+<script src="../lib/ewt-ui.js"></script>
+<script src="../super-admin/assets/store.js"></script>
+<script>
+(function(){
+  var U=EwtUI, esc=U.escape, $=function(s){return document.querySelector(s)}, $$=function(s){return document.querySelectorAll(s)};
+  var qs=new URLSearchParams(location.search);
+  var login=null; try{login=JSON.parse(localStorage.getItem('ewt-login')||'null')}catch(e){}
+  var schoolId=qs.get('school')||(login&&login.school)||SA.data.schools[0].id;
+  var s=SA.school(schoolId); if(!s){s=SA.data.schools[0];schoolId=s.id}
+  SA.config(schoolId);
+  var cur=SA.currentSession(), today=SA.today();
+  document.documentElement.style.setProperty('--school',s.color);
+  document.title='Configuration · '+s.name;
+  var isSA=!qs.get('school')||qs.get('from')==='sa';
+  $('#top').innerHTML='<span class="lg">'+(s.logo?'<img src="'+s.logo+'" alt="">':esc(s.code))+'</span><span><b>'+esc(s.name)+'</b><small>School configuration · '+esc(s.code)+'</small></span><span class="sp"></span>'+
+    (isSA?'<select id="schoolSwitch" aria-label="Choose school">'+SA.data.schools.map(function(x){return '<option value="'+x.id+'"'+(x.id===schoolId?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select>':'')+
+    '<a href="../school-dashboard.html?school='+schoolId+'">← Dashboard</a>';
+  var sw=$('#schoolSwitch'); if(sw) sw.onchange=function(){location.href='configuration.html?school='+this.value+'&from=sa'+location.hash};
+  $('#sub').textContent=s.name+' · session runs '+SA.MONTHS[s.startMonth]+' → '+SA.MONTHS[SA.endMonthOf(s.startMonth)]+'. Create classes once, then choose which sessions, classes and sections run each year.';
+
+  /* tabs */
+  function tab(t){$$('.tabs button').forEach(function(b){var on=b.dataset.tab===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});$('#tab-sessions').style.display=t==='sessions'?'flex':'none';$('#tab-classes').style.display=t==='classes'?'flex':'none';history.replaceState(null,'','#'+t)}
+  $$('.tabs button').forEach(function(b){b.onclick=function(){tab(b.dataset.tab)}});
+
+  /* ---------- sessions ---------- */
+  function drawSessions(){
+    $('#sesList').innerHTML=SA.data.sessions.slice().reverse().map(function(x){
+      var st=SA.sessionState(schoolId,x.id), p=SA.periodFor(s,x), n=SA.countIn(schoolId,x.id), act=SA.activeClasses(schoolId,x.id);
+      var past=SA.parse(p.end)<today, up=SA.parse(p.start)>today, beforeJoin=SA.parse(p.end)<SA.parse(s.joined);
+      var secCount=act.reduce(function(a,c){return a+c.sections.length},0);
+      return '<article class="ses'+(st.active?' on':'')+'"><span class="ic">'+x.id.slice(2,4)+'–'+x.id.slice(7,9)+'</span>'+
+        '<div><h3>'+x.id+(x.current?' <span class="tag cur">CURRENT</span>':up?' <span class="tag up">UPCOMING</span>':past?' <span class="tag past">PAST</span>':'')+'</h3>'+
+        '<div class="meta"><span>'+SA.fmtMonth(p.start)+' – '+SA.fmtMonth(p.end)+'</span><span><b>'+n+'</b> students</span>'+(st.active?'<span><b>'+act.length+'</b> classes · <b>'+secCount+'</b> sections</span>':'')+(st.active&&st.activatedOn?'<span>Active since '+SA.fmt(st.activatedOn)+'</span>':'')+(beforeJoin?'<span>Before the school joined</span>':'')+'</div></div>'+
+        '<div class="right">'+(st.active?'<button class="btn btn-ghost btn-sm" data-classes="'+x.id+'">Classes</button>':'')+'<span class="state" style="color:var(--c-'+(st.active?'green':'red')+')">'+(st.active?'Active':'Inactive')+'</span><label class="switch big" title="'+(st.active?'Deactivate':'Activate')+' '+x.id+'"><input type="checkbox" data-ses="'+x.id+'"'+(st.active?' checked':'')+(beforeJoin?' disabled':'')+' aria-label="'+x.id+' active"><span></span></label></div></article>';
+    }).join('');
+  }
+  $('#sesList').addEventListener('change',function(e){
+    var i=e.target; if(!i.dataset.ses) return; var id=i.dataset.ses, on=i.checked; i.checked=!on;
+    var n=SA.countIn(schoolId,id), x=SA.byId(SA.data.sessions,id);
+    var msg=on?{type:'question',title:'Activate '+id+'?',text:'Admissions, promotions and attendance can start for '+id+'. Classes and sections are copied from your latest active session. You can change them after.',confirmText:'Activate session'}
+              :{type:'warning',title:'Deactivate '+id+'?',text:(n?'Its '+n+' student records stay safe but become read-only. ':'')+'No new students can be added to '+id+' until you activate it again.'+(x.current?' This is the current session.':''),confirmText:'Deactivate',danger:!!x.current};
+    U.confirm(msg).then(function(ok){if(!ok)return;SA.setSessionActive(schoolId,id,on);drawSessions();fillMs();U.notify.success(id+(on?' is active. Next, check its classes and sections.':' is now inactive.'),{title:on?'Session activated':'Session deactivated',action:on?{label:'Open classes',onClick:function(){openClassesFor(id)}}:null})});
+  });
+  $('#sesList').addEventListener('click',function(e){var b=e.target.closest('[data-classes]');if(b)openClassesFor(b.dataset.classes)});
+  function openClassesFor(id){tab('classes');$('#msSession').value=id;drawMatrix();document.getElementById('matrix').scrollIntoView({behavior:'smooth',block:'start'})}
+
+  /* ---------- classes master ---------- */
+  function drawClasses(){
+    var list=SA.classes(schoolId);
+    $('#clsList').innerHTML=list.map(function(c,i){
+      var any=SA.data.enrollments.some(function(e){return e.school===schoolId&&e.cls===c.order});
+      return '<div class="cls"><div class="ord"><button type="button" data-up="'+c.id+'"'+(i===0?' disabled':'')+' aria-label="Move '+esc(c.name)+' up">▲</button><button type="button" data-down="'+c.id+'"'+(i===list.length-1?' disabled':'')+' aria-label="Move '+esc(c.name)+' down">▼</button></div>'+
+        '<div class="nm"><b>Class '+esc(c.name)+'</b><div class="chips">'+c.sections.map(function(x){return '<span class="chip" title="Capacity '+x.capacity+'">'+esc(x.name)+' <small>'+x.capacity+'</small><button type="button" data-delsec="'+c.id+'|'+x.id+'" aria-label="Delete section '+esc(c.name)+'-'+esc(x.name)+'">✕</button></span>'}).join('')+'<button type="button" class="chip add" data-addsec="'+c.id+'">+ Section</button></div></div>'+
+        '<div class="acts" style="display:flex;gap:6px;justify-content:flex-end"><button class="btn btn-ghost btn-sm" data-ren="'+c.id+'">Rename</button><button class="btn btn-ghost btn-sm" data-del="'+c.id+'" style="color:var(--c-red)"'+(any?' title="Has student records"':'')+'>Delete</button></div></div>';
+    }).join('');
+  }
+  function err(e){U.alert({type:'error',title:'Can’t do that',text:e.message})}
+  $('#clsList').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.up||b.dataset.down){try{SA.moveClass(schoolId,b.dataset.up||b.dataset.down,b.dataset.up?-1:1);drawAll()}catch(x){err(x)}return}
+    if(b.dataset.ren){var c=SA.byId(SA.classes(schoolId),b.dataset.ren);U.prompt({title:'Rename class '+c.name,value:c.name,required:true,confirmText:'Rename'}).then(function(v){if(v==null)return;try{SA.renameClass(schoolId,c.id,v);drawAll();U.notify.success('Renamed to Class '+v)}catch(x){err(x)}});return}
+    if(b.dataset.del){var d=SA.byId(SA.classes(schoolId),b.dataset.del);U.confirm({title:'Delete Class '+d.name+'?',text:'It will be removed from every session. Classes with student records can’t be deleted.',confirmText:'Delete',danger:true}).then(function(ok){if(!ok)return;try{SA.removeClass(schoolId,d.id);drawAll();U.notify.success('Class '+d.name+' deleted')}catch(x){err(x)}});return}
+    if(b.dataset.addsec){var cc=SA.byId(SA.classes(schoolId),b.dataset.addsec);var next=String.fromCharCode(65+cc.sections.length);U.prompt({title:'Add a section to Class '+cc.name,text:'Section name, e.g. '+next+'. Capacity is 40 students; you can change it below.',value:next,required:true,confirmText:'Add section'}).then(function(v){if(v==null)return;try{var x=SA.addSection(schoolId,cc.id,v,40);drawAll();U.notify.success('Section '+cc.name+'-'+x.name+' added and switched on for active sessions')}catch(z){err(z)}});return}
+    if(b.dataset.delsec){var p=b.dataset.delsec.split('|'),c2=SA.byId(SA.classes(schoolId),p[0]),x2=SA.byId(c2.sections,p[1]);U.confirm({title:'Delete section '+c2.name+'-'+x2.name+'?',text:'It will be removed from every session.',confirmText:'Delete',danger:true}).then(function(ok){if(!ok)return;try{SA.removeSection(schoolId,c2.id,x2.id);drawAll();U.notify.success('Section deleted')}catch(z){err(z)}})}
+  });
+  $('#clsList').addEventListener('dblclick',function(e){var ch=e.target.closest('.chip:not(.add)');if(!ch)return;var b=ch.querySelector('[data-delsec]').dataset.delsec.split('|'),c=SA.byId(SA.classes(schoolId),b[0]),x=SA.byId(c.sections,b[1]);U.prompt({title:'Capacity of '+c.name+'-'+x.name,inputType:'number',value:String(x.capacity),required:true,confirmText:'Save'}).then(function(v){if(v==null)return;SA.updateSection(schoolId,c.id,x.id,v);drawAll()})});
+  function addClass(pos){U.prompt({title:pos==='start'?'Add a class at the start':'Add a class',text:pos==='start'?'For example Nursery, LKG or UKG. It goes before the first class.':'For example 11 or 12. Numbers go in number order; other names go at the end.',placeholder:'Class name',required:true,confirmText:'Add class'}).then(function(v){if(v==null)return;try{var c=SA.addClass(schoolId,v,pos);drawAll();U.notify.success('Class '+c.name+' created with section A, and switched on for active sessions that are still running.',{title:'Class added'})}catch(x){err(x)}})}
+  $('#addClass').onclick=function(){addClass()}; $('#addFirst').onclick=function(){addClass('start')};
+
+  /* ---------- session matrix ---------- */
+  function fillMs(){var v=$('#msSession').value;$('#msSession').innerHTML=SA.data.sessions.slice().reverse().map(function(x){var on=SA.isSessionActive(schoolId,x.id);return '<option value="'+x.id+'">'+x.id+(x.current?' (current)':'')+(on?'':' · inactive')+'</option>'}).join('');$('#msSession').value=v||cur.id;drawMatrix()}
+  function drawMatrix(){
+    var sid=$('#msSession').value, st=SA.sessionState(schoolId,sid);
+    var prev=SA.data.sessions.filter(function(x){return x.start===SA.byId(SA.data.sessions,sid).start-1})[0];
+    $('#copyPrev').style.display=st.active&&prev&&SA.isSessionActive(schoolId,prev.id)?'':'none';
+    $('#copyPrev').textContent=prev?'Copy from '+prev.id:'Copy from previous session';
+    if(!st.active){$('#matrix').innerHTML='<div class="inactive-note"><b style="color:var(--ink)">'+sid+' is not active for '+esc(s.name)+'.</b><br>Activate it to choose its classes and sections.<br><br><button class="btn btn-brand btn-sm" id="actNow">Activate '+sid+'</button></div>';$('#actNow').onclick=function(){SA.setSessionActive(schoolId,sid,true);drawAll();U.notify.success(sid+' activated with last year’s classes.')};return}
+    $('#matrix').innerHTML='<div class="matrix">'+SA.classes(schoolId).map(function(c){
+      var cs=st.classes[c.id]||{active:false,sections:{}}, n=SA.countIn(schoolId,sid,c.order);
+      return '<div class="mrow'+(cs.active?'':' off')+'"><div class="cn"><label class="switch" title="Class '+esc(c.name)+' runs in '+sid+'"><input type="checkbox" data-cls="'+c.id+'"'+(cs.active?' checked':'')+' aria-label="Class '+esc(c.name)+' runs in '+sid+'"><span></span></label>Class '+esc(c.name)+'</div>'+
+        '<div class="secs">'+c.sections.map(function(x){var on=!!cs.sections[x.id],k=SA.countIn(schoolId,sid,c.order,x.name);return '<button type="button" class="sec'+(on?' on':'')+'" data-sec="'+c.id+'|'+x.id+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+esc(x.name)+' <small>'+k+'/'+x.capacity+'</small></button>'}).join('')+'</div>'+
+        '<span class="mcount">'+n+' student'+(n===1?'':'s')+'</span></div>';
+    }).join('')+'</div>';
+  }
+  $('#msSession').onchange=drawMatrix;
+  $('#matrix').addEventListener('change',function(e){var i=e.target;if(!i.dataset.cls)return;try{SA.setClassActive(schoolId,$('#msSession').value,i.dataset.cls,i.checked);drawMatrix();drawSessions()}catch(x){i.checked=!i.checked;err(x)}});
+  $('#matrix').addEventListener('click',function(e){var b=e.target.closest('[data-sec]');if(!b)return;var p=b.dataset.sec.split('|'),on=b.getAttribute('aria-pressed')!=='true';try{SA.setSectionActive(schoolId,$('#msSession').value,p[0],p[1],on);drawMatrix();drawSessions()}catch(x){err(x)}});
+  $('#copyPrev').onclick=function(){var sid=$('#msSession').value,prev=SA.data.sessions.filter(function(x){return x.start===SA.byId(SA.data.sessions,sid).start-1})[0];U.confirm({type:'question',title:'Copy classes from '+prev.id+'?',text:'The classes and sections running in '+sid+' will match '+prev.id+'.',confirmText:'Copy'}).then(function(ok){if(!ok)return;try{SA.copySetup(schoolId,prev.id,sid);drawAll();U.notify.success('Copied from '+prev.id)}catch(x){err(x)}})};
+
+  function drawAll(){drawSessions();drawClasses();fillMs()}
+  drawAll();
+  var h=location.hash.slice(1); if(h==='classes') tab('classes');
+})();
+</script>
+</body>
+</html>

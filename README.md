@@ -80,6 +80,16 @@ In this demo the check runs each time a page opens, and the data is saved in the
 
 **Module routing.** Each module (Exam, Fees, Attendance…) opens `modules/{module}/index.html` by default. If a school is set to **Custom** for that module, it opens `schools/{school_name}/{module}/index.html` instead. The school dashboard menu follows this setting automatically and shows a CUSTOM tag. The example included is `schools/sunrise-public-school/exam/`.
 
+## School configuration: classes once, sessions on/off (`school-admin/configuration.html`)
+
+Open it from the school dashboard (Configuration → Academic Session / Classes & Sections), from Super admin → Schools → Configure → "Classes & sessions", or directly at `school-admin/configuration.html?school=SCH101`.
+
+- **Sessions tab**: sessions such as 2027-2028 are added once by Elexirweb (Super admin → Sessions). Each school switches them **active / inactive** for itself. Activating a session copies the last active session's classes and sections. An inactive session is read-only: its records stay, but no admissions or promotions go into it.
+- **Classes & sections tab**: create classes **once** (Nursery … 12, or "Add class at the start"), reorder them (the order is the promotion order), rename them, and add sections with a capacity. A class or section that has student records can't be deleted; switch it off instead.
+- **Running in a session**: per session, switch each class on or off and toggle each section. "Copy from previous" copies last year's setup.
+- **Rules everywhere**: the Students page only offers active sessions and running classes/sections. Promotion needs the next session to be active, and students in the highest running class are marked as passed out.
+- **Database**: `classes`/`sections` (master, created once) plus `school_sessions`, `session_classes` and `session_sections` (per-session on/off). See queries 14–15.
+
 ## Elexirweb UI library (`lib/`)
 
 A small library with no dependencies (no jQuery) that follows the page's theme and dark mode. Add it to any page:

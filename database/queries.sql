@@ -138,3 +138,28 @@ WHERE s.status = 'Active'
   AND DAY(CURDATE()) = 1
   AND MOD(MONTH(CURDATE()) - s.session_start_month + 12, pc.months) = 0
   AND r.id IS NULL;
+
+
+-- 14. School configuration: active sessions and the class/section matrix for one session
+SELECT s.label, ss.is_active, ss.activated_on
+FROM school_sessions ss JOIN academic_sessions s ON s.id = ss.session_id
+WHERE ss.school_id = 1 ORDER BY s.start_year DESC;
+
+SELECT c.name AS class_name, sec.name AS section, sc.is_active AS class_on, xs.is_active AS section_on,
+       COALESCE(xs.capacity, sec.capacity) AS capacity,
+       (SELECT COUNT(*) FROM student_enrollments e
+         WHERE e.school_id = 1 AND e.session_id = 3 AND e.section_id = sec.id) AS students
+FROM classes c
+JOIN sections sec              ON sec.class_id = c.id
+LEFT JOIN session_classes sc   ON sc.class_id = c.id    AND sc.school_id = 1 AND sc.session_id = 3
+LEFT JOIN session_sections xs  ON xs.section_id = sec.id AND xs.school_id = 1 AND xs.session_id = 3
+WHERE c.school_id = 1
+ORDER BY c.sort_order, sec.name;
+
+-- 15. Activate a new session for a school, copying last session's running classes/sections
+INSERT INTO school_sessions (school_id, session_id, is_active, activated_on) VALUES (1, 4, 1, CURDATE())
+  ON DUPLICATE KEY UPDATE is_active = 1, activated_on = CURDATE(), deactivated_on = NULL;
+INSERT IGNORE INTO session_classes (school_id, session_id, class_id, is_active)
+  SELECT school_id, 4, class_id, is_active FROM session_classes WHERE school_id = 1 AND session_id = 3;
+INSERT IGNORE INTO session_sections (school_id, session_id, section_id, is_active, capacity)
+  SELECT school_id, 4, section_id, is_active, capacity FROM session_sections WHERE school_id = 1 AND session_id = 3;

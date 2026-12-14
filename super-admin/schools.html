@@ -81,7 +81,7 @@
         <div class="field full"><label>Brand colour</label><div class="swatches" id="cColors"></div></div>
       </div>
     </details>
-    <a class="btn btn-ghost btn-sm" id="cfgModules" href="modules.html" style="align-self:flex-start">Module setup: Default / Custom →</a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-ghost btn-sm" id="cfgClasses" href="#">Classes &amp; sessions →</a><a class="btn btn-ghost btn-sm" id="cfgModules" href="modules.html">Module setup: Default / Custom →</a></div>
     <div class="field"><label>Session start month</label><div class="months" id="cfgMonths"></div></div>
     <div><div class="cycle" id="cfgCycle"></div><p class="small muted" style="margin:8px 0 0" id="cfgCycleText"></p></div>
     <div class="bill" id="cBill"></div>
@@ -238,6 +238,7 @@ function openCfg(s){
   $('#cCode').value=s.code;$('#cSlug').value=s.slug;$('#cAddress').value=s.address||'';$('#cTagline').value=s.tagline||'';
   $('#cColors').innerHTML=SA.COLORS.map(function(c){return '<button type="button" style="background:'+c+'" class="'+(c===s.color?'on':'')+'" data-c="'+c+'" aria-label="Colour '+c+'"></button>'}).join('');
   $('#cfgModules').href='modules.html?school='+s.id;
+  $('#cfgClasses').href='../school-admin/configuration.html?school='+s.id+'&from=sa';
   $$('#cfgBrand input, #cfgBrand button').forEach(function(i){i.disabled=!canE});
   $('#cfgBrand').open=false;
   $('#cfgMonths').innerHTML=monthsHTML('cm',s.startMonth);
