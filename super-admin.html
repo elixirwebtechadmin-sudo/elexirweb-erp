@@ -527,6 +527,7 @@ tbody tr:hover{background:var(--surface-2)}
   </defs>
 </svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-login" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
   <symbol id="i-building" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5M9 10h.01M15 10h.01M9 13h.01M15 13h.01"/></symbol>
   <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2l10 5-10 5L2 7z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></symbol>
@@ -554,11 +555,14 @@ tbody tr:hover{background:var(--surface-2)}
       <a href="super-admin/schools.html" data-m="schools"><svg class="ico"><use href="#i-building"/></svg>Schools<span class="count" style="background:var(--c-blue)" id="navSchools"></span></a>
       <a href="super-admin/sessions.html" data-m="sessions"><svg class="ico"><use href="#i-cal"/></svg>Sessions</a>
       <a href="super-admin/receipts.html" data-m="receipts"><svg class="ico"><use href="#i-receipt"/></svg>Subscriptions &amp; Receipts<span class="count" id="navOver"></span></a>
+      <a href="super-admin/students.html" data-m="students"><svg class="ico"><use href="#i-cap"/></svg>Students</a>
       <a href="super-admin/packages.html" data-m="packages"><svg class="ico"><use href="#i-layers"/></svg>Packages &amp; Billing</a>
       <div class="nav-label" data-group="leads">Sales</div>
       <a href="super-admin/leads.html" data-m="leads"><svg class="ico"><use href="#i-target"/></svg>Leads</a>
       <div class="nav-label">Admin</div>
+      <a href="super-admin/modules.html" data-m="modules"><svg class="ico"><use href="#i-grid"/></svg>Module types</a>
       <a href="super-admin/users.html" data-m="users"><svg class="ico"><use href="#i-key"/></svg>Users &amp; Roles</a>
+      <a href="login/index.html" data-m="super"><svg class="ico"><use href="#i-login"/></svg>School login page</a>
       <a href="#" data-m="super"><svg class="ico"><use href="#i-help"/></svg>Support Tickets<span class="count">7</span></a>
       <a href="#" data-m="super"><svg class="ico"><use href="#i-gear"/></svg>Platform Settings</a>
     </nav>
@@ -770,9 +774,9 @@ tbody tr:hover{background:var(--surface-2)}
 
 <nav class="bottom-nav" aria-label="Quick navigation">
   <a href="#" class="on"><svg class="ico"><use href="#i-home"/></svg>Home</a>
-  <a href="#schools"><svg class="ico"><use href="#i-building"/></svg>Schools</a>
+  <a href="super-admin/schools.html"><svg class="ico"><use href="#i-building"/></svg>Schools</a>
   <a href="#" class="fab" aria-label="Add school" data-open="addSchool"><span><svg class="ico" style="width:24px;height:24px;stroke-width:2.6"><use href="#i-plus"/></svg></span></a>
-  <a href="#plans"><svg class="ico"><use href="#i-layers"/></svg>Plans</a>
+  <a href="super-admin/packages.html"><svg class="ico"><use href="#i-layers"/></svg>Packages</a>
   <a href="#" id="moreBtn"><svg class="ico"><use href="#i-menu"/></svg>More</a>
 </nav>
 
