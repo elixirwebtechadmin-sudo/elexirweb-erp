@@ -70,6 +70,7 @@ CREATE TABLE schools (
   contracted_students INT UNSIGNED NOT NULL DEFAULT 0,
   session_start_month TINYINT UNSIGNED NOT NULL,           -- 1-12; session ends the month before, 12 months later
   joined_on           DATE NOT NULL,
+  created_by          INT UNSIGNED NULL,                  -- the super admin / BDE user who onboarded the school
   status              ENUM('Active','Suspended') NOT NULL DEFAULT 'Active',
   created_at          TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT chk_start_month CHECK (session_start_month BETWEEN 1 AND 12),
@@ -139,6 +140,9 @@ CREATE TABLE school_modules (
 
 -- ---------------------------------------------------------------------
 -- Users, roles, permissions (platform team AND school staff/parents)
+--   Level 1  platform : users.school_id IS NULL      roles.scope='platform'  (super_admin, accounts, bde, telecaller, support)
+--   Level 2  school   : users.school_id = <school>   roles.scope='school'    (school_admin, teacher, accountant …)
+--   Level 3  family   : users.role = parent/student, linked to children through guardians → student_guardians
 -- ---------------------------------------------------------------------
 CREATE TABLE roles (
   id        SMALLINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -165,16 +169,19 @@ CREATE TABLE users (
   name          VARCHAR(120) NOT NULL,
   email         VARCHAR(150) NULL,
   phone         VARCHAR(20)  NULL,
-  student_id    BIGINT UNSIGNED NULL,                      -- for parent / student logins
   password_hash VARCHAR(255) NOT NULL,
   status        ENUM('Active','Inactive') NOT NULL DEFAULT 'Active',
   last_login_at DATETIME NULL,
+  created_by    INT UNSIGNED NULL,                         -- super admin → school admin → parent chain
   created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (school_id) REFERENCES schools(id),
   FOREIGN KEY (role_id)   REFERENCES roles(id),
+  FOREIGN KEY (created_by) REFERENCES users(id),
   UNIQUE KEY uq_school_email (school_id, email),
   UNIQUE KEY uq_school_phone (school_id, phone)
 ) ENGINE=InnoDB;
+
+ALTER TABLE schools ADD CONSTRAINT fk_school_creator FOREIGN KEY (created_by) REFERENCES users(id);
 
 -- Leads for BDE / telecaller
 CREATE TABLE leads (
@@ -276,13 +283,46 @@ CREATE TABLE students (                                    -- one row per child,
   name          VARCHAR(120) NOT NULL,
   gender        ENUM('Male','Female','Other') NOT NULL,
   dob           DATE NOT NULL,
-  guardian_name VARCHAR(120) NULL,
-  guardian_phone VARCHAR(20) NULL,
   admitted_on   DATE NOT NULL,
   status        ENUM('Active','Left','Alumni') NOT NULL DEFAULT 'Active',
   FOREIGN KEY (school_id) REFERENCES schools(id),
   UNIQUE KEY uq_admission (school_id, admission_no),
   INDEX ix_school_name (school_id, name)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------------
+-- Parents / guardians. One guardian can have several children (siblings),
+-- and a child can have several guardians (mother, father, local guardian).
+-- A guardian gets a parent login by pointing user_id at a users row.
+-- ---------------------------------------------------------------------------
+CREATE TABLE guardians (
+  id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  school_id   INT UNSIGNED NOT NULL,                       -- guardians belong to one school (tenant isolation)
+  user_id     INT UNSIGNED NULL UNIQUE,                    -- parent login; NULL = no app access yet
+  name        VARCHAR(120) NOT NULL,
+  phone       VARCHAR(20)  NOT NULL,                       -- login / OTP number
+  email       VARCHAR(150) NULL,
+  occupation  VARCHAR(80)  NULL,
+  address     VARCHAR(255) NULL,
+  created_by  INT UNSIGNED NULL,                           -- school admin who added them
+  created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (school_id)  REFERENCES schools(id),
+  FOREIGN KEY (user_id)    REFERENCES users(id),
+  FOREIGN KEY (created_by) REFERENCES users(id),
+  UNIQUE KEY uq_school_phone (school_id, phone)            -- same parent is never entered twice in a school
+) ENGINE=InnoDB;
+
+CREATE TABLE student_guardians (
+  student_id    BIGINT UNSIGNED NOT NULL,
+  guardian_id   BIGINT UNSIGNED NOT NULL,
+  relation      ENUM('Father','Mother','Guardian','Grandparent','Other') NOT NULL,
+  is_primary    TINYINT(1) NOT NULL DEFAULT 0,             -- main contact for fees & notices
+  can_pickup    TINYINT(1) NOT NULL DEFAULT 1,
+  gets_alerts   TINYINT(1) NOT NULL DEFAULT 1,             -- SMS / app notifications
+  PRIMARY KEY (student_id, guardian_id),
+  FOREIGN KEY (student_id)  REFERENCES students(id),
+  FOREIGN KEY (guardian_id) REFERENCES guardians(id),
+  INDEX ix_guardian (guardian_id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE student_enrollments (                         -- one row per student per session

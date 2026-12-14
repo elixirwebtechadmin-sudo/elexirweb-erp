@@ -4,7 +4,7 @@
 -- =====================================================================
 
 -- 1. Fetch a student by THIS YEAR's Student ID (e.g. 'SPS2627-0142')
-SELECT st.uid, st.admission_no, st.name, st.gender, st.dob, st.guardian_name, st.guardian_phone,
+SELECT st.uid, st.admission_no, st.name, st.gender, st.dob, g.name AS guardian_name, g.phone AS guardian_phone,
        e.student_yearly_id, e.roll_no, e.status, e.attendance_pct,
        c.name AS class_name, sec.name AS section_name,
        s.id AS school_id, s.code AS school_code, s.name AS school_name,
@@ -15,6 +15,8 @@ JOIN classes c            ON c.id   = e.class_id
 JOIN sections sec         ON sec.id = e.section_id
 JOIN schools s            ON s.id   = e.school_id
 JOIN academic_sessions ses ON ses.id = e.session_id
+LEFT JOIN student_guardians sg ON sg.student_id = st.id AND sg.is_primary = 1
+LEFT JOIN guardians g          ON g.id = sg.guardian_id
 WHERE e.student_yearly_id = :yearly_id;
 
 -- 2. That year's results (subject-wise, per exam)
@@ -163,3 +165,35 @@ INSERT IGNORE INTO session_classes (school_id, session_id, class_id, is_active)
   SELECT school_id, 4, class_id, is_active FROM session_classes WHERE school_id = 1 AND session_id = 3;
 INSERT IGNORE INTO session_sections (school_id, session_id, section_id, is_active, capacity)
   SELECT school_id, 4, section_id, is_active, capacity FROM session_sections WHERE school_id = 1 AND session_id = 3;
+
+
+-- 16. Parent login: all children of the logged-in parent (siblings), with this year's class
+SELECT st.uid, st.name, c.name AS class_name, sec.name AS section, e.student_yearly_id, sg.relation
+FROM guardians g
+JOIN student_guardians sg       ON sg.guardian_id = g.id
+JOIN students st                ON st.id = sg.student_id
+LEFT JOIN student_enrollments e ON e.student_id = st.id
+                               AND e.session_id = (SELECT id FROM academic_sessions WHERE is_current = 1)
+LEFT JOIN classes c             ON c.id = e.class_id
+LEFT JOIN sections sec          ON sec.id = e.section_id
+WHERE g.user_id = :user_id;
+
+-- 17. Can this parent see this student? (check on every parent API call)
+SELECT 1 FROM guardians g JOIN student_guardians sg ON sg.guardian_id = g.id
+WHERE g.user_id = :user_id AND sg.student_id = :student_id;
+
+-- 18. School admin: parents of the school, with children count and app access
+SELECT g.name, g.phone, COUNT(sg.student_id) AS children, (g.user_id IS NOT NULL) AS has_login
+FROM guardians g LEFT JOIN student_guardians sg ON sg.guardian_id = g.id
+WHERE g.school_id = :school_id
+GROUP BY g.id ORDER BY g.name;
+
+-- 19. Super admin: the whole chain per school (admins, parents, students, parent logins)
+SELECT s.code, s.name, cu.name AS onboarded_by,
+       (SELECT COUNT(*) FROM users u JOIN roles r ON r.id = u.role_id
+         WHERE u.school_id = s.id AND r.role_key = 'school_admin')           AS admins,
+       (SELECT COUNT(*) FROM guardians g WHERE g.school_id = s.id)           AS parents,
+       (SELECT COUNT(*) FROM guardians g WHERE g.school_id = s.id AND g.user_id IS NOT NULL) AS parent_logins,
+       (SELECT COUNT(*) FROM students st WHERE st.school_id = s.id AND st.status = 'Active') AS students
+FROM schools s LEFT JOIN users cu ON cu.id = s.created_by
+ORDER BY s.code;

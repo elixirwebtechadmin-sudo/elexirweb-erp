@@ -51,15 +51,37 @@ erDiagram
   roles ||--o{ users : has
   roles ||--o{ role_permissions : allows
   schools ||--o{ users : "staff, parents"
+  users ||--o{ schools : "super admin onboards"
+  schools ||--o{ guardians : has
+  users |o--o| guardians : "parent login"
+  guardians ||--o{ student_guardians : "is parent of"
+  students ||--o{ student_guardians : "has guardians"
+  schools ||--o{ school_sessions : "activates"
   users ||--o{ leads : owns
   leads ||--o{ lead_notes : has
 
   schools { int id PK  varchar code UK  varchar slug UK  varchar logo_url  tinyint session_start_month }
   students { bigint id PK  char uid UK  int school_id FK  varchar admission_no }
+  users { int id PK  int school_id FK "NULL = platform"  smallint role_id FK  int created_by FK }
+  guardians { bigint id PK  int school_id FK  int user_id FK "parent login"  varchar phone }
+  student_guardians { bigint student_id PK  bigint guardian_id PK  enum relation  tinyint is_primary }
   student_enrollments { bigint id PK  varchar student_yearly_id UK  bigint student_id FK  int school_id FK  smallint session_id FK  int class_id FK  int section_id FK  smallint roll_no }
   module_types { smallint id PK  varchar module_key UK }
   school_modules { int school_id PK  smallint module_id PK  enum mode }
 ```
+
+## Super admin → school admin → parents
+
+| Level | Who | How it is stored | What they can see |
+|---|---|---|---|
+| 1. Platform | Super admin, accounts, BDE, telecaller, support | `users.school_id IS NULL`, role scope `platform` | Every school (filtered by role permissions) |
+| 2. School | School admin, teachers, accountant | `users.school_id = <school>`, role scope `school` | Only rows with their `school_id` |
+| 3. Family | Parents / guardians (and students) | `guardians` (school-scoped) with `user_id` → parent login; `student_guardians` links them to children | Only children linked in `student_guardians` |
+
+- **Who created whom:** `schools.created_by` → the super admin/BDE who onboarded the school; `users.created_by` → the super admin who created the school admin, or the school admin who created a parent login; `guardians.created_by` → the school admin who added the parent.
+- **Siblings and two parents:** one guardian can link to many students, and one student to many guardians (`relation`, `is_primary` for fee/notice contact, `can_pickup`, `gets_alerts`).
+- **Parents without the app:** a guardian with `user_id = NULL` is still a contact; giving them a login just creates a `users` row with the `parent` role and fills `user_id`.
+- **Access checks:** school users always filter by their `school_id`; parent requests always pass query 17 first. See queries 16–19.
 
 ## Billing (packages and cycles)
 
