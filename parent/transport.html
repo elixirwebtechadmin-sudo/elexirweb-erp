@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Transport · Parent Portal · Elexirweb Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ewt-theme')||'light'}catch(e){}</script>
+</head>
+<body data-page="transport" data-title="Transport">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="overlay" id="overlay"></div>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <section class="p-hero reveal">
+        <div class="pattern"></div><div class="orb"></div>
+        <div class="hero-row">
+          <div class="hero-av"><svg class="ico" style="width:30px;height:30px"><use href="#i-bus"/></svg></div>
+          <div style="flex:1;min-width:220px">
+            <h1 id="busStatus">Bus is on the way</h1>
+            <p><span id="routeName">Route 7</span> · MH-31-EW-4521 · Drop trip</p>
+            <div class="hero-tags"><span>Live location</span><span id="speed">32 km/h</span><span>Updated just now</span></div>
+          </div>
+          <div class="chip gold" style="min-width:150px;text-align:center;border-radius:18px;padding:14px 18px"><span>Arriving at your stop in</span><b id="eta" style="font-size:26px">12 min</b></div>
+        </div>
+      </section>
+
+      <section class="grid g-main">
+        <div class="card blue reveal" style="animation-delay:.1s">
+          <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-pin"/></svg></span><h2>Live map<small>Sample route — connect your GPS provider</small></h2></div>
+          <div class="map">
+            <svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map of the bus route">
+              <defs><pattern id="g" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="var(--line)" stroke-width="1"/></pattern></defs>
+              <rect width="600" height="260" fill="url(#g)"/>
+              <path d="M0 200 Q150 170 220 120 T420 90 T600 60" fill="none" stroke="var(--line)" stroke-width="22" stroke-linecap="round"/>
+              <path d="M90 40 L120 260" stroke="var(--line)" stroke-width="14"/><path d="M380 0 L360 260" stroke="var(--line)" stroke-width="14"/>
+              <path id="route" d="M40 205 C120 190 160 160 220 125 S330 85 420 92 S520 70 560 58" fill="none" stroke="var(--c-blue)" stroke-width="5" stroke-linecap="round" stroke-dasharray="10 8"/>
+              <g fill="var(--surface)" stroke-width="4"><circle cx="40" cy="205" r="9" stroke="var(--brand)"/><circle cx="220" cy="125" r="8" stroke="var(--c-green)"/><circle cx="420" cy="92" r="8" stroke="var(--c-orange)"/><circle cx="560" cy="58" r="9" stroke="var(--c-red)"/></g>
+              <g id="bus"><circle r="18" fill="var(--gold)" opacity=".3"><animate attributeName="r" values="14;22;14" dur="2s" repeatCount="indefinite"/></circle><circle r="12" fill="var(--gold)" stroke="#FFF" stroke-width="3"/></g>
+              <text x="40" y="232" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="middle">School</text>
+              <text x="560" y="40" font-size="12" font-weight="600" fill="var(--ink)" text-anchor="middle">Your stop</text>
+            </svg>
+          </div>
+          <div class="kv">
+            <div><small>Morning pickup</small><b>7:35 AM</b></div>
+            <div><small>Afternoon drop</small><b>2:55 PM</b></div>
+            <div><small>Your stop</small><b>Shanti Nagar Gate</b></div>
+            <div><small>Transport fee</small><b>₹2,500 / quarter</b></div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:24px">
+          <div class="card green reveal" style="animation-delay:.15s">
+            <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-bus"/></svg></span><h2>Route stops<small>Drop trip · today</small></h2></div>
+            <div class="route">
+              <div class="stop passed"><span class="dot"><svg class="ico" style="width:12px;height:12px;stroke-width:3"><use href="#i-tick"/></svg></span><div class="t"><b>School campus</b><small>Departed</small></div><span class="when">2:35 PM</span></div>
+              <div class="stop passed"><span class="dot"><svg class="ico" style="width:12px;height:12px;stroke-width:3"><use href="#i-tick"/></svg></span><div class="t"><b>Civil Lines</b><small>Departed</small></div><span class="when">2:41 PM</span></div>
+              <div class="stop current"><span class="dot"></span><div class="t"><b>Ram Nagar Square</b><small>Bus is here now</small></div><span class="when">2:46 PM</span></div>
+              <div class="stop"><span class="dot"></span><div class="t"><b>Laxmi Nagar</b><small>Next stop</small></div><span class="when">2:50 PM</span></div>
+              <div class="stop home"><span class="dot"></span><div class="t"><b>Shanti Nagar Gate</b><small>Your stop</small></div><span class="when">2:55 PM</span></div>
+            </div>
+          </div>
+          <div class="card orange reveal" style="animation-delay:.2s">
+            <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-user"/></svg></span><h2>Bus staff</h2></div>
+            <div class="list">
+              <div class="item blue"><span class="ic">RK</span><div class="t"><b>Ramesh Kumar</b><small>Driver · 12 yrs experience</small></div><a class="act" href="tel:+919800000001" aria-label="Call driver"><svg class="ico" style="width:16px;height:16px"><use href="#i-phone"/></svg></a></div>
+              <div class="item purple"><span class="ic">SP</span><div class="t"><b>Sunita Patil</b><small>Bus attendant</small></div><a class="act" href="tel:+919800000002" aria-label="Call attendant"><svg class="ico" style="width:16px;height:16px"><use href="#i-phone"/></svg></a></div>
+            </div>
+            <a class="btn btn-ghost btn-block" href="messages.html"><svg class="ico"><use href="#i-chat"/></svg>Message transport desk</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<nav class="bottom-nav" id="bottomNav" aria-label="Quick navigation"></nav>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+var E=window.EWT, $=function(s){return document.querySelector(s)}, $$=function(s){return document.querySelectorAll(s)};
+var c=E.child();
+$('#routeName').textContent=c.bus;
+var path=document.getElementById('route'), bus=document.getElementById('bus'), L=path.getTotalLength(), t=0.42;
+function place(){var p=path.getPointAtLength(L*t);bus.setAttribute('transform','translate('+p.x+' '+p.y+')')}
+place();
+var eta=12;
+setInterval(function(){
+  t+=0.006; if(t>1){t=0.42;eta=12}
+  place();
+  var e=Math.max(1,Math.round((1-t)/0.58*12));
+  if(e!==eta){eta=e;$('#eta').textContent=eta+' min'}
+  $('#speed').textContent=(26+Math.round(Math.random()*12))+' km/h';
+},1500);
+})();
+</script>
+</body>
+</html>

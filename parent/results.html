@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Exams & Results · Parent Portal · Elexirweb Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ewt-theme')||'light'}catch(e){}</script>
+</head>
+<body data-page="results" data-title="Exams & Results">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="overlay" id="overlay"></div>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <section class="page-head">
+        <div><h1>Exams &amp; Results</h1><p id="sub">Marks, grades and teacher remarks</p></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <div class="field" style="min-width:190px"><label for="exam" class="sr" style="position:absolute;left:-9999px">Exam</label>
+            <select id="exam"><option value="0">Mid-term · Oct 2026</option><option value="1">Unit test 2 · Aug 2026</option><option value="2">Unit test 1 · Jul 2026</option></select></div>
+          <button class="btn btn-brand" onclick="window.print()"><svg class="ico"><use href="#i-download"/></svg>Report card</button>
+        </div>
+      </section>
+
+      <section class="kpis">
+        <div class="kpi purple reveal"><div class="stat-icon"><svg class="ico"><use href="#i-chart"/></svg></div><div class="t"><b id="kPct">0%</b><small>Overall score</small></div></div>
+        <div class="kpi green reveal" style="animation-delay:.05s"><div class="stat-icon"><svg class="ico"><use href="#i-star"/></svg></div><div class="t"><b id="kGrade">—</b><small>Overall grade</small></div></div>
+        <div class="kpi orange reveal" style="animation-delay:.1s"><div class="stat-icon"><svg class="ico"><use href="#i-trophy"/></svg></div><div class="t"><b id="kRank">—</b><small>Class rank</small></div></div>
+        <div class="kpi blue reveal" style="animation-delay:.15s"><div class="stat-icon"><svg class="ico"><use href="#i-book"/></svg></div><div class="t"><b id="kTotal">0</b><small>Total marks</small></div></div>
+      </section>
+
+      <section class="grid g-main">
+        <div class="card blue reveal" style="animation-delay:.2s">
+          <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-book"/></svg></span><h2>Subject-wise marks<small id="examName">Mid-term</small></h2></div>
+          <div class="table-wrap"><table class="marks"><thead><tr><th>Subject</th><th>Marks</th><th>Class avg</th><th>Highest</th><th>Grade</th></tr></thead><tbody id="rows"></tbody></table></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:24px">
+          <div class="card purple reveal" style="animation-delay:.25s">
+            <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-chart"/></svg></span><h2>Compared to class<small>Bar = score · line = class average</small></h2></div>
+            <div class="hbars" id="bars"></div>
+          </div>
+          <div class="card orange reveal" style="animation-delay:.3s">
+            <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-chat"/></svg></span><h2>Teacher’s remarks<small id="remBy">Class teacher</small></h2></div>
+            <p id="remark" style="margin:0;font-size:14px;line-height:1.7;color:var(--ink-2)"></p>
+            <a class="btn btn-ghost" href="messages.html"><svg class="ico"><use href="#i-chat"/></svg>Reply to teacher</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="card green reveal" style="animation-delay:.35s">
+        <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-cal"/></svg></span><h2>Upcoming exams<small>Final term · March 2027</small></h2></div>
+        <div class="grid g-3" style="gap:12px">
+          <div class="item blue"><span class="ic">M</span><div class="t"><b>Mathematics</b><small>Mon, 01 Mar · 9:00 AM</small></div></div>
+          <div class="item green"><span class="ic">S</span><div class="t"><b>Science</b><small>Wed, 03 Mar · 9:00 AM</small></div></div>
+          <div class="item orange"><span class="ic">E</span><div class="t"><b>English</b><small>Fri, 05 Mar · 9:00 AM</small></div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<nav class="bottom-nav" id="bottomNav" aria-label="Quick navigation"></nav>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+var E=window.EWT, $=function(s){return document.querySelector(s)}, $$=function(s){return document.querySelectorAll(s)};
+var c=E.child();
+$('#sub').textContent='Marks, grades and remarks for '+c.first+' · Class '+c.cls;
+var SUBS=['Mathematics','Science','English','Hindi','Social Studies','Computer'];
+var EX=[
+  {name:'Mid-term · Oct 2026',marks:[94,90,88,92,85,99],avg:[71,73,76,79,70,82],hi:[100,98,95,96,93,100],rank:c.rank},
+  {name:'Unit test 2 · Aug 2026',marks:[88,91,84,90,80,95],avg:[69,72,74,77,71,80],hi:[98,97,92,95,90,100],rank:c.rank+2},
+  {name:'Unit test 1 · Jul 2026',marks:[85,86,82,88,78,93],avg:[70,71,73,76,69,79],hi:[97,96,94,94,92,99],rank:c.rank+3}
+];
+if(c.id==='diya'){EX.forEach(function(e){e.marks=e.marks.map(function(m,i){return Math.max(60,m-(i%3)*3-2)})})}
+function grade(m){return m>=91?['A1','green']:m>=81?['A2','green']:m>=71?['B1','blue']:m>=61?['B2','blue']:m>=51?['C1','orange']:['C2','red']}
+var REM={aarav:'Aarav is attentive and participates well in class. His problem-solving in Mathematics is excellent. He should read more English story books to improve his writing.',diya:'Diya is a cheerful and hard-working student. Her handwriting and drawing are very neat. She should practise multiplication tables daily.'};
+function draw(){
+  var e=EX[+$('#exam').value], tot=e.marks.reduce(function(a,b){return a+b},0), pct=tot/(SUBS.length);
+  $('#examName').textContent=e.name; $('#kPct').textContent=pct.toFixed(1)+'%'; $('#kGrade').textContent=grade(pct)[0]; $('#kRank').textContent='#'+e.rank+' of 42'; $('#kTotal').textContent=tot+' / '+SUBS.length*100;
+  $('#rows').innerHTML=SUBS.map(function(s,i){var g=grade(e.marks[i]),m=E.subjects[s];return '<tr><td><div class="who '+m[1]+'"><span>'+m[0]+'</span>'+s+'</div></td><td><b>'+e.marks[i]+'</b> / 100</td><td>'+e.avg[i]+'</td><td>'+e.hi[i]+'</td><td><span class="grade '+g[1]+'">'+g[0]+'</span></td></tr>'}).join('');
+  $('#bars').innerHTML=SUBS.map(function(s,i){return '<div class="hbar"><span>'+s.replace('Social Studies','Social').replace('Mathematics','Maths')+'</span><div class="track"><i style="width:0" data-w="'+e.marks[i]+'"></i><span class="avg" style="left:'+e.avg[i]+'%"></span></div><em>'+e.marks[i]+'</em></div>'}).join('');
+  E.animate();
+}
+$('#remBy').textContent=c.teacher+' · Class teacher';
+$('#remark').textContent=REM[c.id];
+$('#exam').onchange=draw; draw();
+})();
+</script>
+</body>
+</html>

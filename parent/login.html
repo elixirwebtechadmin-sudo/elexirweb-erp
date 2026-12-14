@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign in · Parent Portal · Elexirweb Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ewt-theme')||'light'}catch(e){}</script>
+</head>
+<body data-page="login" data-title="Sign in">
+<div class="auth">
+  <section class="auth-art">
+    <div class="pattern"></div><div class="orb"></div>
+    <div class="brand" style="padding:0"><div class="brand-mark"><svg class="ico" style="width:24px;height:24px"><use href="#i-shield"/></svg></div><div class="brand-name" style="color:#FFF">Elexirweb Tech<small style="color:var(--blue-ink)">PARENT PORTAL</small></div></div>
+    <div>
+      <h1>Stay close to your child’s school day.</h1>
+      <p>Attendance, homework, results, fees and the school bus — all in one place, on any device.</p>
+    </div>
+    <div class="auth-feats">
+      <div><svg class="ico"><use href="#i-check"/></svg>Daily attendance alerts</div>
+      <div><svg class="ico"><use href="#i-card"/></svg>Pay fees online</div>
+      <div><svg class="ico"><use href="#i-chart"/></svg>Results &amp; report cards</div>
+      <div><svg class="ico"><use href="#i-bus"/></svg>Live bus tracking</div>
+    </div>
+  </section>
+  <section class="auth-form">
+    <div class="auth-box">
+      <h2>Welcome back</h2>
+      <p>Sign in to the parent portal</p>
+      <div class="seg" role="tablist" style="align-self:stretch;display:grid;grid-template-columns:1fr 1fr">
+        <button class="on" data-mode="pw" role="tab" aria-selected="true">Password</button>
+        <button data-mode="otp" role="tab" aria-selected="false">Mobile OTP</button>
+      </div>
+
+      <form id="pwForm" style="display:flex;flex-direction:column;gap:16px">
+        <div class="field"><label for="uid">Mobile number or email</label><input id="uid" required autocomplete="username" placeholder="e.g. 98xxxxxx10"></div>
+        <div class="field"><div style="display:flex;justify-content:space-between"><label for="pw">Password</label><a href="#" class="link" style="font-size:12.5px">Forgot password?</a></div><input id="pw" type="password" required autocomplete="current-password" placeholder="Enter password"></div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)"><input type="checkbox" checked style="width:18px;height:18px;accent-color:#7A4F00">Keep me signed in</label>
+        <button class="btn btn-brand btn-block" type="submit" style="height:52px">Sign in<svg class="ico"><use href="#i-chev"/></svg></button>
+      </form>
+
+      <form id="otpForm" style="display:none;flex-direction:column;gap:16px">
+        <div class="field"><label for="mob">Registered mobile number</label><input id="mob" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" required></div>
+        <div id="otpBox" style="display:none;flex-direction:column;gap:8px">
+          <label style="font-size:12.5px;font-weight:600;color:var(--ink-2)">Enter the 6-digit code</label>
+          <div class="otp">
+            <input inputmode="numeric" maxlength="1" aria-label="Digit 1"><input inputmode="numeric" maxlength="1" aria-label="Digit 2"><input inputmode="numeric" maxlength="1" aria-label="Digit 3"><input inputmode="numeric" maxlength="1" aria-label="Digit 4"><input inputmode="numeric" maxlength="1" aria-label="Digit 5"><input inputmode="numeric" maxlength="1" aria-label="Digit 6">
+          </div>
+          <small style="color:var(--muted)">Didn’t get it? <a href="#" class="link" id="resend">Resend code</a></small>
+        </div>
+        <button class="btn btn-brand btn-block" type="submit" style="height:52px" id="otpBtn">Send code</button>
+      </form>
+
+      <p style="margin:0;font-size:12.5px;color:var(--muted);text-align:center">Need access? Contact the school office.<br>Powered by Elexirweb Tech</p>
+    </div>
+  </section>
+</div>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+var E=window.EWT, $=function(s){return document.querySelector(s)}, $$=function(s){return document.querySelectorAll(s)};
+$$('[data-mode]').forEach(function(b){b.onclick=function(){$$('[data-mode]').forEach(function(x){x.classList.remove('on');x.setAttribute('aria-selected','false')});b.classList.add('on');b.setAttribute('aria-selected','true');var otp=b.dataset.mode==='otp';$('#pwForm').style.display=otp?'none':'flex';$('#otpForm').style.display=otp?'flex':'none'}});
+$('#pwForm').onsubmit=function(e){e.preventDefault();location.href='index.html'};
+var sent=false, boxes=$$('.otp input');
+$('#otpForm').onsubmit=function(e){
+  e.preventDefault();
+  if(!sent){ if(!/^\d{10}$/.test($('#mob').value)){$('#mob').setCustomValidity('Enter a 10-digit mobile number');$('#mob').reportValidity();return}
+    sent=true;$('#otpBox').style.display='flex';$('#otpBtn').textContent='Verify & sign in';boxes[0].focus();E.toast('Code sent to your mobile (demo: any 6 digits)');return;}
+  var code=Array.prototype.map.call(boxes,function(b){return b.value}).join('');
+  if(code.length<6){boxes[code.length].focus();return}
+  location.href='index.html';
+};
+$('#mob').oninput=function(){this.setCustomValidity('');this.value=this.value.replace(/\D/g,'')};
+boxes.forEach(function(b,i){
+  b.oninput=function(){b.value=b.value.replace(/\D/g,'');if(b.value&&i<5)boxes[i+1].focus()};
+  b.onkeydown=function(e){if(e.key==='Backspace'&&!b.value&&i>0)boxes[i-1].focus()};
+});
+$('#resend').onclick=function(e){e.preventDefault();E.toast('A new code has been sent')};
+})();
+</script>
+</body>
+</html>

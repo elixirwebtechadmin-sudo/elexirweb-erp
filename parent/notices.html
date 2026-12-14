@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Notices & Events · Parent Portal · Elexirweb Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ewt-theme')||'light'}catch(e){}</script>
+</head>
+<body data-page="notices" data-title="Notices & Events">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="overlay" id="overlay"></div>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <section class="page-head">
+        <div><h1>Notices &amp; Events</h1><p><span id="unread">3</span> unread · updates from school</p></div>
+        <button class="btn btn-ghost" id="markAll"><svg class="ico"><use href="#i-tick"/></svg>Mark all as read</button>
+      </section>
+
+      <div class="filters" id="cats"></div>
+
+      <section class="grid g-main">
+        <div class="list" id="list" style="gap:14px"></div>
+        <div style="display:flex;flex-direction:column;gap:24px">
+          <div class="calendar card reveal" style="padding:20px">
+            <div class="cal-head"><b id="calTitle">December</b></div>
+            <div class="cal-grid" id="calGrid"></div>
+          </div>
+          <div class="card blue reveal" style="animation-delay:.1s">
+            <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-cal"/></svg></span><h2>Holidays<small>Coming up</small></h2></div>
+            <div class="list">
+              <div class="item green"><span class="ic">25</span><div class="t"><b>Christmas</b><small>Friday, 25 Dec</small></div></div>
+              <div class="item green"><span class="ic">24</span><div class="t"><b>Winter break</b><small>24 Dec – 2 Jan</small></div></div>
+              <div class="item purple"><span class="ic">26</span><div class="t"><b>Republic Day</b><small>Tuesday, 26 Jan</small></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<nav class="bottom-nav" id="bottomNav" aria-label="Quick navigation"></nav>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+var E=window.EWT, $=function(s){return document.querySelector(s)}, $$=function(s){return document.querySelectorAll(s)};
+var N=[
+  {d:15,m:'Dec',cat:'Fees',c:'red',t:'Term 3 fee deadline',p:'Please pay Term 3 fees by 15 December to avoid a late fee of ₹500. You can pay online from the Fees page.',when:'2 days ago',unread:true,link:['Pay now','fees.html']},
+  {d:18,m:'Dec',cat:'Events',c:'orange',t:'Annual Sports Day',p:'Students should report at 7:30 AM in house T-shirts. Parents are welcome from 9 AM at the main ground.',when:'3 days ago',unread:true},
+  {d:20,m:'Dec',cat:'Academic',c:'blue',t:'Parent–Teacher Meeting',p:'Meet class and subject teachers between 9 AM and 1 PM to discuss mid-term results.',when:'5 days ago',unread:true},
+  {d:24,m:'Dec',cat:'Holiday',c:'green',t:'Winter break',p:'School will remain closed from 24 December to 2 January. Classes resume on 4 January.',when:'1 week ago'},
+  {d:8,m:'Dec',cat:'Academic',c:'purple',t:'Science exhibition winners',p:'Congratulations to all participants. Certificates will be given in the morning assembly.',when:'1 week ago'},
+  {d:2,m:'Dec',cat:'Events',c:'orange',t:'Inter-house quiz',p:'Quiz finals for classes 6–10 will be held in the auditorium after lunch.',when:'2 weeks ago'}
+];
+var cat='All';
+var cats=['All','Academic','Events','Fees','Holiday'];
+$('#cats').innerHTML=cats.map(function(x){return '<button data-c="'+x+'"'+(x==='All'?' class="on"':'')+'>'+x+'</button>'}).join('');
+$$('#cats button').forEach(function(b){b.onclick=function(){$$('#cats button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');cat=b.dataset.c;draw()}});
+function draw(){
+  var l=N.filter(function(n){return cat==='All'||n.cat===cat});
+  $('#list').innerHTML=l.map(function(n){var i=N.indexOf(n);return '<article class="notice '+n.c+(n.unread?' unread':'')+' reveal" data-i="'+i+'"><div class="date"><b>'+n.d+'</b><small>'+n.m+'</small></div><div class="t"><b>'+n.t+'</b><p>'+n.p+'</p><div class="meta"><span class="pill '+n.c+'">'+n.cat+'</span><span>'+n.when+'</span>'+(n.unread?'<span class="pill orange">New</span>':'')+(n.link?'<a class="link" href="'+n.link[1]+'" style="margin-left:auto">'+n.link[0]+' →</a>':'')+'</div></div></article>'}).join('')||'<div class="card"><div class="empty">No notices in this category.</div></div>';
+  $$('#list .notice').forEach(function(a){a.onclick=function(e){if(e.target.closest('a'))return;N[+a.dataset.i].unread=false;draw()}});
+  $('#unread').textContent=N.filter(function(n){return n.unread}).length;
+}
+$('#markAll').onclick=function(){N.forEach(function(n){n.unread=false});draw();E.toast('All notices marked as read')};
+draw();
+var now=new Date(), y=now.getFullYear(), m=now.getMonth(), ev={15:'var(--c-red)',18:'var(--c-orange)',20:'var(--c-blue)',24:'var(--c-green)',25:'var(--c-green)'};
+var first=new Date(y,m,1), lead=(first.getDay()+6)%7, days=new Date(y,m+1,0).getDate(), h='';
+['M','T','W','T','F','S','S'].forEach(function(x){h+='<span class="dow">'+x+'</span>'});
+for(var i=0;i<lead;i++) h+='<span class="d mute"></span>';
+for(var d=1;d<=days;d++){var e=m===11&&ev[d];h+='<span class="d'+(d===now.getDate()?' today':'')+(e?' ev':'')+'"'+(e?' style="--c:'+e+'"':'')+'>'+d+'</span>'}
+$('#calGrid').innerHTML=h; $('#calTitle').textContent=E.months[m]+' '+y;
+})();
+</script>
+</body>
+</html>

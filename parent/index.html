@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dashboard · Parent Portal · Elexirweb Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ewt-theme')||'light'}catch(e){}</script>
+</head>
+<body data-page="dashboard" data-title="Dashboard">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="overlay" id="overlay"></div>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <section class="p-hero reveal">
+        <div class="pattern"></div><div class="orb"></div>
+        <div class="hero-row">
+          <div class="hero-av" id="heroAv">AS</div>
+          <div style="flex:1;min-width:220px">
+            <h1><span id="greet">Good morning</span>, <span id="parentFirst">Rajesh</span>!</h1>
+            <p>Here’s how <b id="childFirst" style="color:#FFF">Aarav</b> is doing today · <span id="today"></span></p>
+            <div class="hero-tags"><span id="tagCls">Class 8-B</span><span id="tagRoll">Roll 14</span><span id="tagTeacher">Class teacher: Mrs. Iyer</span></div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <a class="btn btn-gold" href="fees.html"><svg class="ico"><use href="#i-rupee"/></svg>Pay fees</a>
+            <a class="btn btn-glass" href="messages.html"><svg class="ico"><use href="#i-chat"/></svg>Message teacher</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="kpis" aria-label="Summary">
+        <a class="kpi green reveal" href="attendance.html" style="animation-delay:.05s"><div class="stat-icon"><svg class="ico"><use href="#i-check"/></svg></div><div class="t"><b id="kAtt" data-suffix="%">0%</b><small>Attendance this term</small></div></a>
+        <a class="kpi orange reveal" href="fees.html" style="animation-delay:.1s"><div class="stat-icon"><svg class="ico"><use href="#i-rupee"/></svg></div><div class="t"><b id="kDue" data-money>₹0</b><small>Fees due · 15 Dec</small></div></a>
+        <a class="kpi blue reveal" href="homework.html" style="animation-delay:.15s"><div class="stat-icon"><svg class="ico"><use href="#i-book"/></svg></div><div class="t"><b id="kHw">0</b><small>Homework pending</small></div></a>
+        <a class="kpi purple reveal" href="results.html" style="animation-delay:.2s"><div class="stat-icon"><svg class="ico"><use href="#i-trophy"/></svg></div><div class="t"><b id="kPct" data-dec="1" data-suffix="%">0%</b><small>Mid-term score</small></div></a>
+      </section>
+
+      <section class="grid g-main">
+        <div class="card blue reveal" style="animation-delay:.25s">
+          <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-clock"/></svg></span><h2>Today’s classes<small id="ttDay">Monday</small></h2><a class="link right" href="timetable.html">Full timetable</a></div>
+          <div class="list" id="todayPeriods"></div>
+        </div>
+        <div class="stack" style="display:flex;flex-direction:column;gap:24px">
+          <div class="card green reveal" style="animation-delay:.3s">
+            <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-check"/></svg></span><h2>Attendance<small>This term</small></h2><a class="link right" href="attendance.html">Details</a></div>
+            <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+              <div class="ring" id="attRing"><div><b id="attPct">0%</b><small>present</small></div></div>
+              <div class="list" style="flex:1;min-width:150px;gap:8px">
+                <div class="leg green"><i></i><span>Present</span><b id="aP">0</b></div>
+                <div class="leg red"><i></i><span>Absent</span><b id="aA">0</b></div>
+                <div class="leg orange"><i></i><span>On leave</span><b id="aL">0</b></div>
+              </div>
+            </div>
+          </div>
+          <div class="card orange reveal" style="animation-delay:.35s">
+            <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-rupee"/></svg></span><h2>Fee status<small>Session 2026–27</small></h2></div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px">
+              <div><small class="muted" style="font-size:12px;color:var(--muted)">Outstanding</small><div style="font-size:26px;font-weight:800" id="feeDue">₹0</div></div>
+              <span class="pill red">Due 15 Dec</span>
+            </div>
+            <div class="track" style="height:10px"><i id="feeBar" data-w="0"></i></div>
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted)"><span id="feePaid">Paid ₹0</span><span id="feeAnnual">Annual ₹0</span></div>
+            <a class="btn btn-brand btn-block" href="fees.html"><svg class="ico"><use href="#i-card"/></svg>Pay now</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid g-3">
+        <div class="card blue reveal" style="animation-delay:.4s">
+          <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-book"/></svg></span><h2>Homework due<small>Next 3 days</small></h2><a class="link right" href="homework.html">All</a></div>
+          <div class="list">
+            <a class="item blue" href="homework.html"><span class="ic">M</span><div class="t"><b>Algebra worksheet 7</b><small>Mathematics</small></div><span class="pill red">Tomorrow</span></a>
+            <a class="item green" href="homework.html"><span class="ic">S</span><div class="t"><b>Plant cell diagram</b><small>Science</small></div><span class="pill orange">Wed</span></a>
+            <a class="item orange" href="homework.html"><span class="ic">E</span><div class="t"><b>Essay: My hero</b><small>English</small></div><span class="pill blue">Thu</span></a>
+          </div>
+        </div>
+        <div class="card red reveal" style="animation-delay:.45s">
+          <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-mega"/></svg></span><h2>Latest notices<small>From school</small></h2><a class="link right" href="notices.html">All</a></div>
+          <div class="list">
+            <a class="item red" href="notices.html"><span class="ic">15</span><div class="t"><b>Term 3 fee deadline</b><small>Fees · 2 days ago</small></div></a>
+            <a class="item orange" href="notices.html"><span class="ic">18</span><div class="t"><b>Annual Sports Day</b><small>Event · 3 days ago</small></div></a>
+            <a class="item blue" href="notices.html"><span class="ic">20</span><div class="t"><b>Parent–Teacher Meeting</b><small>Academic · 5 days ago</small></div></a>
+          </div>
+        </div>
+        <div class="card purple reveal" style="animation-delay:.5s">
+          <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-chart"/></svg></span><h2>Mid-term results<small>Score vs class average</small></h2><a class="link right" href="results.html">Report</a></div>
+          <div class="hbars" id="miniBars"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<nav class="bottom-nav" id="bottomNav" aria-label="Quick navigation"></nav>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+var E=window.EWT, $=function(s){return document.querySelector(s)}, $$=function(s){return document.querySelectorAll(s)};
+var c=E.child();
+$('#greet').textContent=E.greeting();
+$('#parentFirst').textContent=E.parent.name.split(' ')[0];
+$('#childFirst').textContent=c.first;
+$('#heroAv').textContent=c.ini;
+$('#today').textContent=E.longDate();
+$('#tagCls').textContent='Class '+c.cls; $('#tagRoll').textContent='Roll '+c.roll; $('#tagTeacher').textContent='Class teacher: '+c.teacher;
+$('#kAtt').dataset.count=c.att; $('#kDue').dataset.count=c.due; $('#kHw').dataset.count=c.hwPending; $('#kPct').dataset.count=c.pct;
+E.countUp();
+var d=new Date().getDay(), idx=d===0?0:d-1;
+$('#ttDay').textContent=(d===0?'Monday (next school day)':E.days[d]);
+$('#todayPeriods').innerHTML=E.periodsHTML(idx,d!==0);
+$('#attRing').dataset.p=c.att; $('#attPct').textContent=c.att+'%';
+$('#aP').textContent=c.present; $('#aA').textContent=c.absent; $('#aL').textContent=c.leave;
+$('#feeDue').textContent=E.inr(c.due); $('#feePaid').textContent='Paid '+E.inr(c.paid); $('#feeAnnual').textContent='Annual '+E.inr(c.annual);
+$('#feeBar').dataset.w=Math.round(c.paid/c.annual*100);
+var marks=[['Maths',94,78],['Science',90,75],['English',88,80],['Hindi',92,82],['Social',85,74]];
+$('#miniBars').innerHTML=marks.map(function(m){return '<div class="hbar"><span>'+m[0]+'</span><div class="track"><i data-w="'+m[1]+'"></i><span class="avg" style="left:'+m[2]+'%" title="Class average '+m[2]+'%"></span></div><em>'+m[1]+'</em></div>'}).join('');
+E.animate();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fees & Payments · Parent Portal · Elexirweb Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ewt-theme')||'light'}catch(e){}</script>
+</head>
+<body data-page="fees" data-title="Fees & Payments">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="overlay" id="overlay"></div>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <section class="page-head">
+        <div><h1>Fees &amp; Payments</h1><p id="sub">Session 2026–27</p></div>
+        <a class="btn btn-ghost" href="#history"><svg class="ico"><use href="#i-download"/></svg>Receipts</a>
+      </section>
+
+      <section class="kpis">
+        <div class="kpi blue reveal"><div class="stat-icon"><svg class="ico"><use href="#i-card"/></svg></div><div class="t"><b id="kAnnual">₹0</b><small>Annual fee</small></div></div>
+        <div class="kpi green reveal" style="animation-delay:.05s"><div class="stat-icon"><svg class="ico"><use href="#i-tick"/></svg></div><div class="t"><b id="kPaid">₹0</b><small>Paid so far</small></div></div>
+        <div class="kpi red reveal" style="animation-delay:.1s"><div class="stat-icon"><svg class="ico"><use href="#i-alert"/></svg></div><div class="t"><b id="kDue">₹0</b><small>Outstanding</small></div></div>
+        <div class="kpi orange reveal" style="animation-delay:.15s"><div class="stat-icon"><svg class="ico"><use href="#i-cal"/></svg></div><div class="t"><b>15 Dec</b><small>Next due date</small></div></div>
+      </section>
+
+      <section class="grid g-main">
+        <div class="card orange reveal" style="animation-delay:.2s">
+          <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-rupee"/></svg></span><h2>Pay fees<small>Select what you want to pay now</small></h2></div>
+          <div class="list" id="dues"></div>
+          <div>
+            <div style="font-size:13px;font-weight:600;margin-bottom:10px">Payment method</div>
+            <div class="methods">
+              <label><input type="radio" name="pm" value="UPI" checked><span><svg class="ico"><use href="#i-phone"/></svg>UPI</span></label>
+              <label><input type="radio" name="pm" value="Card"><span><svg class="ico"><use href="#i-card"/></svg>Card</span></label>
+              <label><input type="radio" name="pm" value="Net banking"><span><svg class="ico"><use href="#i-shield"/></svg>Net banking</span></label>
+              <label><input type="radio" name="pm" value="Wallet"><span><svg class="ico"><use href="#i-rupee"/></svg>Wallet</span></label>
+            </div>
+          </div>
+          <div class="paybar">
+            <div class="t"><small id="selCount">0 items selected</small><b id="total">₹0</b></div>
+            <button class="btn btn-gold" id="payBtn"><svg class="ico"><use href="#i-lock"/></svg>Pay securely</button>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:24px">
+          <div class="card blue reveal" style="animation-delay:.25s">
+            <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-chart"/></svg></span><h2>Fee structure<small>Annual breakdown</small></h2></div>
+            <div class="hbars" id="structure"></div>
+          </div>
+          <div class="card green reveal" id="history" style="animation-delay:.3s">
+            <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-tick"/></svg></span><h2>Payment history<small>Download receipts anytime</small></h2></div>
+            <div class="list" id="hist"></div>
+          </div>
+        </div>
+      </section>
+
+<div class="modal" id="payModal" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+  <div class="sheet">
+    <div class="sheet-head"><span class="hic" style="width:42px;height:42px;border-radius:13px;background:var(--gold-soft);color:var(--brand);display:grid;place-items:center"><svg class="ico"><use href="#i-lock"/></svg></span><h2 id="payTitle">Confirm payment</h2><button type="button" class="act" data-close aria-label="Close"><svg class="ico" style="width:16px;height:16px"><use href="#i-x"/></svg></button></div>
+    <div class="list" id="confirmList"></div>
+    <div class="paybar"><div class="t"><small id="confirmMethod">Paying by UPI</small><b id="confirmTotal">₹0</b></div></div>
+    <div class="note orange"><svg class="ico"><use href="#i-info"/></svg><span>This is a demo. Connect your payment gateway (Razorpay, PayU, etc.) at this step.</span></div>
+    <div class="sheet-foot"><button class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-brand" id="confirmPay"><svg class="ico"><use href="#i-tick"/></svg>Pay now</button></div>
+  </div>
+</div>
+    </main>
+  </div>
+</div>
+<nav class="bottom-nav" id="bottomNav" aria-label="Quick navigation"></nav>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+var E=window.EWT, $=function(s){return document.querySelector(s)}, $$=function(s){return document.querySelectorAll(s)};
+var c=E.child();
+$('#sub').textContent='Session 2026–27 · '+c.name+' · Class '+c.cls;
+var due=[
+  {id:'t3',name:'Term 3 tuition',note:'Oct – Dec 2026 · due 15 Dec',amt:Math.round(c.due*0.72),c:'blue'},
+  {id:'bus',name:'School bus · '+c.bus,note:'Quarterly · due 15 Dec',amt:Math.round(c.due*0.2),c:'green'},
+  {id:'act',name:'Activities & lab',note:'Annual · due 31 Dec',amt:c.due-Math.round(c.due*0.72)-Math.round(c.due*0.2),c:'purple'}
+];
+var hist=[
+  {name:'Term 2 tuition',date:'12 Sep 2026',mode:'UPI',rc:'RC-2291',amt:Math.round(c.paid*0.48)},
+  {name:'Term 1 tuition',date:'10 Jun 2026',mode:'Card',rc:'RC-1977',amt:Math.round(c.paid*0.32)},
+  {name:'Admission & books',date:'03 Apr 2026',mode:'Net banking',rc:'RC-1840',amt:c.paid-Math.round(c.paid*0.48)-Math.round(c.paid*0.32)}
+];
+var paid=c.paid;
+function kpis(){var d=due.reduce(function(s,x){return s+x.amt},0);$('#kAnnual').textContent=E.inr(c.annual);$('#kPaid').textContent=E.inr(paid);$('#kDue').textContent=E.inr(d)}
+function drawDues(){
+  $('#dues').innerHTML=due.length?due.map(function(d){return '<label class="check '+d.c+'"><input type="checkbox" value="'+d.id+'" checked><span class="box"><svg class="ico" style="width:14px;height:14px;stroke-width:3"><use href="#i-tick"/></svg></span><span class="t"><b>'+d.name+'</b><small>'+d.note+'</small></span><span class="amt">'+E.inr(d.amt)+'</span></label>'}).join(''):'<div class="empty"><svg class="ico" style="width:32px;height:32px;color:var(--c-green)"><use href="#i-tick"/></svg><br>All fees are paid. Thank you!</div>';
+  $$('#dues input').forEach(function(i){i.onchange=sum}); sum(); kpis();
+}
+function selected(){return due.filter(function(d){var i=$('#dues input[value="'+d.id+'"]');return i&&i.checked})}
+function sum(){var s=selected(),t=s.reduce(function(a,d){return a+d.amt},0);$('#total').textContent=E.inr(t);$('#selCount').textContent=s.length+(s.length===1?' item':' items')+' selected';$('#payBtn').disabled=!t;$('#payBtn').style.opacity=t?1:.5}
+function drawHist(){
+  $('#hist').innerHTML=hist.map(function(h,i){return '<div class="item green"><span class="ic"><svg class="ico"><use href="#i-tick"/></svg></span><div class="t"><b>'+h.name+'</b><small>'+h.date+' · '+h.mode+' · #'+h.rc+'</small></div><div class="r"><b>'+E.inr(h.amt)+'</b></div><button class="act" data-rc="'+i+'" aria-label="Download receipt '+h.rc+'"><svg class="ico" style="width:16px;height:16px"><use href="#i-download"/></svg></button></div>'}).join('');
+  $$('[data-rc]').forEach(function(b){b.onclick=function(){receipt(hist[+b.dataset.rc])}});
+}
+function receipt(h){
+  var html='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Receipt '+h.rc+'</title><style>body{font-family:Arial,sans-serif;max-width:560px;margin:40px auto;color:#1D1A14}h1{color:#7A4F00;margin:0}table{width:100%;border-collapse:collapse;margin-top:24px}td{padding:10px;border-bottom:1px solid #eee}td:last-child{text-align:right;font-weight:bold}.tot{font-size:20px;color:#16995A}</style></head><body><h1>Elexirweb Tech</h1><p>Fee receipt · #'+h.rc+'</p><table><tr><td>Student</td><td>'+c.name+'</td></tr><tr><td>Class / Roll</td><td>'+c.cls+' / '+c.roll+'</td></tr><tr><td>Admission no.</td><td>'+c.adm+'</td></tr><tr><td>Description</td><td>'+h.name+'</td></tr><tr><td>Date</td><td>'+h.date+'</td></tr><tr><td>Mode</td><td>'+h.mode+'</td></tr><tr><td>Amount paid</td><td class="tot">'+E.inr(h.amt)+'</td></tr></table><p style="margin-top:30px;font-size:12px;color:#777">This is a computer-generated receipt.</p></body></html>';
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='Receipt-'+h.rc+'.html';document.body.appendChild(a);a.click();a.remove();
+  E.toast('Receipt #'+h.rc+' downloaded');
+}
+var parts=[['Tuition',0.72,'blue'],['Transport',0.16,'green'],['Activities',0.07,'purple'],['Books',0.05,'orange']];
+$('#structure').innerHTML=parts.map(function(p){return '<div class="hbar '+p[2]+'"><span>'+p[0]+'</span><div class="track"><i data-w="'+Math.round(p[1]*100/0.72)+'" style="background:var(--c)"></i></div><em>'+E.inr(c.annual*p[1])+'</em></div>'}).join('');
+$$('#structure .hbar').forEach(function(h){h.style.gridTemplateColumns='84px 1fr 80px'});
+$('#payBtn').onclick=function(){
+  var s=selected(); if(!s.length) return;
+  var pm=document.querySelector('input[name="pm"]:checked').value;
+  $('#confirmList').innerHTML=s.map(function(d){return '<div class="item '+d.c+'"><div class="t"><b>'+d.name+'</b><small>'+d.note+'</small></div><div class="r"><b>'+E.inr(d.amt)+'</b></div></div>'}).join('');
+  $('#confirmMethod').textContent='Paying by '+pm; $('#confirmTotal').textContent=$('#total').textContent;
+  $('#payModal').classList.add('open');
+};
+$('#confirmPay').onclick=function(){
+  var s=selected(), pm=document.querySelector('input[name="pm"]:checked').value, d=new Date(), t=0;
+  s.forEach(function(x){t+=x.amt;hist.unshift({name:x.name,date:String(d.getDate()).padStart(2,'0')+' '+E.months[d.getMonth()].slice(0,3)+' '+d.getFullYear(),mode:pm,rc:'RC-'+(2300+hist.length),amt:x.amt})});
+  due=due.filter(function(x){return s.indexOf(x)<0}); paid+=t;
+  $('#payModal').classList.remove('open'); drawDues(); drawHist();
+  E.toast(E.inr(t)+' paid successfully. Receipt added.');
+};
+drawDues(); drawHist(); E.animate();
+})();
+</script>
+</body>
+</html>

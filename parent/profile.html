@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Profile & Settings · Parent Portal · Elexirweb Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ewt-theme')||'light'}catch(e){}</script>
+</head>
+<body data-page="profile" data-title="Profile & Settings">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="overlay" id="overlay"></div>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <section class="page-head">
+        <div><h1>Profile &amp; Settings</h1><p>Your child’s details, your contact info and app settings</p></div>
+        <a class="btn btn-ghost" href="login.html"><svg class="ico"><use href="#i-logout"/></svg>Log out</a>
+      </section>
+
+      <section class="grid g-main">
+        <div style="display:flex;flex-direction:column;gap:24px">
+          <div class="card reveal" id="childCard">
+            <div style="display:flex;gap:22px;align-items:center;flex-wrap:wrap">
+              <div class="big-av" id="bigAv">AS</div>
+              <div style="flex:1;min-width:200px">
+                <h2 style="margin:0;font-size:22px" id="cName">Aarav Sharma</h2>
+                <p style="margin:2px 0 10px;color:var(--muted)" id="cLine">Class 8-B · Roll 14</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill green">Active student</span><span class="pill blue" id="cHouse">Blue house</span></div>
+              </div>
+            </div>
+            <div class="kv">
+              <div><small>Admission no.</small><b id="cAdm">—</b></div>
+              <div><small>Date of birth</small><b id="cDob">—</b></div>
+              <div><small>Blood group</small><b id="cBlood">—</b></div>
+              <div><small>Class teacher</small><b id="cTeacher">—</b></div>
+              <div><small>Bus route</small><b id="cBus">—</b></div>
+              <div><small>Session</small><b>2026–27</b></div>
+            </div>
+          </div>
+
+          <div class="card blue reveal" style="animation-delay:.1s">
+            <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-user"/></svg></span><h2>Parent details<small>Used for school messages</small></h2><button class="btn btn-ghost btn-sm right" id="editBtn">Edit</button></div>
+            <form id="parentForm" class="form-grid">
+              <div class="field"><label for="pName">Name</label><input id="pName" disabled></div>
+              <div class="field"><label for="pRel">Relation</label><select id="pRel" disabled><option>Father</option><option>Mother</option><option>Guardian</option></select></div>
+              <div class="field"><label for="pPhone">Mobile</label><input id="pPhone" type="tel" disabled></div>
+              <div class="field"><label for="pEmail">Email</label><input id="pEmail" type="email" disabled></div>
+              <div class="field full"><label for="pAddr">Address</label><input id="pAddr" value="12, Shanti Nagar, Nagpur 440002" disabled></div>
+              <div class="field full" id="saveRow" style="display:none;flex-direction:row;justify-content:flex-end;gap:10px"><button type="button" class="btn btn-ghost" id="cancelEdit">Cancel</button><button class="btn btn-brand" type="submit"><svg class="ico"><use href="#i-tick"/></svg>Save changes</button></div>
+            </form>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:24px">
+          <div class="card orange reveal" style="animation-delay:.15s">
+            <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-bell"/></svg></span><h2>Notifications</h2></div>
+            <div>
+              <div class="set-row"><div class="t"><b>Attendance alerts</b><small>When your child is marked absent</small></div><label class="switch"><input type="checkbox" checked aria-label="Attendance alerts"><span></span></label></div>
+              <div class="set-row"><div class="t"><b>Fee reminders</b><small>3 days before each due date</small></div><label class="switch"><input type="checkbox" checked aria-label="Fee reminders"><span></span></label></div>
+              <div class="set-row"><div class="t"><b>Homework updates</b><small>New assignments every day</small></div><label class="switch"><input type="checkbox" checked aria-label="Homework updates"><span></span></label></div>
+              <div class="set-row"><div class="t"><b>Bus arrival</b><small>When the bus is 10 min away</small></div><label class="switch"><input type="checkbox" aria-label="Bus arrival"><span></span></label></div>
+              <div class="set-row"><div class="t"><b>WhatsApp messages</b><small>Get updates on WhatsApp too</small></div><label class="switch"><input type="checkbox" checked aria-label="WhatsApp messages"><span></span></label></div>
+            </div>
+          </div>
+          <div class="card purple reveal" style="animation-delay:.2s">
+            <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-moon"/></svg></span><h2>App settings</h2></div>
+            <div>
+              <div class="set-row"><div class="t"><b>Dark mode</b><small>Easier on the eyes at night</small></div><label class="switch"><input type="checkbox" id="darkToggle" aria-label="Dark mode"><span></span></label></div>
+              <div class="set-row"><div class="t"><b>Language</b><small>App language</small></div><select class="btn btn-ghost btn-sm" aria-label="Language"><option>English</option><option>हिन्दी</option><option>मराठी</option></select></div>
+              <div class="set-row"><div class="t"><b>Password</b><small>Last changed 3 months ago</small></div><button class="btn btn-ghost btn-sm" data-open="pwModal">Change</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+<div class="modal" id="pwModal" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+  <form class="sheet" id="pwForm">
+    <div class="sheet-head"><span class="hic" style="width:42px;height:42px;border-radius:13px;background:var(--gold-soft);color:var(--brand);display:grid;place-items:center"><svg class="ico"><use href="#i-lock"/></svg></span><h2 id="pwTitle">Change password</h2><button type="button" class="act" data-close aria-label="Close"><svg class="ico" style="width:16px;height:16px"><use href="#i-x"/></svg></button></div>
+    <div class="form-grid">
+      <div class="field full"><label for="pw0">Current password</label><input id="pw0" type="password" required autocomplete="current-password"></div>
+      <div class="field"><label for="pw1">New password</label><input id="pw1" type="password" required minlength="8" autocomplete="new-password"></div>
+      <div class="field"><label for="pw2">Confirm new password</label><input id="pw2" type="password" required minlength="8" autocomplete="new-password"></div>
+    </div>
+    <div class="sheet-foot"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-brand" type="submit">Update password</button></div>
+  </form>
+</div>
+    </main>
+  </div>
+</div>
+<nav class="bottom-nav" id="bottomNav" aria-label="Quick navigation"></nav>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+var E=window.EWT, $=function(s){return document.querySelector(s)}, $$=function(s){return document.querySelectorAll(s)};
+var c=E.child(), p=E.parent;
+var extra={aarav:['12 Mar 2013','B+','Blue house'],diya:['04 Aug 2017','O+','Orange house']}[c.id];
+$('#childCard').classList.add(c.color);
+$('#bigAv').textContent=c.ini; $('#cName').textContent=c.name; $('#cLine').textContent='Class '+c.cls+' · Roll '+c.roll;
+$('#cAdm').textContent=c.adm; $('#cDob').textContent=extra[0]; $('#cBlood').textContent=extra[1]; $('#cHouse').textContent=extra[2]; $('#cTeacher').textContent=c.teacher; $('#cBus').textContent=c.bus;
+$('#pName').value=p.name; $('#pRel').value=p.relation; $('#pPhone').value=p.phone; $('#pEmail').value=p.email;
+var fields=$$('#parentForm input, #parentForm select'), snap=[];
+function edit(on){fields.forEach(function(f,i){f.disabled=!on;if(on)snap[i]=f.value});$('#saveRow').style.display=on?'flex':'none';$('#editBtn').style.display=on?'none':''; if(on) fields[0].focus()}
+$('#editBtn').onclick=function(){edit(true)};
+$('#cancelEdit').onclick=function(){fields.forEach(function(f,i){f.value=snap[i]});edit(false)};
+$('#parentForm').onsubmit=function(e){e.preventDefault();edit(false);E.toast('Your details have been saved')};
+var dt=$('#darkToggle'); dt.checked=document.documentElement.dataset.theme==='dark';
+dt.onchange=function(){if((document.documentElement.dataset.theme==='dark')!==dt.checked) document.getElementById('themeBtn').click()};
+document.addEventListener('ewt:theme',function(e){dt.checked=e.detail==='dark'});
+$$('.set-row .switch input').forEach(function(s){if(s.id!=='darkToggle') s.onchange=function(){E.toast(s.getAttribute('aria-label')+(s.checked?' turned on':' turned off'))}});
+$('#pwForm').onsubmit=function(e){e.preventDefault();if($('#pw1').value!==$('#pw2').value){$('#pw2').setCustomValidity('Passwords do not match');$('#pw2').reportValidity();return}$('#pwModal').classList.remove('open');e.target.reset();E.toast('Password updated')};
+$('#pw2').oninput=function(){this.setCustomValidity('')};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Homework · Parent Portal · Elexirweb Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ewt-theme')||'light'}catch(e){}</script>
+</head>
+<body data-page="homework" data-title="Homework">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="overlay" id="overlay"></div>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <section class="page-head">
+        <div><h1>Homework</h1><p id="sub">Assignments from all subjects</p></div>
+        <div class="seg" role="tablist" id="tabs">
+          <button class="on" data-f="pending" role="tab" aria-selected="true">Pending</button>
+          <button data-f="done" role="tab" aria-selected="false">Submitted</button>
+          <button data-f="all" role="tab" aria-selected="false">All</button>
+        </div>
+      </section>
+
+      <section class="grid g-main">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="toolbar" style="display:flex;gap:10px;flex-wrap:wrap">
+            <div class="filters" id="subjects"></div>
+          </div>
+          <div class="list" id="hwList" style="gap:14px"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:24px">
+          <div class="card blue reveal">
+            <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-chart"/></svg></span><h2>This week<small>Homework progress</small></h2></div>
+            <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+              <div class="ring blue" id="ring"><div><b id="donePct">0%</b><small>done</small></div></div>
+              <div class="list" style="flex:1;min-width:140px;gap:8px">
+                <div class="leg green"><i></i><span>Submitted</span><b id="cDone">0</b></div>
+                <div class="leg orange"><i></i><span>Pending</span><b id="cPend">0</b></div>
+                <div class="leg red"><i></i><span>Due tomorrow</span><b id="cTom">0</b></div>
+              </div>
+            </div>
+          </div>
+          <div class="note orange reveal"><svg class="ico"><use href="#i-info"/></svg><span>Tick an assignment once your child has finished it. The class teacher will see it marked as submitted.</span></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<nav class="bottom-nav" id="bottomNav" aria-label="Quick navigation"></nav>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+var E=window.EWT, $=function(s){return document.querySelector(s)}, $$=function(s){return document.querySelectorAll(s)};
+var c=E.child();
+$('#sub').textContent='Assignments for '+c.first+' · Class '+c.cls;
+var hw=[
+  {s:'Mathematics',t:'Algebra worksheet 7',d:'Solve questions 1–20 on linear equations. Show all steps.',due:'Tomorrow',dc:'red',tom:1,done:c.hwPending<1},
+  {s:'Science',t:'Plant cell diagram',d:'Draw and label a plant cell on A4 sheet. Colour the parts.',due:'Wed, 16 Dec',dc:'orange',done:c.hwPending<2},
+  {s:'English',t:'Essay: My hero',d:'Write 250 words about a person you admire and why.',due:'Thu, 17 Dec',dc:'blue',done:c.hwPending<3},
+  {s:'Hindi',t:'Poem recitation',d:'Learn the first 3 stanzas of the poem from chapter 6.',due:'Fri, 18 Dec',dc:'blue',done:true},
+  {s:'Social Studies',t:'Map work: Rivers of India',d:'Mark 10 major rivers on the outline map.',due:'Submitted 11 Dec',dc:'green',done:true},
+  {s:'Computer',t:'Scratch animation',d:'Make a 30-second animation using loops.',due:'Submitted 10 Dec',dc:'green',done:true}
+];
+var filter='pending', subj='All';
+var subs=['All'].concat(hw.map(function(h){return h.s}).filter(function(v,i,a){return a.indexOf(v)===i}));
+$('#subjects').innerHTML=subs.map(function(s){return '<button data-s="'+s+'"'+(s==='All'?' class="on"':'')+'>'+s+'</button>'}).join('');
+$$('#subjects button').forEach(function(b){b.onclick=function(){$$('#subjects button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');subj=b.dataset.s;draw()}});
+$$('#tabs button').forEach(function(b){b.onclick=function(){$$('#tabs button').forEach(function(x){x.classList.remove('on');x.setAttribute('aria-selected','false')});b.classList.add('on');b.setAttribute('aria-selected','true');filter=b.dataset.f;draw()}});
+function draw(){
+  var list=hw.filter(function(h){return (filter==='all'||(filter==='done')===h.done)&&(subj==='All'||h.s===subj)});
+  $('#hwList').innerHTML=list.length?list.map(function(h){var m=E.subjects[h.s],i=hw.indexOf(h);
+    return '<article class="hw '+m[1]+(h.done?' done':'')+'"><span class="ic">'+m[0]+'</span><div class="t"><b>'+h.t+'</b><p>'+h.d+'</p><div class="meta"><span>'+h.s+' · '+m[2]+'</span><span class="pill '+(h.done?'green':h.dc)+'">'+(h.done&&h.due.indexOf('Submitted')<0?'Submitted':h.due)+'</span></div></div>'+
+    '<label class="switch" title="Mark as done"><input type="checkbox" data-i="'+i+'"'+(h.done?' checked':'')+' aria-label="Mark '+h.t+' as done"><span></span></label></article>'}).join(''):'<div class="card"><div class="empty">Nothing here. Great job!</div></div>';
+  $$('#hwList input').forEach(function(x){x.onchange=function(){var h=hw[+x.dataset.i];h.done=x.checked;E.toast(h.t+(h.done?' marked as submitted':' moved back to pending'));setTimeout(draw,250)}});
+  var done=hw.filter(function(h){return h.done}).length;
+  $('#cDone').textContent=done;$('#cPend').textContent=hw.length-done;$('#cTom').textContent=hw.filter(function(h){return h.tom&&!h.done}).length;
+  var p=Math.round(done/hw.length*100);$('#donePct').textContent=p+'%';$('#ring').dataset.p=p;E.animate();
+}
+draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Messages · Parent Portal · Elexirweb Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ewt-theme')||'light'}catch(e){}</script>
+</head>
+<body data-page="messages" data-title="Messages">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="overlay" id="overlay"></div>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <section class="chat reveal" id="chat">
+        <div class="threads">
+          <div class="threads-head"><label class="search" style="margin:0;max-width:none;height:44px"><svg class="ico" style="width:18px;height:18px"><use href="#i-search"/></svg><input id="q" placeholder="Search conversations" aria-label="Search conversations"></label></div>
+          <div class="threads-list" id="threads"></div>
+        </div>
+        <div class="conv">
+          <div class="conv-head">
+            <button class="act back-btn" id="back" aria-label="Back to conversations"><svg class="ico" style="width:16px;height:16px"><use href="#i-left"/></svg></button>
+            <span class="child-av" id="cAv" style="width:42px;height:42px;border-radius:13px">MI</span>
+            <div class="t" style="flex:1;min-width:0"><b id="cName">Mrs. Iyer</b><small id="cRole">Class teacher · online</small></div>
+            <a class="act" href="tel:+919876543210" aria-label="Call"><svg class="ico" style="width:16px;height:16px"><use href="#i-phone"/></svg></a>
+          </div>
+          <div class="msgs" id="msgs" aria-live="polite"></div>
+          <form class="composer" id="composer">
+            <button type="button" class="act" style="width:48px;height:48px;border-radius:14px" aria-label="Attach file"><svg class="ico"><use href="#i-clip"/></svg></button>
+            <input id="text" placeholder="Type a message…" aria-label="Message" autocomplete="off">
+            <button class="btn btn-brand" type="submit" aria-label="Send" style="width:48px;padding:0"><svg class="ico"><use href="#i-send"/></svg></button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<nav class="bottom-nav" id="bottomNav" aria-label="Quick navigation"></nav>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+var E=window.EWT, $=function(s){return document.querySelector(s)}, $$=function(s){return document.querySelectorAll(s)};
+var c=E.child();
+var T=[
+  {id:'ct',n:c.teacher,ini:c.teacher.split(' ').pop().slice(0,2).toUpperCase(),role:'Class teacher · Class '+c.cls,col:'blue',unread:2,m:[['Good morning! '+c.first+' did very well in today’s maths quiz.',0,'9:12 AM'],['Thank you ma’am, that’s great to hear!',1,'9:20 AM'],['Please make sure the algebra worksheet is submitted tomorrow.',0,'11:05 AM'],['Also, PTM is on 20 Dec. Do let me know a time that suits you.',0,'11:06 AM']]},
+  {id:'of',n:'School office',ini:'SO',role:'Admin & fees',col:'orange',unread:0,m:[['Dear parent, Term 3 fees are due on 15 Dec.',0,'Yesterday'],['Noted, will pay this week.',1,'Yesterday']]},
+  {id:'tr',n:'Transport desk',ini:'TD',role:'Bus '+c.bus,col:'green',unread:0,m:[['The drop bus will be 10 min late today due to traffic.',0,'Mon']]},
+  {id:'ma',n:'Mr. Khan',ini:'MK',role:'Science teacher',col:'purple',unread:0,m:[['Science exhibition project ideas are shared on the notice board.',0,'Fri']]}
+];
+var cur=0, q='';
+function drawThreads(){
+  $('#threads').innerHTML=T.filter(function(t){return t.n.toLowerCase().indexOf(q)>-1}).map(function(t){var i=T.indexOf(t),last=t.m[t.m.length-1];return '<button class="thread '+t.col+(i===cur?' on':'')+'" data-i="'+i+'"><span class="child-av" style="width:44px;height:44px;border-radius:14px">'+t.ini+'</span><span class="t"><b>'+t.n+'</b><small>'+(last[1]?'You: ':'')+last[0]+'</small></span><span class="r">'+last[2]+(t.unread?'<span class="badge">'+t.unread+'</span>':'')+'</span></button>'}).join('');
+  $$('#threads .thread').forEach(function(b){b.onclick=function(){cur=+b.dataset.i;T[cur].unread=0;open()}});
+}
+function drawMsgs(){
+  var t=T[cur];
+  $('#cAv').textContent=t.ini; $('#cAv').parentNode.className='conv-head '+t.col; $('#cName').textContent=t.n; $('#cRole').textContent=t.role+' · online';
+  $('#msgs').innerHTML='<span class="day-sep">Today</span>'+t.m.map(function(x){return '<div class="msg'+(x[1]?' me':'')+'">'+x[0].replace(/</g,'&lt;')+'<small>'+x[2]+'</small></div>'}).join('');
+  $('#msgs').scrollTop=$('#msgs').scrollHeight;
+}
+function open(){drawThreads();drawMsgs();$('#chat').classList.add('reading');$('#text').focus({preventScroll:true})}
+$('#back').onclick=function(){$('#chat').classList.remove('reading')};
+$('#q').oninput=function(e){q=e.target.value.toLowerCase();drawThreads()};
+function time(){return new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true}).toUpperCase()}
+$('#composer').onsubmit=function(e){
+  e.preventDefault(); var v=$('#text').value.trim(); if(!v) return;
+  var t=T[cur]; t.m.push([v,1,time()]); $('#text').value=''; drawMsgs(); drawThreads();
+  setTimeout(function(){t.m.push(['Thank you for your message. I will get back to you shortly.',0,time()]); if(T[cur]===t) drawMsgs(); drawThreads();},1400);
+};
+drawThreads(); drawMsgs();
+})();
+</script>
+</body>
+</html>

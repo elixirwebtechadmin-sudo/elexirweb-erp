@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Timetable · Parent Portal · Elexirweb Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ewt-theme')||'light'}catch(e){}</script>
+</head>
+<body data-page="timetable" data-title="Timetable">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="overlay" id="overlay"></div>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <section class="page-head">
+        <div><h1>Timetable</h1><p id="sub">Weekly class schedule</p></div>
+        <button class="btn btn-ghost" onclick="window.print()"><svg class="ico"><use href="#i-download"/></svg>Print</button>
+      </section>
+
+      <div class="daytabs" id="days" role="tablist"></div>
+
+      <section class="grid g-main">
+        <div class="card blue reveal">
+          <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-clock"/></svg></span><h2 id="dayTitle">Monday<small>6 periods</small></h2></div>
+          <div class="list" id="periods"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:24px">
+          <div class="card green reveal" style="animation-delay:.1s">
+            <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-user"/></svg></span><h2>Subject teachers<small>Tap to message</small></h2></div>
+            <div class="list" id="teachers"></div>
+          </div>
+          <div class="card orange reveal" style="animation-delay:.15s">
+            <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-clock"/></svg></span><h2>School timings</h2></div>
+            <div class="kv">
+              <div><small>Reporting</small><b>8:45 AM</b></div>
+              <div><small>Dismissal</small><b>2:30 PM</b></div>
+              <div><small>Lunch</small><b>11:25 – 12:05</b></div>
+              <div><small>Saturday</small><b>Half day</b></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<nav class="bottom-nav" id="bottomNav" aria-label="Quick navigation"></nav>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+var E=window.EWT, $=function(s){return document.querySelector(s)}, $$=function(s){return document.querySelectorAll(s)};
+var c=E.child();
+$('#sub').textContent='Weekly class schedule · Class '+c.cls;
+var now=new Date(), dow=now.getDay(), sel=dow===0?0:dow-1;
+var monday=new Date(now); monday.setDate(now.getDate()-((dow+6)%7)+(dow===0?7:0));
+function draw(){
+  $('#days').innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat'].map(function(d,i){var dt=new Date(monday);dt.setDate(monday.getDate()+i);return '<button role="tab" aria-selected="'+(i===sel)+'" class="'+(i===sel?'on':'')+'" data-d="'+i+'"><small>'+d+'</small><b>'+dt.getDate()+'</b></button>'}).join('');
+  $$('#days button').forEach(function(b){b.onclick=function(){sel=+b.dataset.d;draw()}});
+  $('#dayTitle').innerHTML=E.days[sel+1]+'<small>'+E.week[sel].length+' periods'+(sel===5?' · half day':'')+'</small>';
+  $('#periods').innerHTML=E.periodsHTML(sel,dow!==0&&sel===dow-1);
+}
+draw();
+var seen={};
+$('#teachers').innerHTML=Object.keys(E.subjects).filter(function(s){var t=E.subjects[s][2];if(seen[t])return false;seen[t]=1;return true}).slice(0,6).map(function(s){var m=E.subjects[s];return '<a class="item '+m[1]+'" href="messages.html"><span class="ic">'+m[0]+'</span><div class="t"><b>'+m[2]+'</b><small>'+s+'</small></div><svg class="ico" style="color:var(--muted)"><use href="#i-chat"/></svg></a>'}).join('');
+})();
+</script>
+</body>
+</html>

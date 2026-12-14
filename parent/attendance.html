@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Attendance · Parent Portal · Elexirweb Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ewt-theme')||'light'}catch(e){}</script>
+</head>
+<body data-page="attendance" data-title="Attendance">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="overlay" id="overlay"></div>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <section class="page-head">
+        <div><h1>Attendance</h1><p id="sub">Daily attendance record for this term</p></div>
+        <button class="btn btn-brand" data-open="leaveModal"><svg class="ico"><use href="#i-plus"/></svg>Apply for leave</button>
+      </section>
+
+      <section class="kpis">
+        <div class="kpi green reveal"><div class="stat-icon"><svg class="ico"><use href="#i-check"/></svg></div><div class="t"><b id="kP">0</b><small>Days present</small></div></div>
+        <div class="kpi red reveal" style="animation-delay:.05s"><div class="stat-icon"><svg class="ico"><use href="#i-x"/></svg></div><div class="t"><b id="kA">0</b><small>Days absent</small></div></div>
+        <div class="kpi orange reveal" style="animation-delay:.1s"><div class="stat-icon"><svg class="ico"><use href="#i-cal"/></svg></div><div class="t"><b id="kL">0</b><small>On leave</small></div></div>
+        <div class="kpi blue reveal" style="animation-delay:.15s"><div class="stat-icon"><svg class="ico"><use href="#i-chart"/></svg></div><div class="t"><b id="kPct">0%</b><small>Attendance rate</small></div></div>
+      </section>
+
+      <section class="grid g-main">
+        <div class="card green reveal" style="animation-delay:.2s">
+          <div class="card-head">
+            <span class="hic"><svg class="ico"><use href="#i-cal"/></svg></span>
+            <h2 id="monthTitle">December 2026<small>Monthly view</small></h2>
+            <div class="cal-nav right">
+              <button id="prev" aria-label="Previous month"><svg class="ico" style="width:16px;height:16px"><use href="#i-left"/></svg></button>
+              <button id="next" aria-label="Next month"><svg class="ico" style="width:16px;height:16px"><use href="#i-chev"/></svg></button>
+            </div>
+          </div>
+          <div class="bigcal" id="cal"></div>
+          <div class="legend">
+            <span class="green"><i></i>Present</span><span class="red"><i></i>Absent</span><span class="orange"><i></i>Leave</span><span class="purple"><i></i>Holiday</span>
+          </div>
+          <div class="note blue"><svg class="ico"><use href="#i-info"/></svg><span>Minimum 75% attendance is needed to sit the final exams. <b id="noteName">Aarav</b> is well above it.</span></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:24px">
+          <div class="card blue reveal" style="animation-delay:.25s">
+            <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-chart"/></svg></span><h2>This month<small id="monthSub">December</small></h2></div>
+            <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+              <div class="ring green" id="ring"><div><b id="mPct">0%</b><small>present</small></div></div>
+              <div class="list" style="flex:1;min-width:140px;gap:8px">
+                <div class="leg green"><i></i><span>Present</span><b id="mP">0</b></div>
+                <div class="leg red"><i></i><span>Absent</span><b id="mA">0</b></div>
+                <div class="leg orange"><i></i><span>Leave</span><b id="mL">0</b></div>
+              </div>
+            </div>
+          </div>
+          <div class="card orange reveal" style="animation-delay:.3s">
+            <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-cal"/></svg></span><h2>Leave requests<small>Sent to class teacher</small></h2></div>
+            <div class="list" id="leaves"></div>
+          </div>
+        </div>
+      </section>
+
+<div class="modal" id="leaveModal" role="dialog" aria-modal="true" aria-labelledby="lvTitle">
+  <form class="sheet" id="leaveForm">
+    <div class="sheet-head"><span class="hic" style="width:42px;height:42px;border-radius:13px;background:var(--gold-soft);color:var(--brand);display:grid;place-items:center"><svg class="ico"><use href="#i-cal"/></svg></span><h2 id="lvTitle">Apply for leave</h2><button type="button" class="act" data-close aria-label="Close"><svg class="ico" style="width:16px;height:16px"><use href="#i-x"/></svg></button></div>
+    <div class="form-grid">
+      <div class="field"><label for="lvFrom">From</label><input id="lvFrom" type="date" required></div>
+      <div class="field"><label for="lvTo">To</label><input id="lvTo" type="date" required></div>
+      <div class="field full"><label for="lvType">Reason</label><select id="lvType"><option>Sick leave</option><option>Family function</option><option>Travel</option><option>Other</option></select></div>
+      <div class="field full"><label for="lvNote">Note for the teacher</label><textarea id="lvNote" placeholder="Add any details the teacher should know"></textarea></div>
+    </div>
+    <div class="sheet-foot"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-brand" type="submit"><svg class="ico"><use href="#i-send"/></svg>Send request</button></div>
+  </form>
+</div>
+    </main>
+  </div>
+</div>
+<nav class="bottom-nav" id="bottomNav" aria-label="Quick navigation"></nav>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+var E=window.EWT, $=function(s){return document.querySelector(s)}, $$=function(s){return document.querySelectorAll(s)};
+var c=E.child();
+$('#sub').textContent='Daily attendance record for '+c.first+' · Class '+c.cls;
+$('#noteName').textContent=c.first;
+$('#kP').textContent=c.present; $('#kA').textContent=c.absent; $('#kL').textContent=c.leave; $('#kPct').textContent=c.att+'%';
+var now=new Date(), y=now.getFullYear(), m=now.getMonth();
+var holidays={'11-25':1,'0-26':1,'7-15':1,'9-2':1};
+function status(Y,M,d){
+  var dt=new Date(Y,M,d), dow=dt.getDay(), today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  if(dow===0) return 'off';
+  if(holidays[M+'-'+d]) return 'H';
+  if(dt>today) return '';
+  if(+dt===+today) return 'today';
+  var h=(d*7+M*13+Y)%23; if(c.id==='diya') h=(h+5)%23;
+  return h===3?'A':h===11?'L':'P';
+}
+function draw(){
+  var first=new Date(y,m,1), lead=(first.getDay()+6)%7, days=new Date(y,m+1,0).getDate(), html='', P=0,A=0,L=0;
+  ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(function(x){html+='<span class="dow">'+x+'</span>'});
+  for(var i=0;i<lead;i++) html+='<span class="d blank"></span>';
+  for(var d=1;d<=days;d++){var s=status(y,m,d); if(s==='P')P++; if(s==='A')A++; if(s==='L')L++;
+    var lbl={P:'Present',A:'Absent',L:'Leave',H:'Holiday',off:'Sunday',today:'Today'}[s]||'Upcoming';
+    html+='<span class="d '+s+'" title="'+d+' '+E.months[m]+': '+lbl+'">'+d+'</span>';}
+  $('#cal').innerHTML=html;
+  $('#monthTitle').innerHTML=E.months[m]+' '+y+'<small>Monthly view</small>';
+  $('#monthSub').textContent=E.months[m]+' '+y;
+  var tot=P+A+L, pct=tot?Math.round(P/tot*100):0;
+  $('#mP').textContent=P;$('#mA').textContent=A;$('#mL').textContent=L;$('#mPct').textContent=tot?pct+'%':'—';
+  var r=$('#ring'); r.dataset.p=pct; E.animate();
+  $('#next').disabled=(y===now.getFullYear()&&m===now.getMonth());
+  $('#next').style.opacity=$('#next').disabled?.4:1;
+}
+$('#prev').onclick=function(){m--;if(m<0){m=11;y--}draw()};
+$('#next').onclick=function(){if(this.disabled)return;m++;if(m>11){m=0;y++}draw()};
+draw();
+
+var leaves=[['Family function','03 Dec – 03 Dec','Approved','green'],['Sick leave','14 Nov – 15 Nov','Approved','green']];
+function drawLeaves(){
+  $('#leaves').innerHTML=leaves.map(function(l){return '<div class="item '+l[3]+'"><span class="ic"><svg class="ico"><use href="#i-cal"/></svg></span><div class="t"><b>'+l[0]+'</b><small>'+l[1]+'</small></div><span class="pill '+l[3]+'">'+l[2]+'</span></div>'}).join('');
+}
+drawLeaves();
+function fmt(v){var d=new Date(v);return String(d.getDate()).padStart(2,'0')+' '+E.months[d.getMonth()].slice(0,3)}
+var t=new Date().toISOString().slice(0,10); $('#lvFrom').value=t; $('#lvTo').value=t; $('#lvFrom').min=t; $('#lvTo').min=t;
+$('#leaveForm').onsubmit=function(e){
+  e.preventDefault();
+  if($('#lvTo').value<$('#lvFrom').value){$('#lvTo').setCustomValidity('End date must be on or after the start date');$('#lvTo').reportValidity();return}
+  leaves.unshift([$('#lvType').value,fmt($('#lvFrom').value)+' – '+fmt($('#lvTo').value),'Pending','orange']);
+  drawLeaves(); $('#leaveModal').classList.remove('open');
+  E.toast('Leave request sent to '+c.teacher);
+};
+$('#lvTo').oninput=function(){this.setCustomValidity('')};
+})();
+</script>
+</body>
+</html>
