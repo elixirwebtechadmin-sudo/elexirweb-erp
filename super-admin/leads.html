@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Leads · Super Admin · Elexirweb Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/ewt-theme.css">
+<link rel="stylesheet" href="../lib/ewt-ui.css">
+<link rel="stylesheet" href="assets/sa.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ewt-theme')||'light'}catch(e){}</script>
+</head>
+<body data-page="leads" data-module="leads" data-title="Leads">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="overlay" id="overlay"></div>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <section class="page-head">
+        <div><h1>Leads</h1><p id="sub">Track schools from first call to onboarding.</p></div>
+        <div class="page-actions">
+          <div class="seg" role="tablist" id="viewSeg"><button class="on" data-v="board" role="tab" aria-selected="true">Board</button><button data-v="list" role="tab" aria-selected="false">List</button></div>
+          <button class="btn btn-brand" id="newBtn"><svg class="ico"><use href="#sa-plus"/></svg>New lead</button>
+        </div>
+      </section>
+
+      <section class="kpis">
+        <div class="kpi blue"><div class="stat-icon"><svg class="ico"><use href="#sa-target"/></svg></div><div class="t"><b id="kOpen">0</b><small>Open leads</small></div></div>
+        <div class="kpi orange"><div class="stat-icon"><svg class="ico"><use href="#sa-cal"/></svg></div><div class="t"><b id="kFu">0</b><small>Follow-ups due today</small></div></div>
+        <div class="kpi green"><div class="stat-icon"><svg class="ico"><use href="#sa-building"/></svg></div><div class="t"><b id="kWon">0</b><small>Won (onboarded)</small></div></div>
+        <div class="kpi purple"><div class="stat-icon"><svg class="ico"><use href="#sa-chart"/></svg></div><div class="t"><b id="kConv">0%</b><small>Win rate (won ÷ closed)</small></div></div>
+      </section>
+
+      <section class="card" style="gap:14px">
+        <div class="toolbar" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <label class="ewt-dt-search" style="max-width:280px"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="search" id="q" placeholder="Search school, contact, city…" aria-label="Search leads"></label>
+          <select id="ownerF" class="fsel" aria-label="Owner"></select>
+          <select id="sourceF" class="fsel" aria-label="Source"><option value="">All sources</option></select>
+          <label class="small" style="display:flex;align-items:center;gap:6px;font-weight:600;color:var(--ink-2)"><input type="checkbox" id="fuOnly" style="width:17px;height:17px;accent-color:#7A4F00">Follow-up due</label>
+        </div>
+        <div class="pipeline" id="pipeline"></div>
+        <div class="board" id="board"></div>
+        <div id="listWrap" style="display:none"><div id="leadTable"></div></div>
+      </section>
+    </main>
+  </div>
+</div>
+<nav class="bottom-nav" id="bottomNav" aria-label="Quick navigation"></nav>
+<div class="modal" id="newModal" role="dialog" aria-modal="true" aria-labelledby="nTitle">
+  <form class="sheet wide" id="newForm">
+    <div class="sheet-head"><span class="hic" style="width:42px;height:42px;border-radius:13px;background:var(--gold-soft);color:var(--brand);display:grid;place-items:center"><svg class="ico"><use href="#sa-target"/></svg></span><h2 id="nTitle">New lead</h2><button type="button" class="act" data-close aria-label="Close">✕</button></div>
+    <div class="form-grid">
+      <div class="field full"><label for="lSchool">School name</label><input id="lSchool" required placeholder="e.g. Shanti Niketan School"></div>
+      <div class="field"><label for="lContact">Contact person</label><input id="lContact" required placeholder="Principal / owner name"></div>
+      <div class="field"><label for="lPhone">Phone</label><input id="lPhone" type="tel" required placeholder="+91 …"></div>
+      <div class="field"><label for="lCity">City</label><input id="lCity" required></div>
+      <div class="field"><label for="lStudents">Students (approx.)</label><input id="lStudents" type="number" min="0"></div>
+      <div class="field"><label for="lSource">Source</label><select id="lSource"><option>Cold call</option><option>Website</option><option>Referral</option><option>Walk-in</option><option>Exhibition</option><option>Social media</option></select></div>
+      <div class="field"><label for="lPlan">Interested plan</label><select id="lPlan"></select></div>
+      <div class="field"><label for="lOwner">Assigned to</label><select id="lOwner"></select></div>
+      <div class="field"><label for="lFu">Next follow-up</label><input id="lFu" type="date"></div>
+      <div class="field full"><label for="lNote">Note</label><textarea id="lNote" placeholder="What did they say? What do they need?"></textarea></div>
+    </div>
+    <div class="sheet-foot"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-brand" type="submit">Save lead</button></div>
+  </form>
+</div>
+<div class="modal" id="leadModal" role="dialog" aria-modal="true" aria-labelledby="ldTitle">
+  <div class="sheet xwide">
+    <div class="sheet-head"><span class="hic" id="ldIcon" style="width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--soft);color:var(--c)"><svg class="ico"><use href="#sa-target"/></svg></span><h2 id="ldTitle">Lead</h2><button type="button" class="act" data-close aria-label="Close">✕</button></div>
+    <div id="ldSchool"></div>
+    <div class="kv" id="ldInfo"></div>
+    <div><b style="font-size:13.5px">Stage</b><div class="stagebar" id="ldStages" style="margin-top:8px"></div></div>
+    <div class="form-grid">
+      <div class="field"><label for="ldFu">Next follow-up</label><input id="ldFu" type="date"></div>
+      <div class="field"><label for="ldOwner">Assigned to</label><select id="ldOwner"></select></div>
+    </div>
+    <div class="field"><label for="ldNote">Add a note</label><div style="display:flex;gap:8px"><input id="ldNote" placeholder="e.g. Called, demo fixed for Friday 11 AM" style="flex:1"><button class="btn btn-ghost" id="ldAddNote" type="button">Add</button></div></div>
+    <div><b style="font-size:13.5px">Activity</b><div class="notes" id="ldNotes" style="margin-top:8px"></div></div>
+    <div class="sheet-foot" style="flex-wrap:wrap"><button class="btn btn-ghost" id="ldDelete" style="color:var(--c-red);margin-right:auto">Delete</button><a class="btn btn-ghost" id="ldCall" href="#">Call</a><button class="btn btn-brand" id="ldConvert">Onboard as school</button></div>
+  </div>
+</div>
+<style>.fsel{height:42px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;font-size:13px;font-weight:500;padding:0 12px;max-width:200px}</style>
+<script src="../lib/ewt-ui.js"></script>
+<script src="assets/store.js"></script>
+<script src="assets/sa.js"></script>
+<script>
+(function(){
+if(window.SAUI&&SAUI.denied) return;
+var D=SA.data, $=function(s){return document.querySelector(s)}, $$=function(s){return document.querySelectorAll(s)}, esc=EwtUI.escape, ic=SAUI.ic;
+var U=EwtUI, canC=SA.can('leads','create'), canE=SA.can('leads','edit'), canD=SA.can('leads','delete'), canSchool=SA.can('schools','create');
+var me=SA.me(), scoped=me.role==='bde'||me.role==='telecaller';
+if(!canC) $('#newBtn').remove();
+$('#sub').textContent=scoped?'Your leads, '+me.name.split(' ')[0]+'. Add new ones, call, and move them along the stages.':'All leads from BDEs and telecallers, from first call to onboarding.';
+var STAGES=SA.LEAD_STAGES, stc={}; STAGES.forEach(function(s){stc[s[0]]=s[1]});
+var sellers=D.users.filter(function(u){return u.role==='bde'||u.role==='telecaller'||u.role==='super_admin'});
+function uname(id){var u=SA.user(id);return u?u.name:'—'}
+function ini(n){return n.split(' ').map(function(w){return w[0]}).join('').slice(0,2).toUpperCase()}
+var T=SA.iso(SA.today());
+function fuState(l){if(!l.followUp||l.status==='Won'||l.status==='Lost')return '';return l.followUp<T?'late':l.followUp===T?'today':''}
+function fuText(l){if(!l.followUp||l.status==='Won'||l.status==='Lost')return '';var s=fuState(l);return s==='late'?'Overdue '+SA.fmt(l.followUp).slice(0,6):s==='today'?'Today':SA.fmt(l.followUp).slice(0,6)}
+/* filters */
+$('#ownerF').innerHTML=scoped?'<option value="'+me.id+'">My leads</option>':'<option value="">Everyone</option>'+sellers.map(function(u){return '<option value="'+u.id+'">'+esc(u.name)+' · '+SA.role(u.role).name+'</option>'}).join('');
+if(scoped) $('#ownerF').disabled=true;
+$('#sourceF').innerHTML+=['Cold call','Website','Referral','Walk-in','Exhibition','Social media'].map(function(s){return '<option>'+s+'</option>'}).join('');
+function list(){var q=$('#q').value.trim().toLowerCase(),o=$('#ownerF').value,src=$('#sourceF').value,fu=$('#fuOnly').checked;
+  return SA.visibleLeads().filter(function(l){return (!o||l.owner===o)&&(!src||l.source===src)&&(!fu||fuState(l))&&(!q||(l.school+' '+l.contact+' '+l.city+' '+l.phone).toLowerCase().indexOf(q)>-1)})}
+['q','ownerF','sourceF','fuOnly'].forEach(function(id){$('#'+id).addEventListener(id==='q'?'input':'change',draw)});
+
+/* board */
+function cardHTML(l){var sc=l.schoolId?SA.school(l.schoolId):null;return '<button type="button" class="lead '+stc[l.status]+'" data-id="'+l.id+'"'+(canE?' draggable="true"':'')+'><b>'+esc(l.school)+'</b><span class="meta"><span>'+esc(l.contact)+'</span>·<span>'+esc(l.city)+'</span></span><span class="meta"><span class="pill '+SA.PLANS[l.plan].color+'" style="font-size:10.5px;padding:2px 8px">'+l.plan+'</span><span>'+(l.students||'?')+' students</span></span>'+(sc?'<span class="meta"><span class="status '+(sc.status==='Active'?'green':'red')+'" style="font-size:11px;padding:3px 9px">School '+sc.status+'</span></span>':'')+'<span class="foot"><span class="av" title="'+esc(uname(l.owner))+'">'+ini(uname(l.owner))+'</span>'+esc(l.source)+'<span class="fu '+fuState(l)+'">'+fuText(l)+'</span></span></button>'}
+function draw(){
+  var ls=list(), all=SA.visibleLeads();
+  $('#pipeline').innerHTML=STAGES.map(function(s){return '<div class="'+s[1]+'"><b>'+all.filter(function(l){return l.status===s[0]}).length+'</b><small>'+s[0]+'</small></div>'}).join('');
+  $('#board').innerHTML=STAGES.map(function(s){var c=ls.filter(function(l){return l.status===s[0]});var val=c.reduce(function(a,l){return a+SA.PLANS[l.plan].price},0);return '<div class="col '+s[1]+'" data-stage="'+s[0]+'"><div class="col-head"><i></i><b>'+s[0]+'<small>'+(val?'₹'+(val/1e5).toFixed(1)+'L / yr':'')+'</small></b><span>'+c.length+'</span></div>'+(c.length?c.map(cardHTML).join(''):'<div class="col-empty">'+(canE?'Drag a lead here':'No leads')+'</div>')+'</div>'}).join('');
+  var open=all.filter(function(l){return l.status!=='Won'&&l.status!=='Lost'}), won=all.filter(function(l){return l.status==='Won'}).length, lost=all.filter(function(l){return l.status==='Lost'}).length;
+  $('#kOpen').textContent=open.length; $('#kFu').textContent=all.filter(function(l){return fuState(l)}).length; $('#kWon').textContent=won; $('#kConv').textContent=(won+lost?Math.round(won/(won+lost)*100):0)+'%';
+  if(dt) dt.setData(ls.map(row));
+}
+$('#board').addEventListener('click',function(e){var c=e.target.closest('.lead');if(c)openLead(c.dataset.id)});
+/* drag & drop */
+var dragId=null;
+$('#board').addEventListener('dragstart',function(e){var c=e.target.closest('.lead');if(!c)return;dragId=c.dataset.id;c.classList.add('dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragId)});
+$('#board').addEventListener('dragend',function(e){var c=e.target.closest('.lead');if(c)c.classList.remove('dragging');$$('.col.drop').forEach(function(x){x.classList.remove('drop')})});
+$('#board').addEventListener('dragover',function(e){var col=e.target.closest('.col');if(!col||!dragId)return;e.preventDefault();$$('.col.drop').forEach(function(x){if(x!==col)x.classList.remove('drop')});col.classList.add('drop')});
+$('#board').addEventListener('drop',function(e){var col=e.target.closest('.col');if(!col||!dragId)return;e.preventDefault();moveTo(dragId,col.dataset.stage);dragId=null});
+function moveTo(id,stage){var l=SA.byId(D.leads,id);if(!l||l.status===stage)return;
+  if(stage==='Won'){askWon(l);return}
+  if(stage==='Lost'){U.prompt({title:'Why was '+l.school+' lost?',placeholder:'e.g. Chose another software, budget',required:true,confirmText:'Mark as lost'}).then(function(v){if(v===null)return;var old=l.status;SA.updateLead(id,{status:'Lost',followUp:''},'Lost reason: '+v);draw();U.notify(l.school+' marked as lost.',{type:'warning',action:{label:'Undo',onClick:function(){SA.updateLead(id,{status:old});draw()}}})});return}
+  var old=l.status;SA.updateLead(id,{status:stage});draw();U.notify(l.school+' moved to '+stage+'.',{type:'success',action:{label:'Undo',onClick:function(){SA.updateLead(id,{status:old});draw()}}})}
+function askWon(l){U.confirm({type:'success',title:'Mark '+l.school+' as won?',text:canSchool?'Next you can onboard it as a school and choose its session start month.':'A super admin will onboard the school and set its session.',confirmText:canSchool?'Won – onboard now':'Mark as won'}).then(function(ok){if(!ok)return;SA.updateLead(l.id,{status:'Won',followUp:''});draw();if(canSchool)location.href='schools.html#new&lead='+l.id;else U.notify.success(l.school+' marked as won. Super admin has been notified to onboard it.',{title:'Great work!'})})}
+
+/* list view */
+function row(l){return {l:l,id:l.id,school:l.school,contact:l.contact,phone:l.phone,city:l.city,students:l.students,plan:l.plan,source:l.source,owner:uname(l.owner),status:l.status,followUp:l.followUp,created:l.created}}
+var dt=new U.DataTable('#leadTable',{title:'Leads',filename:'leads',pageSize:10,search:false,data:list().map(row),onRowClick:function(r){openLead(r.id)},columns:[
+  {key:'school',label:'School',render:function(r){return '<b>'+esc(r.school)+'</b><div class="small muted">'+esc(r.city)+' · '+(r.students||'?')+' students</div>'}},
+  {key:'contact',label:'Contact',render:function(r){return esc(r.contact)+'<div class="small muted">'+esc(r.phone)+'</div>'}},
+  {key:'plan',label:'Plan',hideOnMobile:true,render:function(r){return '<span class="pill '+SA.PLANS[r.plan].color+'">'+r.plan+'</span>'}},
+  {key:'owner',label:'Owner',hideOnMobile:true},
+  {key:'source',label:'Source',hideOnMobile:true},
+  {key:'followUp',label:'Follow-up',type:'date',render:function(r){var t=fuText(r.l);return t?'<span class="'+(fuState(r.l)==='late'?'pill red':fuState(r.l)==='today'?'pill orange':'')+'">'+t+'</span>':'<span class="muted">—</span>'}},
+  {key:'status',label:'Stage',render:function(r){return '<span class="pill '+stc[r.status]+'">'+r.status+'</span>'}}
+]});
+dt.on('export',function(e){U.notify.success(e.rows+' leads exported')});
+$$('#viewSeg button').forEach(function(b){b.onclick=function(){$$('#viewSeg button').forEach(function(x){x.classList.remove('on');x.setAttribute('aria-selected','false')});b.classList.add('on');b.setAttribute('aria-selected','true');var L=b.dataset.v==='list';$('#board').style.display=L?'none':'';$('#listWrap').style.display=L?'':'none';try{localStorage.setItem('ewt-sa-leadview',b.dataset.v)}catch(e){}}});
+try{if(localStorage.getItem('ewt-sa-leadview')==='list')$('#viewSeg [data-v="list"]').click()}catch(e){}
+
+/* new lead */
+$('#lPlan').innerHTML=Object.keys(SA.PLANS).map(function(p){return '<option'+(p==='Standard'?' selected':'')+'>'+p+'</option>'}).join('');
+function ownerOpts(sel){return (scoped?[me]:sellers).map(function(u){return '<option value="'+u.id+'"'+(u.id===sel?' selected':'')+'>'+esc(u.name)+' · '+SA.role(u.role).name+'</option>'}).join('')}
+function openNew(){$('#newForm').reset();$('#lOwner').innerHTML=ownerOpts(scoped?me.id:(sellers.filter(function(u){return u.role==='bde'})[0]||me).id);$('#lOwner').disabled=scoped;$('#lFu').value=SA.iso(SA.addDays(SA.today(),1));$('#newModal').classList.add('open');setTimeout(function(){$('#lSchool').focus()},60)}
+$('#newBtn')&&($('#newBtn').onclick=openNew);
+$('#newForm').onsubmit=function(e){e.preventDefault();var l=SA.addLead({school:$('#lSchool').value.trim(),contact:$('#lContact').value.trim(),phone:$('#lPhone').value.trim(),city:$('#lCity').value.trim(),students:$('#lStudents').value,source:$('#lSource').value,plan:$('#lPlan').value,owner:$('#lOwner').value,followUp:$('#lFu').value,note:$('#lNote').value.trim()});SAUI.closeModal('newModal');draw();U.notify.success(l.school+' added to New. Follow-up on '+(l.followUp?SA.fmt(l.followUp):'—')+'.',{title:'Lead created'})};
+
+/* lead detail */
+var cur=null;
+function openLead(id){
+  var l=SA.byId(D.leads,id); if(!l) return; cur=l;
+  $('#ldTitle').textContent=l.school; $('#ldIcon').parentNode.parentNode.className='sheet xwide '+stc[l.status];
+  var sc=l.schoolId?SA.school(l.schoolId):null;
+  $('#ldSchool').innerHTML=sc?'<div class="ewt-alert ewt-success"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg><div class="ewt-alert-body"><b>Onboarded as '+sc.id+'.</b> School status: <b>'+sc.status+'</b> · session '+SA.MONTHS[sc.startMonth]+' – '+SA.MONTHS[SA.endMonthOf(sc.startMonth)]+(SA.can('schools','view')?' · <a class="link" href="schools.html#school='+sc.id+'">Open school</a>':'')+'</div></div>':'';
+  $('#ldInfo').innerHTML='<div><small>Contact</small><b>'+esc(l.contact)+'</b></div><div><small>Phone</small><b>'+esc(l.phone)+'</b></div><div><small>City</small><b>'+esc(l.city)+'</b></div><div><small>Students</small><b>'+(l.students||'—')+'</b></div><div><small>Plan interest</small><b>'+l.plan+' · '+SA.inr(SA.PLANS[l.plan].price)+'/yr</b></div><div><small>Source · created</small><b>'+esc(l.source)+' · '+SA.fmt(l.created)+'</b></div>';
+  $('#ldStages').innerHTML=STAGES.map(function(s){return '<button type="button" class="'+s[1]+(s[0]===l.status?' on':'')+'" data-stage="'+s[0]+'"'+(canE?'':' disabled')+'>'+s[0]+'</button>'}).join('');
+  $('#ldFu').value=l.followUp||''; $('#ldFu').disabled=!canE;
+  $('#ldOwner').innerHTML=ownerOpts(l.owner); $('#ldOwner').disabled=!canE||scoped;
+  $('#ldNote').disabled=!canE; $('#ldAddNote').disabled=!canE;
+  $('#ldCall').href='tel:'+l.phone.replace(/\s/g,'');
+  $('#ldDelete').style.display=canD?'':'none';
+  var conv=$('#ldConvert'); conv.style.display=(l.status==='Won'&&!l.schoolId&&canSchool)||(l.status!=='Won'&&l.status!=='Lost'&&canE)?'':'none'; conv.textContent=l.status==='Won'?'Onboard as school':'Mark as won';
+  drawNotes(); $('#leadModal').classList.add('open');
+}
+function drawNotes(){$('#ldNotes').innerHTML=cur.notes.map(function(n){return '<div class="n"><span class="av">'+ini(uname(n.by))+'</span><div>'+esc(n.text)+'<small>'+esc(uname(n.by))+' · '+SA.fmt(n.at)+'</small></div></div>'}).join('')}
+$('#ldStages').addEventListener('click',function(e){var b=e.target.closest('[data-stage]');if(!b||b.disabled)return;var st=b.dataset.stage;SAUI.closeModal('leadModal');moveTo(cur.id,st)});
+$('#ldFu').onchange=function(){SA.updateLead(cur.id,{followUp:this.value},'Follow-up set for '+SA.fmt(this.value)+'.');drawNotes();draw();U.notify.success('Follow-up saved')};
+$('#ldOwner').onchange=function(){SA.updateLead(cur.id,{owner:this.value},'Assigned to '+uname(this.value)+'.');drawNotes();draw();U.notify.success('Lead assigned to '+uname(this.value))};
+$('#ldAddNote').onclick=function(){var v=$('#ldNote').value.trim();if(!v){$('#ldNote').focus();return}SA.updateLead(cur.id,{},v);$('#ldNote').value='';drawNotes()};
+$('#ldNote').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();$('#ldAddNote').click()}};
+$('#ldConvert').onclick=function(){if(cur.status==='Won'){location.href='schools.html#new&lead='+cur.id}else{SAUI.closeModal('leadModal');askWon(cur)}};
+$('#ldDelete').onclick=function(){var l=cur;U.confirm({title:'Delete lead '+l.school+'?',text:'Its notes and history will be removed.',confirmText:'Delete',danger:true}).then(function(ok){if(ok){SA.removeLead(l.id);SAUI.closeModal('leadModal');draw();U.notify.error('Lead deleted',{title:'Deleted'})}})};
+
+draw();
+if(location.hash==='#new'&&canC) openNew();
+})();
+</script>
+</body>
+</html>

@@ -6,7 +6,8 @@ By **Elexirweb Tech**. Responsive HTML/CSS/JS screens for a school ERP. There's 
 |---|---|
 | `index.html` | Landing page linking to both screens |
 | `school-dashboard.html` | School admin dashboard: full 27-option admin menu with submenus and menu search, attendance, fee chart, calendar, notices, top performers, payments |
-| `super-admin.html` | Multi-school SaaS super admin panel: schools, plans, MRR, renewals, tickets, "Add school" form |
+| `super-admin.html` | Super admin overview: revenue, plans, platform health, schools, tickets |
+| `super-admin/` | Super admin modules: Sessions, Schools, Subscriptions & Receipts, Leads, Users & Roles (see below) |
 | `parent/` | Parent portal: 11 separate pages (see below) |
 | `components.html` | Demo and how-to for the UI library |
 | `lib/ewt-ui.css`, `lib/ewt-ui.js` | Elexirweb UI library (see below) |
@@ -33,6 +34,25 @@ All parent pages share `parent/assets/style.css` and `parent/assets/app.js`. The
 ## School admin menu
 
 The sidebar in `school-dashboard.html` is built from one `MENU` list near the top of the page. Each entry has a title (`t`), an icon (`i`), and either an `href` or a `sub` list of submenu pages. To link an item to a real page, set its `href` (for example `href:'students.html'`). The search box above the menu finds any item or submenu.
+
+## Super admin: sessions, receipts, leads, roles (`super-admin/`)
+
+| Page | What it does |
+|---|---|
+| `sessions.html` | Add academic sessions (2025-2026, 2026-2027…), set the current one, and see each school's dates in a session |
+| `schools.html` | Add a school in two steps (details, then session start month). The 12-month session ends automatically the month before. Change a school's start month, plan or status later, with a preview of the next receipts |
+| `receipts.html` | Every subscription receipt, created automatically on the 1st of each school's start month every year. Filter, mark as paid, print or download, see what's coming up next |
+| `leads.html` | Lead pipeline for BDEs and telecallers: board with drag and drop, list view, follow-ups, notes, mark won or lost, then onboard as a school |
+| `users.html` | Team members and roles (Super Admin, Accounts, BDE, Telecaller, Support, or your own), with a permissions table (view, create, edit, delete for each module) and **View as** to preview any user |
+
+**How receipts are generated** (`super-admin/assets/store.js`, `generate()`):
+- Each school has a session start month. Its year runs 12 months from that month (April → March, June → May, and so on).
+- For every session, a receipt for the plan price plus 18% GST is created on the 1st of the school's start month, and is due within 15 days.
+- A school that joins mid-session gets a **pro-rata** receipt for the remaining months.
+- Changing a school's start month applies from the next receipt. An **adjustment** or pro-rata receipt covers the months in between, so no month is billed twice or skipped.
+- Suspended schools are not billed.
+
+In this demo the check runs each time a page opens, and the data is saved in the browser (localStorage). On a live system, run the same logic as a daily server job and keep the data in your database. BDE and Telecaller users only see the leads assigned to them.
 
 ## Elexirweb UI library (`lib/`)
 

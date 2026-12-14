@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sessions · Super Admin · Elexirweb Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/ewt-theme.css">
+<link rel="stylesheet" href="../lib/ewt-ui.css">
+<link rel="stylesheet" href="assets/sa.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ewt-theme')||'light'}catch(e){}</script>
+</head>
+<body data-page="sessions" data-module="sessions" data-title="Sessions">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="overlay" id="overlay"></div>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <section class="page-head">
+        <div><h1>Academic sessions</h1><p>Add sessions like 2025-2026 or 2026-2027. Each school’s receipt is created automatically in its own start month.</p></div>
+        <div class="page-actions"><button class="btn btn-brand" id="addBtn" data-open="sessionModal"><svg class="ico"><use href="#sa-plus"/></svg>Add session</button></div>
+      </section>
+
+      <section class="how">
+        <div><span class="n">1</span><span><b>Add a session</b>Example: 2027-2028. Add the next one before the first school’s start month.</span></div>
+        <div><span class="n">2</span><span><b>Each school has a start month</b>A school starting in April runs April → March; one starting in June runs June → May.</span></div>
+        <div><span class="n">3</span><span><b>Receipts are automatic</b>On the 1st of each school’s start month, its yearly subscription receipt is created.</span></div>
+      </section>
+
+      <section class="sessions" id="sessions"></section>
+
+      <section class="card blue">
+        <div class="card-head"><span class="hic"><svg class="ico"><use href="#sa-cal"/></svg></span><h2>Session dates by school<small id="sesSub">Current session</small></h2>
+          <div class="field right" style="min-width:170px"><select id="sesPick" aria-label="Choose session"></select></div></div>
+        <div id="periodTable"></div>
+      </section>
+    </main>
+  </div>
+</div>
+<nav class="bottom-nav" id="bottomNav" aria-label="Quick navigation"></nav>
+<div class="modal" id="sessionModal" role="dialog" aria-modal="true" aria-labelledby="smTitle">
+  <form class="sheet" id="sessionForm">
+    <div class="sheet-head"><span class="hic" style="width:42px;height:42px;border-radius:13px;background:var(--gold-soft);color:var(--brand);display:grid;place-items:center"><svg class="ico"><use href="#sa-cal"/></svg></span><h2 id="smTitle">Add a session</h2><button type="button" class="act" data-close aria-label="Close">✕</button></div>
+    <div class="form-grid">
+      <div class="field"><label for="sYear">Session starts in year</label><select id="sYear"></select></div>
+      <div class="field"><label>Session name</label><input id="sLabel" readonly></div>
+      <label class="field full" style="flex-direction:row;align-items:center;gap:10px;font-size:13.5px;font-weight:500;color:var(--ink-2)"><input type="checkbox" id="sCurrent" style="width:18px;height:18px;min-height:0;accent-color:#7A4F00">Make this the current session</label>
+    </div>
+    <div class="note blue" id="sNote"></div>
+    <div class="sheet-foot"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-brand" type="submit">Add session</button></div>
+  </form>
+</div>
+<script src="../lib/ewt-ui.js"></script>
+<script src="assets/store.js"></script>
+<script src="assets/sa.js"></script>
+<script>
+(function(){
+if(window.SAUI&&SAUI.denied) return;
+var D=SA.data, $=function(s){return document.querySelector(s)}, $$=function(s){return document.querySelectorAll(s)}, esc=EwtUI.escape, ic=SAUI.ic;
+var U=EwtUI, canC=SA.can('sessions','create'), canE=SA.can('sessions','edit'), canD=SA.can('sessions','delete');
+if(!canC) $('#addBtn').remove();
+var today=SA.today();
+function stats(id){var rs=D.receipts.filter(function(r){return r.session===id});return {n:rs.length,billed:rs.reduce(function(a,r){return a+r.total},0),paid:rs.filter(function(r){return r.paidOn}).reduce(function(a,r){return a+r.total},0),schools:rs.map(function(r){return r.school}).filter(function(v,i,a){return a.indexOf(v)===i}).length}}
+function short(n){return n>=1e5?'₹'+(n/1e5).toFixed(1)+'L':SA.inr(n)}
+function drawCards(){
+  var html=D.sessions.map(function(s){
+    var st=stats(s.id), end=new Date(s.start+1,11,31), past=end<today&&!s.current, future=s.start>today.getFullYear()&&!s.current;
+    return '<article class="session'+(s.current?' current':'')+'">'+
+      (s.current?'<span class="tag">CURRENT</span>':future?'<span class="tag future">UPCOMING</span>':past?'<span class="tag past">PAST</span>':'')+
+      '<div><small class="muted">Session</small><h3>'+s.id+'</h3></div>'+
+      '<div class="kv"><div><small>Schools billed</small><b>'+st.schools+'</b></div><div><small>Receipts</small><b>'+st.n+'</b></div><div><small>Billed</small><b>'+short(st.billed)+'</b></div><div><small>Collected</small><b>'+short(st.paid)+'</b></div></div>'+
+      '<div class="acts"><a class="btn btn-ghost btn-sm" href="receipts.html#session='+s.id+'">Receipts</a>'+
+      (canE&&!s.current?'<button class="btn btn-ghost btn-sm" data-cur="'+s.id+'">Set as current</button>':'')+
+      (canD&&!st.n?'<button class="btn btn-ghost btn-sm" data-del="'+s.id+'" style="color:var(--c-red)">Delete</button>':'')+'</div></article>';
+  }).join('');
+  if(canC) html+='<button class="session add" type="button" data-open="sessionModal"><span class="plus"><svg class="ico" style="width:26px;height:26px"><use href="#sa-plus"/></svg></span><b style="color:var(--ink)">Add session</b><span class="small">Next: '+SA.sessionLabel(nextYear())+'</span></button>';
+  $('#sessions').innerHTML=html;
+}
+function nextYear(){return Math.max.apply(null,D.sessions.map(function(s){return s.start}))+1}
+$('#sessions').addEventListener('click',function(e){
+  var c=e.target.closest('[data-cur]'), d=e.target.closest('[data-del]');
+  if(c) U.confirm({type:'question',title:'Make '+c.dataset.cur+' the current session?',text:'Dashboards and reports will show this session by default.',confirmText:'Set as current'}).then(function(ok){if(ok){SA.setCurrentSession(c.dataset.cur);drawCards();fillPick();U.notify.success(c.dataset.cur+' is now the current session')}});
+  if(d) U.confirm({title:'Delete session '+d.dataset.del+'?',text:'It has no receipts yet, so it can be removed safely.',confirmText:'Delete',danger:true}).then(function(ok){if(ok){try{SA.removeSession(d.dataset.del);drawCards();fillPick();U.notify.success('Session deleted')}catch(err){U.alert({type:'error',title:'Can’t delete',text:err.message})}}});
+});
+/* add session form */
+function fillYears(){var ny=nextYear(),have=D.sessions.map(function(s){return s.start}),opts='';for(var y=ny-6;y<=ny+3;y++){if(have.indexOf(y)<0)opts+='<option value="'+y+'"'+(y===ny?' selected':'')+'>'+y+'</option>'}$('#sYear').innerHTML=opts;updLabel()}
+function updLabel(){var y=+$('#sYear').value;$('#sLabel').value=SA.sessionLabel(y);var ex=D.schools.filter(function(s){return s.status!=='Suspended'}).slice(0,3).map(function(s){var p=SA.periodFor(s,{start:y});return '<b>'+esc(s.name)+'</b>: '+SA.fmtMonth(p.start)+' – '+SA.fmtMonth(p.end)}).join('<br>');$('#sNote').innerHTML='<svg class="ico" style="flex:0 0 auto"><use href="#sa-receipt"/></svg><span>Receipts for '+SA.sessionLabel(y)+' will be created automatically in each school’s start month. For example:<br>'+ex+'</span>'}
+$('#sYear').onchange=updLabel;
+document.addEventListener('click',function(e){if(e.target.closest('[data-open="sessionModal"]'))fillYears()},true);
+$('#sessionForm').onsubmit=function(e){e.preventDefault();if(!$('#sYear').value){U.notify.warning('Choose a year first.');return}try{var id=SA.addSession(+$('#sYear').value);if($('#sCurrent').checked)SA.setCurrentSession(id);var c=SA.runAutoGenerate();SAUI.closeModal('sessionModal');drawCards();fillPick();U.notify.success(id+' has been added.'+(c.length?' '+c.length+' receipt(s) were due and have been created.':' Receipts will be created automatically in each school’s start month.'),{title:'Session added',duration:6000})}catch(err){U.alert({type:'error',title:'Can’t add session',text:err.message})}};
+/* period table */
+function fillPick(){var cur=SA.currentSession();$('#sesPick').innerHTML=D.sessions.map(function(s){return '<option'+(s.id===cur.id?' selected':'')+'>'+s.id+'</option>'}).join('');drawTable()}
+var dt;
+function drawTable(){
+  var s=D.sessions.filter(function(x){return x.id===$('#sesPick').value})[0];
+  $('#sesSub').textContent='Each school’s 12 months in '+s.id;
+  var rows=D.schools.map(function(sc){var p=SA.periodFor(sc,s),r=D.receipts.filter(function(x){return x.school===sc.id&&x.session===s.id});var st=r.length?(r.every(function(x){return x.paidOn})?'Paid':r.some(function(x){return SA.status(x)==='Overdue'})?'Overdue':'Due'):(SA.parse(p.end)<SA.parse(sc.joined)?'Before joining':sc.status==='Suspended'?'Suspended':(SA.parse(p.start)>today?'Scheduled':'Not billed'));return {id:sc.id,name:sc.name,city:sc.city,startMonth:sc.startMonth,start:p.start,end:p.end,receipts:r.map(function(x){return x.no}).join(', '),status:st}});
+  var col={Paid:'green',Due:'orange',Overdue:'red',Scheduled:'blue',Suspended:'red','Not billed':'purple','Before joining':'purple'};
+  if(!dt) dt=new U.DataTable('#periodTable',{title:'Session dates by school',filename:'session-dates',pageSize:10,data:rows,searchPlaceholder:'Search school…',columns:[
+    {key:'name',label:'School',render:function(r){return '<a href="schools.html#school='+r.id+'"><b>'+esc(r.name)+'</b></a><div class="small muted">'+esc(r.city)+'</div>'}},
+    {key:'startMonth',label:'Start → end month',type:'number',exportValue:function(r){return SA.MONTHS[r.startMonth]+' – '+SA.MONTHS[SA.endMonthOf(r.startMonth)]},render:function(r){return '<b>'+SA.MONTHS[r.startMonth].slice(0,3)+'</b> → '+SA.MONTHS[SA.endMonthOf(r.startMonth)].slice(0,3)}},
+    {key:'start',label:'Session period',type:'date',exportValue:function(r){return SA.fmt(r.start)+' – '+SA.fmt(r.end)},render:function(r){return '<span class="nowrap">'+SA.fmtMonth(r.start)+' – '+SA.fmtMonth(r.end)+'</span>'}},
+    {key:'receipts',label:'Receipts',hideOnMobile:true,render:function(r){return r.receipts?'<span class="small">'+r.receipts+'</span>':'<span class="muted">—</span>'}},
+    {key:'status',label:'Status',render:function(r){return '<span class="pill '+col[r.status]+'">'+r.status+'</span>'}}
+  ]}); else dt.setData(rows);
+}
+$('#sesPick').onchange=drawTable;
+drawCards(); fillPick();
+})();
+</script>
+</body>
+</html>

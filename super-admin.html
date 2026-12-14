@@ -527,6 +527,7 @@ tbody tr:hover{background:var(--surface-2)}
   </defs>
 </svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
   <symbol id="i-building" viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5M9 10h.01M15 10h.01M9 13h.01M15 13h.01"/></symbol>
   <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2l10 5-10 5L2 7z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></symbol>
   <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 2-2 2 2 3-2 3 2V2l-3 2-3-2-2 2-2-2-3 2z"/><path d="M8 9h8M8 13h6"/></symbol>
@@ -547,18 +548,19 @@ tbody tr:hover{background:var(--surface-2)}
       <div class="brand-mark"><svg class="ico" style="width:24px;height:24px"><use href="#i-shield"/></svg></div>
       <div class="brand-name">Elexirweb Tech<small>ERP · SUPER ADMIN</small></div>
     </div>
-    <nav class="nav">
-      <a href="#" class="active"><svg class="ico"><use href="#i-home"/></svg>Overview</a>
-      <a href="#schools"><svg class="ico"><use href="#i-building"/></svg>Schools<span class="count" style="background:var(--c-blue)">128</span></a>
-      <a href="#plans"><svg class="ico"><use href="#i-layers"/></svg>Plans &amp; Pricing</a>
-      <a href="#"><svg class="ico"><use href="#i-receipt"/></svg>Billing &amp; Invoices<svg class="ico chev"><use href="#i-chev"/></svg></a>
-      <a href="#"><svg class="ico"><use href="#i-grid"/></svg>Modules</a>
-      <div class="nav-label">Operations</div>
-      <a href="#"><svg class="ico"><use href="#i-help"/></svg>Support Tickets<span class="count">7</span></a>
-      <a href="#"><svg class="ico"><use href="#i-team"/></svg>Users &amp; Roles</a>
-      <a href="#"><svg class="ico"><use href="#i-chart"/></svg>Reports<svg class="ico chev"><use href="#i-chev"/></svg></a>
-      <a href="#"><svg class="ico"><use href="#i-key"/></svg>API &amp; Integrations</a>
-      <a href="#"><svg class="ico"><use href="#i-gear"/></svg>Platform Settings</a>
+    <nav class="nav" id="saNav">
+      <div class="nav-label">Platform</div>
+      <a href="super-admin.html" class="active" data-m="overview"><svg class="ico"><use href="#i-home"/></svg>Overview</a>
+      <a href="super-admin/schools.html" data-m="schools"><svg class="ico"><use href="#i-building"/></svg>Schools<span class="count" style="background:var(--c-blue)" id="navSchools"></span></a>
+      <a href="super-admin/sessions.html" data-m="sessions"><svg class="ico"><use href="#i-cal"/></svg>Sessions</a>
+      <a href="super-admin/receipts.html" data-m="receipts"><svg class="ico"><use href="#i-receipt"/></svg>Subscriptions &amp; Receipts<span class="count" id="navOver"></span></a>
+      <a href="#plans" data-m="super"><svg class="ico"><use href="#i-layers"/></svg>Plans &amp; Pricing</a>
+      <div class="nav-label" data-group="leads">Sales</div>
+      <a href="super-admin/leads.html" data-m="leads"><svg class="ico"><use href="#i-target"/></svg>Leads</a>
+      <div class="nav-label">Admin</div>
+      <a href="super-admin/users.html" data-m="users"><svg class="ico"><use href="#i-key"/></svg>Users &amp; Roles</a>
+      <a href="#" data-m="super"><svg class="ico"><use href="#i-help"/></svg>Support Tickets<span class="count">7</span></a>
+      <a href="#" data-m="super"><svg class="ico"><use href="#i-gear"/></svg>Platform Settings</a>
     </nav>
     <div class="promo" style="margin-top:22px">
       <b>9 renewals this month</b>
@@ -765,35 +767,6 @@ tbody tr:hover{background:var(--surface-2)}
   </div>
 </div>
 
-<!-- Add school modal -->
-<div class="modal" id="addSchool" role="dialog" aria-modal="true" aria-labelledby="addTitle">
-  <form class="sheet" id="addForm">
-    <div class="sheet-head">
-      <span class="hic" style="width:42px;height:42px;border-radius:13px;background:var(--gold-soft);color:var(--brand);display:grid;place-items:center"><svg class="ico"><use href="#i-building"/></svg></span>
-      <h2 id="addTitle">Add a new school</h2>
-      <button type="button" class="act" data-close aria-label="Close"><svg class="ico" style="width:16px;height:16px"><use href="#i-x"/></svg></button>
-    </div>
-    <div class="form-grid">
-      <div class="field full"><label for="fName">School name</label><input id="fName" required placeholder="e.g. Green Valley School"></div>
-      <div class="field"><label for="fCity">City</label><input id="fCity" required placeholder="e.g. Pune"></div>
-      <div class="field"><label for="fStudents">Approx. students</label><input id="fStudents" type="number" min="1" placeholder="e.g. 650"></div>
-      <div class="field"><label for="fAdmin">Admin email</label><input id="fAdmin" type="email" placeholder="principal@school.in"></div>
-      <div class="field"><label for="fSub">Subdomain</label><input id="fSub" placeholder="greenvalley"></div>
-      <div class="field full"><label>Plan</label>
-        <div class="plan-pick">
-          <label><input type="radio" name="plan" value="Basic"><span>Basic<small>₹24,999</small></span></label>
-          <label><input type="radio" name="plan" value="Standard" checked><span>Standard<small>₹59,999</small></span></label>
-          <label><input type="radio" name="plan" value="Premium"><span>Premium<small>₹1,19,999</small></span></label>
-          <label><input type="radio" name="plan" value="Trial"><span>Free trial<small>30 days</small></span></label>
-        </div>
-      </div>
-    </div>
-    <div class="sheet-foot">
-      <button type="button" class="btn btn-ghost" data-close>Cancel</button>
-      <button type="submit" class="btn btn-brand"><svg class="ico"><use href="#i-tick"/></svg>Create school</button>
-    </div>
-  </form>
-</div>
 
 <nav class="bottom-nav" aria-label="Quick navigation">
   <a href="#" class="on"><svg class="ico"><use href="#i-home"/></svg>Home</a>
@@ -804,6 +777,7 @@ tbody tr:hover{background:var(--surface-2)}
 </nav>
 
 <script src="lib/ewt-ui.js"></script>
+<script src="super-admin/assets/store.js"></script>
 <script>
 (function(){
   var $=function(s){return document.querySelector(s)}, $$=function(s){return document.querySelectorAll(s)};
@@ -880,24 +854,15 @@ tbody tr:hover{background:var(--surface-2)}
   /* Schools — EwtUI.DataTable (sample data, connect to your API) */
   var U=window.EwtUI;
   var colors=['blue','green','orange','purple','red'];
-  var schools=[
-    ['Sunrise Public School','Nagpur','Premium',2140,82,'2027-03-12','Active'],
-    ['Green Valley School','Pune','Standard',640,35,'2027-12-07','Active'],
-    ["St. Mary's Convent",'Indore','Premium',1820,74,'2027-01-21','Active'],
-    ['Little Stars Academy','Bhopal','Basic',280,91,'2026-12-02','Overdue'],
-    ['Delhi Heritage School','New Delhi','Enterprise',5400,58,'2027-06-30','Active'],
-    ['Bright Minds International','Hyderabad','Standard',910,88,'2026-12-18','Trial'],
-    ['Riverside Model School','Nashik','Basic',190,22,'2026-11-15','Suspended'],
-    ['Lotus Valley School','Jaipur','Premium',2600,69,'2027-08-09','Active'],
-    ['Silver Oak Academy','Pune','Standard',820,47,'2027-04-18','Active'],
-    ['Kendriya Model School','Nagpur','Basic',300,96,'2026-12-28','Overdue'],
-    ['Blue Bells School','Indore','Standard',990,61,'2027-02-11','Active'],
-    ['Cambridge Heights','Hyderabad','Premium',2210,77,'2027-05-05','Active'],
-    ['Wisdom Tree School','Jaipur','Basic',240,18,'2027-01-02','Trial'],
-    ['Navodaya Public School','Nashik','Standard',760,53,'2027-09-14','Active'],
-    ['Pearl International','New Delhi','Enterprise',4800,64,'2027-07-22','Active'],
-    ['Little Angels School','Bhopal','Basic',210,84,'2026-12-10','Overdue']
-  ].map(function(s,i){return {name:s[0],city:s[1],plan:s[2],students:s[3],usage:s[4],renewal:s[5],status:s[6],color:colors[i%colors.length]}});
+  /* Schools come from the shared super admin store (super-admin/assets/store.js) */
+  var LIMIT={Basic:300,Standard:1000,Premium:3000,Enterprise:6000};
+  var upNext=SA.upcoming(400);
+  var schools=SA.data.schools.map(function(sc,i){
+    var od=SA.receiptsFor(sc.id).some(function(r){return SA.status(r)==='Overdue'});
+    var n=upNext.filter(function(u){return u.school.id===sc.id})[0];
+    var per=SA.periodFor(sc,SA.currentSession());
+    return {id:sc.id,name:sc.name,city:sc.city,plan:sc.plan,students:sc.students,usage:Math.min(99,Math.round(sc.students/LIMIT[sc.plan]*100)),renewal:n?n.start:per.end,status:sc.status==='Suspended'?'Suspended':od?'Overdue':'Active',color:colors[i%colors.length]};
+  });
   var stC={Active:'green',Trial:'blue',Overdue:'orange',Suspended:'red'}, plC={Basic:'blue',Standard:'green',Premium:'orange',Enterprise:'purple'};
   function initials(n){return n.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).slice(0,2).map(function(w){return w[0]}).join('').toUpperCase()}
   function fdate(iso){var d=new Date(iso);return String(d.getDate()).padStart(2,'0')+' '+M[d.getMonth()].slice(0,3)+' '+d.getFullYear()}
@@ -943,23 +908,25 @@ tbody tr:hover{background:var(--surface-2)}
   $('#regions').innerHTML=regions.map(function(r){return '<div class="region"><span>'+r[0]+'</span><div class="track"><i data-w="'+(r[1]/18*100)+'"></i></div><em>'+r[1]+'</em></div>'}).join('');
   requestAnimationFrame(function(){requestAnimationFrame(function(){$$('#regions .track i').forEach(function(i){i.style.width=i.dataset.w+'%'})})});
 
-  /* Modal */
-  var modal=$('#addSchool');
-  function openModal(){modal.classList.add('open');body.classList.remove('nav-open');setTimeout(function(){$('#fName').focus()},50)}
-  function closeModal(){modal.classList.remove('open')}
-  $$('[data-open="addSchool"]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();openModal()})});
-  $$('[data-close]').forEach(function(b){b.onclick=closeModal});
-  modal.addEventListener('click',function(e){if(e.target===modal)closeModal()});
-  $('#addForm').onsubmit=function(e){
-    e.preventDefault();
-    var plan=$('input[name="plan"]:checked').value, d=new Date(); d.setFullYear(d.getFullYear()+(plan==='Trial'?0:1)); if(plan==='Trial') d.setDate(d.getDate()+30);
-    var nm=$('#fName').value.trim();
-    $$('#filters button').forEach(function(x){x.classList.toggle('on',x.dataset.f==='all')});dt.setFilter(null);dt.search('');
-    dt.addRow({name:nm,city:$('#fCity').value.trim(),plan:plan==='Trial'?'Standard':plan,students:+$('#fStudents').value||0,usage:0,renewal:d.toISOString().slice(0,10),status:plan==='Trial'?'Trial':'Active',color:colors[dt.data.length%colors.length]});
-    closeModal();e.target.reset();
-    U.notify.success(nm+' has been added to the platform. Login details were emailed to the school admin.',{title:'School created'});
-    document.getElementById('schools').scrollIntoView({behavior:'smooth',block:'start'});
-  };
+  /* Add school opens the full form (with session start month) on the Schools page */
+  $$('[data-open="addSchool"]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();location.href='super-admin/schools.html#new'})});
+  /* keep the shared store in sync when a school is suspended / re-activated here */
+  dt.on('render',function(){dt.data.forEach(function(r){var sc=SA.school(r.id);if(!sc)return;var st=r.status==='Suspended'?'Suspended':'Active';if(sc.status!==st){sc.history.unshift({at:SA.iso(SA.today()),text:'Status changed to '+st+' from Overview'});SA.updateSchool(sc.id,{status:st})}})});
+  /* menu: show only what the current user's role allows */
+  (function(){var me=SA.me(),role=SA.role(me.role);
+    if(!SA.can('overview','view')){var first=[].filter.call(document.querySelectorAll('#saNav a[data-m]'),function(a){return a.dataset.m!=='super'&&a.dataset.m!=='overview'&&SA.can(a.dataset.m,'view')})[0];if(first){location.replace(first.getAttribute('href'));return}}
+    $$('#saNav a[data-m]').forEach(function(a){var m=a.dataset.m;if(m==='super'?me.role!=='super_admin':!SA.can(m,'view'))a.remove()});
+    $$('#saNav .nav-label').forEach(function(l){var n=l.nextElementSibling;if(!n||n.classList.contains('nav-label'))l.remove()});
+    $('#navSchools').textContent=SA.data.schools.length;
+    var od=SA.data.receipts.filter(function(r){return SA.status(r)==='Overdue'}).length;if(od)$('#navOver').textContent=od;else $('#navOver').remove();
+    if(me.role!=='super_admin'){
+      var bar=document.createElement('div');bar.className='ewt-alert ewt-info';bar.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><div class="ewt-alert-body">You are viewing as <b>'+EwtUI.escape(me.name)+'</b> ('+role.name+'). Some actions are hidden. <a class="link" href="#" id="backToSA">Switch back to Super Admin</a></div>';
+      var mc=document.querySelector('main.content');mc.insertBefore(bar,mc.firstChild);
+      document.getElementById('backToSA').onclick=function(e){e.preventDefault();var sa=SA.data.users.filter(function(u){return u.role==='super_admin'})[0];SA.setMe(sa.id);location.reload()};
+      if(!SA.can('schools','create'))$$('[data-open="addSchool"]').forEach(function(b){b.remove()});
+      var pt=document.querySelector('.profile-text b');if(pt)pt.textContent=me.name;var ps=document.querySelector('.profile-text small');if(ps)ps.textContent=role.name;
+    }
+  })();
 
   var saved;try{saved=localStorage.getItem('ewt-theme')}catch(e){}
   setTheme(saved||'light');

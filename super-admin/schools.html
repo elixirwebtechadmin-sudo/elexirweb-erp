@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Schools · Super Admin · Elexirweb Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/ewt-theme.css">
+<link rel="stylesheet" href="../lib/ewt-ui.css">
+<link rel="stylesheet" href="assets/sa.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ewt-theme')||'light'}catch(e){}</script>
+</head>
+<body data-page="schools" data-module="schools" data-title="Schools">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="overlay" id="overlay"></div>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <section class="page-head">
+        <div><h1>Schools</h1><p>Add schools, set each school’s session start month, and see when its next receipt is due.</p></div>
+        <div class="page-actions"><button class="btn btn-brand" id="addBtn"><svg class="ico"><use href="#sa-plus"/></svg>Add school</button></div>
+      </section>
+
+      <section class="kpis">
+        <div class="kpi blue"><div class="stat-icon"><svg class="ico"><use href="#sa-building"/></svg></div><div class="t"><b id="kAll">0</b><small>Total schools</small></div></div>
+        <div class="kpi green"><div class="stat-icon"><svg class="ico"><use href="#sa-home"/></svg></div><div class="t"><b id="kActive">0</b><small>Active</small></div></div>
+        <div class="kpi orange"><div class="stat-icon"><svg class="ico"><use href="#sa-receipt"/></svg></div><div class="t"><b id="kNext">0</b><small>Receipts in next 90 days</small></div></div>
+        <div class="kpi red"><div class="stat-icon"><svg class="ico"><use href="#sa-lock"/></svg></div><div class="t"><b id="kSusp">0</b><small>Suspended</small></div></div>
+      </section>
+
+      <section class="card blue">
+        <div class="card-head"><span class="hic"><svg class="ico"><use href="#sa-building"/></svg></span><h2>All schools<small id="count"></small></h2></div>
+        <div class="filters" id="filters"><button class="on" data-f="all">All</button><button data-f="Active">Active</button><button data-f="Suspended">Suspended</button>
+          <select id="monthFilter" aria-label="Filter by start month" style="height:38px;border-radius:99px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:inherit;font-size:12.5px;font-weight:600;padding:0 12px"><option value="">Any start month</option></select></div>
+        <div id="schoolsTable"></div>
+      </section>
+    </main>
+  </div>
+</div>
+<nav class="bottom-nav" id="bottomNav" aria-label="Quick navigation"></nav>
+<div class="modal" id="addModal" role="dialog" aria-modal="true" aria-labelledby="amTitle">
+  <form class="sheet wide" id="addForm" novalidate>
+    <div class="sheet-head"><span class="hic" style="width:42px;height:42px;border-radius:13px;background:var(--gold-soft);color:var(--brand);display:grid;place-items:center"><svg class="ico"><use href="#sa-building"/></svg></span><h2 id="amTitle">Add a school</h2><button type="button" class="act" data-close aria-label="Close">✕</button></div>
+    <div class="steps" aria-hidden="true"><span class="on" id="st1"></span><span id="st2"></span></div>
+    <div id="step1" class="form-grid">
+      <div class="field full"><label for="fName">School name</label><input id="fName" required placeholder="e.g. Green Valley School"></div>
+      <div class="field"><label for="fCity">City</label><input id="fCity" required placeholder="e.g. Pune"></div>
+      <div class="field"><label for="fStudents">Students (approx.)</label><input id="fStudents" type="number" min="0" placeholder="e.g. 650"></div>
+      <div class="field"><label for="fAdmin">School admin email</label><input id="fAdmin" type="email" placeholder="principal@school.in"></div>
+      <div class="field"><label for="fPhone">Phone</label><input id="fPhone" type="tel" placeholder="+91 …"></div>
+      <div class="field full"><label>Plan</label><div class="methods" id="planPick"></div></div>
+    </div>
+    <div id="step2" style="display:none;flex-direction:column;gap:16px">
+      <div class="field"><label>Session start month <span class="muted" style="font-weight:500">— the 12-month session ends automatically the month before</span></label><div class="months" id="monthPick"></div></div>
+      <div><div class="cycle" id="cycle"></div><p class="small muted" style="margin:8px 0 0" id="cycleText"></p></div>
+      <div class="form-grid"><div class="field"><label for="fJoined">Joining date</label><input id="fJoined" type="date"></div><div class="field"><label>Billing</label><input readonly value="Receipt on the 1st of the start month, every year"></div></div>
+      <div><b style="font-size:13.5px">Receipts this school will get</b><div class="preview-list" id="preview" style="margin-top:8px"></div></div>
+    </div>
+    <div class="sheet-foot"><button type="button" class="btn btn-ghost" id="backBtn" style="display:none">Back</button><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-brand" type="submit" id="nextBtn">Next: session setup</button></div>
+  </form>
+</div>
+
+<div class="modal" id="cfgModal" role="dialog" aria-modal="true" aria-labelledby="cfgTitle">
+  <form class="sheet wide" id="cfgForm">
+    <div class="sheet-head"><span class="hic" id="cfgLogo" style="width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#FFF;font-weight:800"></span><h2 id="cfgTitle">School configuration</h2><button type="button" class="act" data-close aria-label="Close">✕</button></div>
+    <div class="kv" id="cfgInfo"></div>
+    <div class="field"><label>Session start month</label><div class="months" id="cfgMonths"></div></div>
+    <div><div class="cycle" id="cfgCycle"></div><p class="small muted" style="margin:8px 0 0" id="cfgCycleText"></p></div>
+    <div id="cfgImpact"></div>
+    <div class="form-grid">
+      <div class="field"><label for="cfgPlan">Plan</label><select id="cfgPlan"></select></div>
+      <div class="field"><label for="cfgStatus">Status</label><select id="cfgStatus"><option>Active</option><option>Suspended</option></select></div>
+    </div>
+    <div><b style="font-size:13.5px">History</b><div class="notes" id="cfgHistory" style="margin-top:8px;max-height:150px"></div></div>
+    <div class="sheet-foot"><a class="btn btn-ghost" id="cfgReceipts" href="receipts.html">View receipts</a><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-brand" type="submit" id="cfgSave">Save changes</button></div>
+  </form>
+</div>
+<script src="../lib/ewt-ui.js"></script>
+<script src="assets/store.js"></script>
+<script src="assets/sa.js"></script>
+<script>
+(function(){
+if(window.SAUI&&SAUI.denied) return;
+var D=SA.data, $=function(s){return document.querySelector(s)}, $$=function(s){return document.querySelectorAll(s)}, esc=EwtUI.escape, ic=SAUI.ic;
+var U=EwtUI, canC=SA.can('schools','create'), canE=SA.can('schools','edit');
+if(!canC) $('#addBtn').remove();
+var M=SA.MONTHS, cols=['blue','green','orange','purple','red'];
+function ini(n){return n.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).slice(0,2).map(function(w){return w[0]}).join('').toUpperCase()}
+function color(s){return cols[(+s.id.replace(/\D/g,''))%cols.length]}
+function monthsHTML(name,sel){return M.map(function(m,i){return '<label><input type="radio" name="'+name+'" value="'+i+'"'+(i===sel?' checked':'')+'><span>'+m.slice(0,3)+'<small>to '+M[SA.endMonthOf(i)].slice(0,3)+'</small></span></label>'}).join('')}
+function cycleHTML(m){var h='';for(var k=0;k<12;k++){var mm=(m+k)%12;h+='<i class="'+(k===0?'first':k===11?'last':'in')+'" title="'+M[mm]+'">'+M[mm].slice(0,3)+'</i>'}return h}
+function prevHTML(list){return list.length?list.map(function(p){return '<div class="tl-item '+(p.kind==='Annual'?'green':'orange')+'"><span class="date"><b>01</b><small>'+M[SA.parse(p.start).getMonth()].slice(0,3)+' '+String(SA.parse(p.start).getFullYear()).slice(2)+'</small></span><span class="t"><b>'+p.session+' · '+(p.kind==='Annual'?'Annual subscription':p.kind+' ('+p.months+' months)')+'</b><small>'+SA.fmt(p.start)+' – '+SA.fmt(p.end)+(p.now?' · created now':' · created automatically on '+SA.fmt(p.start))+'</small></span><b class="nowrap">'+SA.inr(p.total)+'</b></div>'}).join(''):'<div class="note orange"><span>No session covers these dates yet. Add the next session on the Sessions page and the receipt will be created automatically.</span></div>'}
+
+/* ---------- table ---------- */
+var up=SA.upcoming(400);
+function nextFor(id){for(var i=0;i<up.length;i++)if(up[i].school.id===id)return up[i];return null}
+function rows(){up=SA.upcoming(400);return D.schools.map(function(s){var cur=SA.currentSession(),p=SA.periodFor(s,cur),n=nextFor(s.id),rs=SA.receiptsFor(s.id),od=rs.filter(function(r){return SA.status(r)==='Overdue'}).length;return {s:s,id:s.id,name:s.name,city:s.city,plan:s.plan,students:s.students,startMonth:s.startMonth,period:p.start,periodEnd:p.end,next:n?n.start:'',nextTotal:n?n.total:0,status:s.status,overdue:od,receipts:rs.length}})}
+var stc={Active:'green',Suspended:'red'};
+var dt=new U.DataTable('#schoolsTable',{title:'Schools',filename:'schools',pageSize:8,pageSizes:[8,16,32],toolbar:$('#filters'),searchPlaceholder:'Search school, city or ID…',data:rows(),columns:[
+  {key:'name',label:'School',searchText:function(r){return r.name+' '+r.city+' '+r.id},render:function(r){return '<div class="school '+color(r.s)+'"><span class="logo">'+ini(r.name)+'</span><div><b>'+esc(r.name)+'</b><small>'+esc(r.city)+' · '+r.id+'</small></div></div>'}},
+  {key:'plan',label:'Plan',render:function(r){return '<span class="pill '+SA.PLANS[r.plan].color+'">'+r.plan+'</span>'}},
+  {key:'startMonth',label:'Session months',type:'number',exportValue:function(r){return M[r.startMonth]+' – '+M[SA.endMonthOf(r.startMonth)]},render:function(r){return '<span class="nowrap"><b>'+M[r.startMonth].slice(0,3)+'</b> → '+M[SA.endMonthOf(r.startMonth)].slice(0,3)+'</span>'}},
+  {key:'period',label:'Current session',type:'date',hideOnMobile:true,exportValue:function(r){return SA.fmtMonth(r.period)+' – '+SA.fmtMonth(r.periodEnd)},render:function(r){return '<span class="nowrap small">'+SA.fmtMonth(r.period)+' – '+SA.fmtMonth(r.periodEnd)+'</span>'}},
+  {key:'next',label:'Next receipt',type:'date',exportValue:function(r){return r.next?SA.fmt(r.next):''},render:function(r){return r.next?'<span class="nowrap"><b>'+SA.fmt(r.next)+'</b></span><div class="small muted">'+SA.inr(r.nextTotal)+'</div>':'<span class="muted small">'+(r.status==='Suspended'?'Paused':'Add next session')+'</span>'}},
+  {key:'status',label:'Status',render:function(r){return '<span class="status '+stc[r.status]+'">'+r.status+'</span>'+(r.overdue?'<div class="small" style="color:var(--c-red);margin-top:3px">'+r.overdue+' overdue</div>':'')}},
+  {label:'',actions:true,sortable:false,export:false,render:function(r){return '<div style="display:flex;gap:6px;justify-content:flex-end"><a class="act" href="receipts.html#school='+r.id+'" title="Receipts" aria-label="Receipts for '+esc(r.name)+'">'+ic('receipt','width:16px;height:16px')+'</a><button class="act" data-action="config" title="Configuration" aria-label="Configure '+esc(r.name)+'">'+ic('gear','width:16px;height:16px')+'</button></div>'}}
+]});
+function kpis(){$('#kAll').textContent=D.schools.length;$('#kActive').textContent=D.schools.filter(function(s){return s.status==='Active'}).length;$('#kSusp').textContent=D.schools.filter(function(s){return s.status==='Suspended'}).length;var lim=SA.iso(SA.addDays(SA.today(),90));$('#kNext').textContent=SA.upcoming(90).length;$('#count').textContent=dt.getRows().length+' of '+D.schools.length+' schools'}
+dt.on('render',kpis); kpis();
+dt.on('export',function(e){U.notify.success(e.rows+' schools exported')});
+var fStatus='all', fMonth='';
+function applyF(){dt.setFilter(fStatus==='all'&&fMonth===''?null:function(r){return (fStatus==='all'||r.status===fStatus)&&(fMonth===''||r.startMonth===+fMonth)})}
+$$('#filters button').forEach(function(b){b.onclick=function(){$$('#filters button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');fStatus=b.dataset.f;applyF()}});
+$('#monthFilter').innerHTML+=M.map(function(m,i){return '<option value="'+i+'">Starts in '+m+'</option>'}).join('');
+$('#monthFilter').onchange=function(){fMonth=this.value;applyF()};
+function refresh(){dt.setData(rows())}
+
+/* ---------- add school (2 steps) ---------- */
+var step=1, leadId=null;
+$('#planPick').innerHTML=Object.keys(SA.PLANS).map(function(p,i){return '<label><input type="radio" name="plan" value="'+p+'"'+(p==='Standard'?' checked':'')+'><span>'+p+'<small class="muted" style="font-weight:500">'+SA.inr(SA.PLANS[p].price)+'/yr</small></span></label>'}).join('');
+$('#monthPick').innerHTML=monthsHTML('sm',3);
+function plan(){return document.querySelector('input[name="plan"]:checked').value}
+function sm(){return +document.querySelector('input[name="sm"]:checked').value}
+function upd2(){var m=sm();$('#cycle').innerHTML=cycleHTML(m);$('#cycleText').textContent='Session runs '+M[m]+' → '+M[SA.endMonthOf(m)]+' (12 months), every year. You can change the start month later.';$('#preview').innerHTML=prevHTML(SA.previewNew({plan:plan(),startMonth:m,joined:$('#fJoined').value||SA.iso(SA.today())}))}
+$('#monthPick').addEventListener('change',upd2); $('#fJoined').addEventListener('change',upd2);
+function setStep(n){step=n;$('#step1').style.display=n===1?'grid':'none';$('#step2').style.display=n===2?'flex':'none';$('#st2').classList.toggle('on',n===2);$('#backBtn').style.display=n===2?'':'none';$('#nextBtn').textContent=n===1?'Next: session setup':'Create school';if(n===2)upd2()}
+function openAdd(prefill){$('#addForm').reset();$('#fJoined').value=SA.iso(SA.today());leadId=null;if(prefill){leadId=prefill.id;$('#fName').value=prefill.school;$('#fCity').value=prefill.city;$('#fStudents').value=prefill.students;$('#fPhone').value=prefill.phone;var r=document.querySelector('input[name="plan"][value="'+prefill.plan+'"]');if(r)r.checked=true}$('#monthPick').innerHTML=monthsHTML('sm',3);setStep(1);$('#addModal').classList.add('open');setTimeout(function(){$('#fName').focus()},60)}
+$('#addBtn')&&($('#addBtn').onclick=function(){openAdd()});
+$('#backBtn').onclick=function(){setStep(1)};
+$('#addForm').onsubmit=function(e){
+  e.preventDefault();
+  if(step===1){var bad=[$('#fName'),$('#fCity')].filter(function(i){return !i.value.trim()});if($('#fAdmin').value&&!$('#fAdmin').checkValidity())bad.push($('#fAdmin'));if(bad.length){bad[0].focus();U.notify.warning('Please fill in the school name and city'+(bad.indexOf($('#fAdmin'))>-1?', and a valid email':'')+'.');return}setStep(2);return}
+  var res=SA.addSchool({name:$('#fName').value.trim(),city:$('#fCity').value.trim(),students:$('#fStudents').value,admin:$('#fAdmin').value,phone:$('#fPhone').value,plan:plan(),startMonth:sm(),joined:$('#fJoined').value,fromLead:leadId});
+  if(leadId) SA.updateLead(leadId,{status:'Won',schoolId:res.school.id,followUp:''},'Onboarded as school '+res.school.id+'.');
+  SAUI.closeModal('addModal'); refresh();
+  U.notify.success(res.school.name+' was added with a '+M[res.school.startMonth]+' – '+M[SA.endMonthOf(res.school.startMonth)]+' session.'+(res.receipts.length?' Receipt '+res.receipts[0].no+' was created.':' Its first receipt will be created automatically.'),{title:'School added',duration:6000,action:res.receipts.length?{label:'View receipt',onClick:function(){location.href='receipts.html#receipt='+encodeURIComponent(res.receipts[0].no)}}:null});
+};
+
+/* ---------- configuration ---------- */
+var cur=null;
+function openCfg(s){
+  cur=s;
+  $('#cfgLogo').textContent=ini(s.name);$('#cfgLogo').style.background='var(--c-'+color(s)+')';
+  $('#cfgTitle').textContent=s.name;
+  var rs=SA.receiptsFor(s.id);
+  $('#cfgInfo').innerHTML='<div><small>School ID</small><b>'+s.id+'</b></div><div><small>City</small><b>'+esc(s.city)+'</b></div><div><small>Joined</small><b>'+SA.fmt(s.joined)+'</b></div><div><small>Receipts so far</small><b>'+rs.length+'</b></div>';
+  $('#cfgMonths').innerHTML=monthsHTML('cm',s.startMonth);
+  $('#cfgPlan').innerHTML=Object.keys(SA.PLANS).map(function(p){return '<option'+(p===s.plan?' selected':'')+'>'+p+'</option>'}).join('');
+  $('#cfgStatus').value=s.status;
+  $('#cfgHistory').innerHTML=s.history.map(function(h){return '<div class="n"><span class="av">'+ic('cal','width:14px;height:14px')+'</span><div>'+esc(h.text)+'<small>'+SA.fmt(h.at)+'</small></div></div>'}).join('');
+  $('#cfgReceipts').href='receipts.html#school='+s.id;
+  [$('#cfgPlan'),$('#cfgStatus')].concat([].slice.call($$('#cfgMonths input'))).forEach(function(i){i.disabled=!canE});
+  $('#cfgSave').style.display=canE?'':'none';
+  updCfg(); $('#cfgModal').classList.add('open');
+}
+function cm(){return +document.querySelector('input[name="cm"]:checked').value}
+function updCfg(){var m=cm();$('#cfgCycle').innerHTML=cycleHTML(m);$('#cfgCycleText').textContent='Session: '+M[m]+' → '+M[SA.endMonthOf(m)]+' (12 months).';
+  if(m===cur.startMonth){$('#cfgImpact').innerHTML='<div><b style="font-size:13.5px">Next receipts</b><div class="preview-list" style="margin-top:8px">'+prevHTML(SA.previewStartMonth(cur.id,m))+'</div></div>';return}
+  var pv=SA.previewStartMonth(cur.id,m);
+  $('#cfgImpact').innerHTML='<div class="note orange" style="margin-bottom:10px"><svg class="ico" style="flex:0 0 auto"><use href="#sa-cal"/></svg><span>Changing from <b>'+M[cur.startMonth]+'</b> to <b>'+M[m]+'</b> applies from the next receipt. Receipts already created stay the same; a part-year receipt covers any months in between.</span></div><div class="preview-list">'+prevHTML(pv)+'</div>'}
+$('#cfgMonths').addEventListener('change',updCfg);
+$('#cfgForm').onsubmit=function(e){
+  e.preventDefault(); var m=cm(), changes=[];
+  function finish(){
+    if($('#cfgPlan').value!==cur.plan){cur.history.unshift({at:SA.iso(SA.today()),text:'Plan changed from '+cur.plan+' to '+$('#cfgPlan').value+' (applies to the next receipt)'});SA.updateSchool(cur.id,{plan:$('#cfgPlan').value});changes.push('plan')}
+    if($('#cfgStatus').value!==cur.status){cur.history.unshift({at:SA.iso(SA.today()),text:'Status changed to '+$('#cfgStatus').value});SA.updateSchool(cur.id,{status:$('#cfgStatus').value});changes.push('status')}
+    SAUI.closeModal('cfgModal'); refresh();
+    if(changes.length) U.notify.success(cur.name+': '+changes.join(', ')+' updated.',{title:'Saved'}); else U.notify.info('Nothing changed.');
+  }
+  if(m!==cur.startMonth){
+    U.confirm({type:'warning',title:'Change start month to '+M[m]+'?',text:cur.name+'’s session will run '+M[m]+' → '+M[SA.endMonthOf(m)]+' from the next receipt.',confirmText:'Change month'}).then(function(ok){if(!ok)return;var c=SA.setStartMonth(cur.id,m);changes.push('start month');if(c.length)U.notify.info(c.length+' receipt(s) created for the new dates.');finish()});
+  } else finish();
+};
+dt.on('action',function(e){if(e.action==='config')openCfg(e.row.s)});
+
+/* deep links: #new, #new&lead=L105, #school=SCH101 */
+var h=location.hash.slice(1), q={}; h.split('&').forEach(function(p){var kv=p.split('=');q[kv[0]]=decodeURIComponent(kv[1]||'')});
+if('new' in q&&canC){var lead=q.lead?SA.byId(D.leads,q.lead):null;openAdd(lead);if(lead)U.notify.info('Details filled in from lead '+lead.id+'. Choose the session start month to finish.',{title:'Converting lead'})}
+if(q.school){var sc=SA.school(q.school);if(sc)openCfg(sc)}
+})();
+</script>
+</body>
+</html>

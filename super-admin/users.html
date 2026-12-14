@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Users & Roles · Super Admin · Elexirweb Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/ewt-theme.css">
+<link rel="stylesheet" href="../lib/ewt-ui.css">
+<link rel="stylesheet" href="assets/sa.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ewt-theme')||'light'}catch(e){}</script>
+</head>
+<body data-page="users" data-module="users" data-title="Users & Roles">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="overlay" id="overlay"></div>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <section class="page-head">
+        <div><h1>Users &amp; roles</h1><p>Give your team logins: BDEs and telecallers for leads, Accounts for receipts, Support for schools.</p></div>
+        <div class="page-actions"><button class="btn btn-ghost" id="roleBtn"><svg class="ico"><use href="#sa-key"/></svg>New role</button><button class="btn btn-brand" id="userBtnAdd"><svg class="ico"><use href="#sa-plus"/></svg>Add user</button></div>
+      </section>
+
+      <section class="card blue">
+        <div class="card-head"><span class="hic"><svg class="ico"><use href="#sa-key"/></svg></span><h2>Team members<small id="count"></small></h2></div>
+        <div class="filters" id="roleFilter"></div>
+        <div id="userTable"></div>
+      </section>
+
+      <section class="card orange">
+        <div class="card-head"><span class="hic"><svg class="ico"><use href="#sa-lock"/></svg></span><h2>Roles &amp; permissions<small>Pick a role, then tick what it can do. Changes save straight away.</small></h2></div>
+        <div class="roles" id="roles"></div>
+        <div class="table-wrap" style="margin:0;padding:0"><table class="perm-table" id="perm"></table></div>
+        <div class="ewt-alert ewt-info"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div class="ewt-alert-body"><b>Leads:</b> BDE and Telecaller users only see the leads assigned to them. Use <b>View as</b> on a team member to check exactly what they can see.</div></div>
+      </section>
+    </main>
+  </div>
+</div>
+<nav class="bottom-nav" id="bottomNav" aria-label="Quick navigation"></nav>
+<div class="modal" id="userModal" role="dialog" aria-modal="true" aria-labelledby="uTitle">
+  <form class="sheet" id="userForm">
+    <div class="sheet-head"><span class="hic" style="width:42px;height:42px;border-radius:13px;background:var(--gold-soft);color:var(--brand);display:grid;place-items:center"><svg class="ico"><use href="#sa-key"/></svg></span><h2 id="uTitle">Add user</h2><button type="button" class="act" data-close aria-label="Close">✕</button></div>
+    <div class="form-grid">
+      <div class="field full"><label for="uName">Full name</label><input id="uName" required></div>
+      <div class="field"><label for="uEmail">Email (login)</label><input id="uEmail" type="email" required placeholder="name@elexirweb.tech"></div>
+      <div class="field"><label for="uPhone">Phone</label><input id="uPhone" type="tel"></div>
+      <div class="field full"><label for="uRole">Role</label><select id="uRole"></select><small class="muted" id="uRoleDesc"></small></div>
+    </div>
+    <div class="sheet-foot"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-brand" type="submit" id="uSave">Add user</button></div>
+  </form>
+</div>
+<script src="../lib/ewt-ui.js"></script>
+<script src="assets/store.js"></script>
+<script src="assets/sa.js"></script>
+<script>
+(function(){
+if(window.SAUI&&SAUI.denied) return;
+var D=SA.data, $=function(s){return document.querySelector(s)}, $$=function(s){return document.querySelectorAll(s)}, esc=EwtUI.escape, ic=SAUI.ic;
+var U=EwtUI, canC=SA.can('users','create'), canE=SA.can('users','edit'), canD=SA.can('users','delete');
+if(!canC){$('#userBtnAdd').remove();$('#roleBtn').remove()}
+var me=SA.me();
+function ini(n){return n.split(' ').map(function(w){return w[0]}).join('').slice(0,2).toUpperCase()}
+function roleOpts(sel){return D.roles.map(function(r){return '<option value="'+r.id+'"'+(r.id===sel?' selected':'')+'>'+r.name+'</option>'}).join('')}
+/* users table */
+function rows(){return D.users.map(function(u){var r=SA.role(u.role);return {u:u,id:u.id,name:u.name,email:u.email,phone:u.phone,role:r.name,roleId:r.id,color:r.color,status:u.status,joined:u.joined,leads:D.leads.filter(function(l){return l.owner===u.id}).length}})}
+var dt=new U.DataTable('#userTable',{title:'Team members',filename:'users',pageSize:10,toolbar:$('#roleFilter'),searchPlaceholder:'Search name or email…',data:rows(),columns:[
+  {key:'name',label:'Name',searchText:function(r){return r.name+' '+r.email},render:function(r){return '<div class="who '+r.color+'"><span>'+ini(r.name)+'</span><div>'+esc(r.name)+(r.id===me.id?' <span class="pill green" style="font-size:10px;padding:1px 7px">You</span>':'')+'<small>'+esc(r.email)+'</small></div></div>'}},
+  {key:'role',label:'Role',render:function(r){return '<span class="pill '+r.color+'">'+r.role+'</span>'}},
+  {key:'phone',label:'Phone',hideOnMobile:true},
+  {key:'leads',label:'Leads',type:'number',render:function(r){return r.roleId==='bde'||r.roleId==='telecaller'?'<b>'+r.leads+'</b>':'<span class="muted">—</span>'}},
+  {key:'joined',label:'Added',type:'date',hideOnMobile:true,render:function(r){return SA.fmt(r.joined)}},
+  {key:'status',label:'Status',render:function(r){return '<span class="status '+(r.status==='Active'?'green':'red')+'">'+r.status+'</span>'}},
+  {label:'',actions:true,sortable:false,export:false,render:function(r){return '<div style="display:flex;gap:6px;justify-content:flex-end">'+(r.status==='Active'&&r.id!==me.id?'<button class="act" data-action="viewas" title="View as '+esc(r.name)+'" aria-label="View panel as '+esc(r.name)+'">'+ic('eye','width:16px;height:16px')+'</button>':'')+(canE&&r.roleId!=='super_admin'?'<button class="act" data-action="edit" title="Edit" aria-label="Edit '+esc(r.name)+'">'+ic('gear','width:16px;height:16px')+'</button>':'')+(canE&&r.id!==me.id&&r.roleId!=='super_admin'?'<button class="act" data-action="toggle" title="'+(r.status==='Active'?'Deactivate':'Activate')+'" aria-label="'+(r.status==='Active'?'Deactivate ':'Activate ')+esc(r.name)+'" style="color:var(--c-'+(r.status==='Active'?'red':'green')+')">'+ic(r.status==='Active'?'lock':'key','width:16px;height:16px')+'</button>':'')+'</div>'}}
+]});
+function filters(){$('#roleFilter').innerHTML='<button class="on" data-f="">All</button>'+D.roles.map(function(r){return '<button data-f="'+r.id+'">'+r.name+' <span class="muted">'+D.users.filter(function(u){return u.role===r.id}).length+'</span></button>'}).join('');
+  $$('#roleFilter button').forEach(function(b){b.onclick=function(){$$('#roleFilter button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');dt.setFilter(b.dataset.f?function(r){return r.roleId===b.dataset.f}:null)}})}
+function count(){$('#count').textContent=D.users.filter(function(u){return u.status==='Active'}).length+' active · '+D.users.length+' total'}
+dt.on('render',count);
+function refresh(){dt.setData(rows());filters();drawRoles();count()}
+var editing=null;
+function openUser(u){editing=u||null;$('#userForm').reset();$('#uTitle').textContent=u?'Edit '+u.name:'Add user';$('#uSave').textContent=u?'Save changes':'Add user';$('#uRole').innerHTML=roleOpts(u?u.role:'bde');if(u){$('#uName').value=u.name;$('#uEmail').value=u.email;$('#uPhone').value=u.phone}desc();$('#userModal').classList.add('open');setTimeout(function(){$('#uName').focus()},60)}
+function desc(){var r=SA.role($('#uRole').value);var p=SA.MODULES.filter(function(m){return r.perms[m[0]][0]}).map(function(m){return m[1]});$('#uRoleDesc').textContent=r.desc+(p.length?' · Can open: '+p.join(', '):' · No pages yet')}
+$('#uRole').onchange=desc;
+$('#userBtnAdd')&&($('#userBtnAdd').onclick=function(){openUser()});
+$('#userForm').onsubmit=function(e){e.preventDefault();var o={name:$('#uName').value.trim(),email:$('#uEmail').value.trim(),phone:$('#uPhone').value.trim(),role:$('#uRole').value};
+  if(D.users.some(function(x){return x.email.toLowerCase()===o.email.toLowerCase()&&x!==editing})){U.notify.error('Another user already uses '+o.email);$('#uEmail').focus();return}
+  if(editing){SA.updateUser(editing.id,o);U.notify.success(o.name+' updated')}else{var u=SA.addUser(o);U.notify.success('Login invite sent to '+u.email+'.',{title:u.name+' added as '+SA.role(u.role).name,action:{label:'View as',onClick:function(){SA.setMe(u.id);location.href=SA.can('leads','view')?'leads.html':'../super-admin.html'}}})}
+  SAUI.closeModal('userModal');refresh()};
+dt.on('action',function(e){var u=e.row.u;
+  if(e.action==='viewas'){SA.setMe(u.id);var r=SA.role(u.role);U.notify.info('Switching to '+u.name+' ('+r.name+')…');setTimeout(function(){location.href=SA.can('users','view')?'users.html':SA.can('leads','view')?'leads.html':SA.can('receipts','view')?'receipts.html':SA.can('schools','view')?'schools.html':'../super-admin.html'},500)}
+  if(e.action==='edit') openUser(u);
+  if(e.action==='toggle'){var on=u.status!=='Active';U.confirm({title:(on?'Activate ':'Deactivate ')+u.name+'?',text:on?'They will be able to sign in again.':'They won’t be able to sign in. Their leads stay assigned to them.',confirmText:on?'Activate':'Deactivate',danger:!on}).then(function(ok){if(ok){SA.updateUser(u.id,{status:on?'Active':'Inactive'});refresh();U.notify.success(u.name+(on?' activated':' deactivated'))}})}
+});
+
+/* roles + permissions */
+var sel='bde';
+function drawRoles(){
+  $('#roles').innerHTML=D.roles.map(function(r){var n=D.users.filter(function(u){return u.role===r.id}).length;return '<button type="button" class="role-card '+r.color+(r.id===sel?' on':'')+'" data-role="'+r.id+'"><span class="top"><span class="ri">'+ic(r.locked?'shield':'key','width:18px;height:18px')+'</span><b>'+r.name+'</b></span><small>'+esc(r.desc||'')+'</small><small><b style="color:var(--ink)">'+n+'</b> user'+(n===1?'':'s')+'</small></button>'}).join('');
+  var r=SA.role(sel), lock=r.locked||!canE;
+  $('#perm').innerHTML='<thead><tr><th>'+r.name+' can…</th>'+SA.ACTIONS.map(function(a){return '<th>'+a.charAt(0).toUpperCase()+a.slice(1)+'</th>'}).join('')+'</tr></thead><tbody>'+SA.MODULES.map(function(m){return '<tr><td>'+m[1]+'</td>'+SA.ACTIONS.map(function(a,i){return '<td><input type="checkbox" data-m="'+m[0]+'" data-a="'+a+'"'+(r.perms[m[0]][i]?' checked':'')+(lock?' disabled':'')+' aria-label="'+r.name+': '+a+' '+m[1]+'"></td>'}).join('')+'</tr>'}).join('')+'</tbody>';
+}
+$('#roles').addEventListener('click',function(e){var b=e.target.closest('[data-role]');if(b){sel=b.dataset.role;drawRoles()}});
+$('#perm').addEventListener('change',function(e){var i=e.target;if(!i.dataset.m)return;SA.setPerm(sel,i.dataset.m,i.dataset.a,i.checked);drawRoles();var r=SA.role(sel),mod=SA.MODULES.filter(function(m){return m[0]===i.dataset.m})[0][1];U.notify.success(r.name+(i.checked?' can now ':' can no longer ')+i.dataset.a+' '+mod+'.',{duration:2500})});
+$('#roleBtn')&&($('#roleBtn').onclick=function(){U.prompt({title:'New role',text:'Name the role, e.g. Sales Manager or Trainer. You can set its permissions next.',placeholder:'Role name',required:true,validate:function(v){return D.roles.some(function(r){return r.name.toLowerCase()===v.toLowerCase()})?'That role already exists.':''}}).then(function(v){if(!v)return;var r=SA.addRole(v,'Custom role');sel=r.id;refresh();U.notify.success(v+' created. Tick what it can do below.',{title:'Role added'});document.getElementById('roles').scrollIntoView({behavior:'smooth',block:'center'})})});
+refresh();
+})();
+</script>
+</body>
+</html>
