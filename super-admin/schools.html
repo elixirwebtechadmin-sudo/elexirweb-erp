@@ -51,18 +51,18 @@
       <div class="field"><label>Login page</label><input id="fSlug" readonly placeholder="login/school.html?s=…"></div>
       <div class="field full"><label for="fAddress">Address</label><input id="fAddress" placeholder="Street, area, city, PIN"></div>
       <div class="field"><label for="fCity">City</label><input id="fCity" required placeholder="e.g. Pune"></div>
-      <div class="field"><label for="fStudents">Students (approx.)</label><input id="fStudents" type="number" min="0" placeholder="e.g. 650"></div>
+      <div class="field"><label for="fStudents">Number of students</label><input id="fStudents" type="number" min="0" placeholder="e.g. 650"></div>
       <div class="field"><label for="fAdmin">School admin email</label><input id="fAdmin" type="email" placeholder="principal@school.in"></div>
       <div class="field"><label for="fPhone">Phone</label><input id="fPhone" type="tel" placeholder="+91 …"></div>
-      <div class="field full"><label>Plan</label><div class="methods" id="planPick"></div></div>
     </div>
     <div id="step2" style="display:none;flex-direction:column;gap:16px">
       <div class="field"><label>Session start month <span class="muted" style="font-weight:500">— the 12-month session ends automatically the month before</span></label><div class="months" id="monthPick"></div></div>
       <div><div class="cycle" id="cycle"></div><p class="small muted" style="margin:8px 0 0" id="cycleText"></p></div>
-      <div class="form-grid"><div class="field"><label for="fJoined">Joining date</label><input id="fJoined" type="date"></div><div class="field"><label>Billing</label><input readonly value="Receipt on the 1st of the start month, every year"></div></div>
+      <div class="form-grid"><div class="field"><label for="fJoined">Joining date</label><input id="fJoined" type="date"></div><div class="field"><label>When receipts are created</label><input readonly value="At the start of each billing cycle"></div></div>
+      <div class="bill" id="fBill"></div>
       <div><b style="font-size:13.5px">Receipts this school will get</b><div class="preview-list" id="preview" style="margin-top:8px"></div></div>
     </div>
-    <div class="sheet-foot"><button type="button" class="btn btn-ghost" id="backBtn" style="display:none">Back</button><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-brand" type="submit" id="nextBtn">Next: session setup</button></div>
+    <div class="sheet-foot"><button type="button" class="btn btn-ghost" id="backBtn" style="display:none">Back</button><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-brand" type="submit" id="nextBtn">Next: session &amp; billing</button></div>
   </form>
 </div>
 
@@ -84,9 +84,9 @@
     <a class="btn btn-ghost btn-sm" id="cfgModules" href="modules.html" style="align-self:flex-start">Module setup: Default / Custom →</a>
     <div class="field"><label>Session start month</label><div class="months" id="cfgMonths"></div></div>
     <div><div class="cycle" id="cfgCycle"></div><p class="small muted" style="margin:8px 0 0" id="cfgCycleText"></p></div>
+    <div class="bill" id="cBill"></div>
     <div id="cfgImpact"></div>
     <div class="form-grid">
-      <div class="field"><label for="cfgPlan">Plan</label><select id="cfgPlan"></select></div>
       <div class="field"><label for="cfgStatus">Status</label><select id="cfgStatus"><option>Active</option><option>Suspended</option></select></div>
     </div>
     <div><b style="font-size:13.5px">History</b><div class="notes" id="cfgHistory" style="margin-top:8px;max-height:150px"></div></div>
@@ -104,6 +104,25 @@
 .swatches{display:flex;gap:8px;flex-wrap:wrap}
 .swatches button{width:34px;height:34px;border-radius:10px;border:3px solid transparent;cursor:pointer}
 .swatches button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--surface) inset}
+.bill{display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-radius:18px;padding:14px;background:var(--surface-2)}
+.bill h4{margin:0;font-size:14px}
+.bill select{width:100%}
+.bill .pkg-info{font-size:12.5px;color:var(--muted)}
+.cyc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.cyc button{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 4px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px}
+.cyc button small{font-size:10.5px;font-weight:600;color:var(--muted)}
+.cyc button small.off{color:var(--c-green)}
+.cyc button.on{background:linear-gradient(145deg,var(--brand),var(--brand-2));border-color:transparent;color:#FFF}
+.cyc button.on small{color:#F3DDB4}
+.cyc button:disabled{opacity:.4;cursor:not-allowed}
+.basis{display:flex;gap:8px;flex-wrap:wrap}
+.basis label{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);font-size:12.5px;font-weight:600;cursor:pointer}
+.basis label:has(input:checked){border-color:var(--gold);background:var(--gold-soft)}
+.basis input{accent-color:#7A4F00}
+.bill-sum{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:linear-gradient(145deg,var(--brand),var(--brand-2));color:#FFF}
+.bill-sum b{font-size:20px}
+.bill-sum small{display:block;font-size:11.5px;color:#F3DDB4}
+.bill-sum .f{flex:1;min-width:180px;font-size:12px;color:#F3DDB4}
 .school .logo img{width:100%;height:100%;object-fit:contain;background:#FFF;border-radius:inherit;padding:3px;box-sizing:border-box}
 </style>
 <script src="../lib/ewt-ui.js"></script>
@@ -120,7 +139,7 @@ function ini(n){return n.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).sl
 function color(s){return cols[(+s.id.replace(/\D/g,''))%cols.length]}
 function monthsHTML(name,sel){return M.map(function(m,i){return '<label><input type="radio" name="'+name+'" value="'+i+'"'+(i===sel?' checked':'')+'><span>'+m.slice(0,3)+'<small>to '+M[SA.endMonthOf(i)].slice(0,3)+'</small></span></label>'}).join('')}
 function cycleHTML(m){var h='';for(var k=0;k<12;k++){var mm=(m+k)%12;h+='<i class="'+(k===0?'first':k===11?'last':'in')+'" title="'+M[mm]+'">'+M[mm].slice(0,3)+'</i>'}return h}
-function prevHTML(list){return list.length?list.map(function(p){return '<div class="tl-item '+(p.kind==='Annual'?'green':'orange')+'"><span class="date"><b>01</b><small>'+M[SA.parse(p.start).getMonth()].slice(0,3)+' '+String(SA.parse(p.start).getFullYear()).slice(2)+'</small></span><span class="t"><b>'+p.session+' · '+(p.kind==='Annual'?'Annual subscription':p.kind+' ('+p.months+' months)')+'</b><small>'+SA.fmt(p.start)+' – '+SA.fmt(p.end)+(p.now?' · created now':' · created automatically on '+SA.fmt(p.start))+'</small></span><b class="nowrap">'+SA.inr(p.total)+'</b></div>'}).join(''):'<div class="note orange"><span>No session covers these dates yet. Add the next session on the Sessions page and the receipt will be created automatically.</span></div>'}
+function prevHTML(list){return list.length?list.map(function(p){return '<div class="tl-item '+(p.kind==='Pro-rata'||p.kind==='Adjustment'?'orange':'green')+'"><span class="date"><b>01</b><small>'+M[SA.parse(p.start).getMonth()].slice(0,3)+' '+String(SA.parse(p.start).getFullYear()).slice(2)+'</small></span><span class="t"><b>'+p.session+' · '+(p.kind==='Annual'?'Annual subscription':p.kind==='Pro-rata'||p.kind==='Adjustment'?p.kind+' ('+p.months+' month'+(p.months>1?'s':'')+')':p.kind+' receipt')+'</b><small>'+SA.fmt(p.start)+' – '+SA.fmt(p.end)+(p.now?' · created now':' · created automatically on '+SA.fmt(p.start))+'</small></span><b class="nowrap">'+SA.inr(p.total)+'</b></div>'}).join(''):'<div class="note orange"><span>No session covers these dates yet. Add the next session on the Sessions page and the receipt will be created automatically.</span></div>'}
 
 /* ---------- table ---------- */
 var up=SA.upcoming(400);
@@ -129,7 +148,7 @@ function rows(){up=SA.upcoming(400);return D.schools.map(function(s){var cur=SA.
 var stc={Active:'green',Suspended:'red'};
 var dt=new U.DataTable('#schoolsTable',{title:'Schools',filename:'schools',pageSize:8,pageSizes:[8,16,32],toolbar:$('#filters'),searchPlaceholder:'Search school, city or ID…',data:rows(),columns:[
   {key:'name',label:'School',searchText:function(r){return r.name+' '+r.city+' '+r.id},render:function(r){return '<div class="school '+color(r.s)+'"><span class="logo" style="background:'+r.s.color+'">'+(r.s.logo?'<img src="'+r.s.logo+'" alt="">':r.s.code)+'</span><div><b>'+esc(r.name)+'</b><small>'+esc(r.city)+' · '+r.s.code+' · '+r.id+'</small></div></div>'}},
-  {key:'plan',label:'Plan',render:function(r){return '<span class="pill '+SA.PLANS[r.plan].color+'">'+r.plan+'</span>'}},
+  {key:'plan',label:'Package',exportValue:function(r){var P=SA.pkgOf(r.s);return P.name+' · '+SA.CYCLES[r.s.cycle].label},render:function(r){var P=SA.pkgOf(r.s);return '<span class="pill '+P.color+'">'+esc(P.name)+'</span><div class="small muted">'+SA.CYCLES[r.s.cycle].label+(P.type==='per_student'?' · '+SA.studentsFor(r.s)+' students':'')+'</div>'}},
   {key:'startMonth',label:'Session months',type:'number',exportValue:function(r){return M[r.startMonth]+' – '+M[SA.endMonthOf(r.startMonth)]},render:function(r){return '<span class="nowrap"><b>'+M[r.startMonth].slice(0,3)+'</b> → '+M[SA.endMonthOf(r.startMonth)].slice(0,3)+'</span>'}},
   {key:'period',label:'Current session',type:'date',hideOnMobile:true,exportValue:function(r){return SA.fmtMonth(r.period)+' – '+SA.fmtMonth(r.periodEnd)},render:function(r){return '<span class="nowrap small">'+SA.fmtMonth(r.period)+' – '+SA.fmtMonth(r.periodEnd)+'</span>'}},
   {key:'next',label:'Next receipt',type:'date',exportValue:function(r){return r.next?SA.fmt(r.next):''},render:function(r){return r.next?'<span class="nowrap"><b>'+SA.fmt(r.next)+'</b></span><div class="small muted">'+SA.inr(r.nextTotal)+'</div>':'<span class="muted small">'+(r.status==='Suspended'?'Paused':'Add next session')+'</span>'}},
@@ -158,22 +177,45 @@ $('#fName').addEventListener('input',updCode);$('#fCode').addEventListener('inpu
 $('#fLogo').onchange=function(){readLogo(this.files[0],function(d){newLogo=d;$('#fLogoClear').hidden=false;updCode()});this.value=''};
 $('#fLogoClear').onclick=function(){newLogo='';this.hidden=true;updCode()};
 
+/* ---------- billing widget (package, cycle, student count) ---------- */
+var CY=SA.CYCLES, CK=SA.CYCLE_KEYS;
+function pkgLine(P){return P.type==='per_student'?SA.inr(P.rate)+' per student / year · minimum '+P.min+' students':SA.inr(P.price)+' / year'+(P.limit?' · up to '+P.limit.toLocaleString('en-IN')+' students':'')}
+function billingWidget(el,state,onChange,disabled){
+  function draw(){
+    var P=SA.pkg(state.package)||SA.packages()[0];
+    if(!P.cycles[state.cycle]||!P.cycles[state.cycle].on){state.cycle=CK.filter(function(k){return P.cycles[k].on}).pop()}
+    var fixed=SA.packages().filter(function(x){return x.type==='fixed'}), per=SA.packages().filter(function(x){return x.type==='per_student'});
+    var price=SA.priceFor({startMonth:state.startMonth||0,students:state.students,basis:state.basis,id:state.id||'__x',package:P.id,cycle:state.cycle});
+    var yearly=SA.priceFor({startMonth:state.startMonth||0,students:state.students,basis:state.basis,id:state.id||'__x',package:P.id,cycle:'yearly'});
+    el.innerHTML='<h4>Billing</h4>'+
+      '<div class="field"><label>Package</label><select data-b="package"'+(disabled?' disabled':'')+'><optgroup label="Fixed packages (one price)">'+fixed.map(function(x){return '<option value="'+x.id+'"'+(x.id===P.id?' selected':'')+'>'+esc(x.name)+' · '+SA.inr(x.price)+'/yr</option>'}).join('')+'</optgroup><optgroup label="Per-student packages">'+per.map(function(x){return '<option value="'+x.id+'"'+(x.id===P.id?' selected':'')+'>'+esc(x.name)+' · '+SA.inr(x.rate)+'/student/yr</option>'}).join('')+'</optgroup></select><span class="pkg-info">'+pkgLine(P)+(P.features?' · '+esc(P.features):'')+'</span></div>'+
+      '<div class="field"><label>Billing cycle <span class="muted" style="font-weight:500">— a receipt is created at the start of each cycle</span></label><div class="cyc">'+CK.map(function(k){var c=P.cycles[k];return '<button type="button" data-cy="'+k+'" class="'+(k===state.cycle?'on':'')+'"'+(!c.on||disabled?' disabled':'')+' aria-pressed="'+(k===state.cycle)+'">'+CY[k].label+'<small class="'+(c.adj<0?'off':'')+'">'+(!c.on?'Not offered':c.adj?(c.adj>0?'+':'')+c.adj+'%':CY[k].n+(CY[k].n>1?' months':' month'))+'</small></button>'}).join('')+'</div></div>'+
+      (P.type==='per_student'?'<div class="field"><label>Count students by</label><div class="basis"><label><input type="radio" name="basis'+el.id+'" value="contract"'+(state.basis!=='enrolled'?' checked':'')+(disabled?' disabled':'')+'>Agreed number</label><label><input type="radio" name="basis'+el.id+'" value="enrolled"'+(state.basis==='enrolled'?' checked':'')+(disabled?' disabled':'')+'>Enrolled students (live)</label></div></div>'+
+        (state.basis!=='enrolled'?'<div class="field"><label>Agreed number of students</label><input type="number" min="0" data-b="students" value="'+(state.students||0)+'"'+(disabled?' disabled':'')+'></div>':'<span class="pkg-info">Uses the number of students enrolled in each session when the receipt is created'+(state.id&&state.id!=='__new'?' (now '+price.students+')':'')+'.</span>'):'')+
+      '<div class="bill-sum"><div><small>Per '+CY[state.cycle].per+' (excl. GST)</small><b>'+SA.inr(price.amount)+'</b></div>'+(state.cycle!=='yearly'?'<div><small>Same, paid yearly (excl. GST)</small><b>'+SA.inr(yearly.amount)+'</b></div>':'')+'<div class="f">'+(P.type==='per_student'?price.billed.toLocaleString('en-IN')+' students'+(price.billed>price.students?' (minimum)':'')+' × '+SA.inr(P.rate)+' × '+CY[state.cycle].n+'/12':esc(P.name)+' '+SA.inr(P.price)+' × '+CY[state.cycle].n+'/12')+(price.adj?' · '+(price.adj>0?'+':'')+price.adj+'% for '+CY[state.cycle].label.toLowerCase():'')+'</div></div>';
+  }
+  el.addEventListener('change',function(e){var t=e.target;if(t.dataset.b==='package'){state.package=t.value}else if(t.name==='basis'+el.id){state.basis=t.value}else return;draw();onChange&&onChange()});
+  el.addEventListener('input',function(e){if(e.target.dataset.b==='students'){state.students=+e.target.value||0;var v=e.target.value,pos=e.target.selectionStart;draw();var i=el.querySelector('[data-b="students"]');i.focus();i.value=v;try{i.setSelectionRange(pos,pos)}catch(x){}onChange&&onChange()}});
+  el.addEventListener('click',function(e){var b=e.target.closest('[data-cy]');if(!b||b.disabled)return;state.cycle=b.dataset.cy;draw();onChange&&onChange()});
+  draw(); return {state:state,redraw:draw};
+}
+
 /* ---------- add school (2 steps) ---------- */
 var step=1, leadId=null;
-$('#planPick').innerHTML=Object.keys(SA.PLANS).map(function(p,i){return '<label><input type="radio" name="plan" value="'+p+'"'+(p==='Standard'?' checked':'')+'><span>'+p+'<small class="muted" style="font-weight:500">'+SA.inr(SA.PLANS[p].price)+'/yr</small></span></label>'}).join('');
 $('#monthPick').innerHTML=monthsHTML('sm',3);
-function plan(){return document.querySelector('input[name="plan"]:checked').value}
+var fB=null; function plan(){return fB?fB.state.package:'standard'}
 function sm(){return +document.querySelector('input[name="sm"]:checked').value}
-function upd2(){var m=sm();$('#cycle').innerHTML=cycleHTML(m);$('#cycleText').textContent='Session runs '+M[m]+' → '+M[SA.endMonthOf(m)]+' (12 months), every year. You can change the start month later.';$('#preview').innerHTML=prevHTML(SA.previewNew({plan:plan(),startMonth:m,joined:$('#fJoined').value||SA.iso(SA.today())}))}
+function upd2(){var m=sm();$('#cycle').innerHTML=cycleHTML(m);$('#cycleText').textContent='Session runs '+M[m]+' → '+M[SA.endMonthOf(m)]+' (12 months), every year. You can change the start month later.';if(fB){fB.state.startMonth=m;fB.redraw()}var st=fB?fB.state:{};$('#preview').innerHTML=prevHTML(SA.previewNew({package:st.package,cycle:st.cycle,basis:st.basis,students:st.students,startMonth:m,joined:$('#fJoined').value||SA.iso(SA.today()),count:3}))}
 $('#monthPick').addEventListener('change',upd2); $('#fJoined').addEventListener('change',upd2);
-function setStep(n){step=n;$('#step1').style.display=n===1?'grid':'none';$('#step2').style.display=n===2?'flex':'none';$('#st2').classList.toggle('on',n===2);$('#backBtn').style.display=n===2?'':'none';$('#nextBtn').textContent=n===1?'Next: session setup':'Create school';if(n===2)upd2()}
-function openAdd(prefill){$('#addForm').reset();newLogo='';$('#fLogoClear').hidden=true;$('#fJoined').value=SA.iso(SA.today());leadId=null;if(prefill){leadId=prefill.id;$('#fName').value=prefill.school;$('#fCity').value=prefill.city;$('#fStudents').value=prefill.students;$('#fPhone').value=prefill.phone;var r=document.querySelector('input[name="plan"][value="'+prefill.plan+'"]');if(r)r.checked=true}$('#monthPick').innerHTML=monthsHTML('sm',3);updCode();setStep(1);$('#addModal').classList.add('open');setTimeout(function(){$('#fName').focus()},60)}
+function setStep(n){step=n;$('#step1').style.display=n===1?'grid':'none';$('#step2').style.display=n===2?'flex':'none';$('#st2').classList.toggle('on',n===2);$('#backBtn').style.display=n===2?'':'none';$('#nextBtn').textContent=n===1?'Next: session & billing':'Create school';if(n===2){if(!fB||fB._for!==openCount){fB=billingWidget($('#fBill'),{id:'__new',package:pref.package,cycle:'yearly',basis:'contract',students:+$('#fStudents').value||0,startMonth:sm()},upd2);fB._for=openCount}else{fB.state.students=+$('#fStudents').value||fB.state.students;fB.redraw()}upd2()}}
+var openCount=0,pref={package:'standard'};
+function openAdd(prefill){openCount++;pref={package:prefill&&SA.pkgByName(prefill.plan)?SA.pkgByName(prefill.plan).id:'standard'};$('#addForm').reset();newLogo='';$('#fLogoClear').hidden=true;$('#fJoined').value=SA.iso(SA.today());leadId=null;if(prefill){leadId=prefill.id;$('#fName').value=prefill.school;$('#fCity').value=prefill.city;$('#fStudents').value=prefill.students;$('#fPhone').value=prefill.phone;}$('#monthPick').innerHTML=monthsHTML('sm',3);updCode();setStep(1);$('#addModal').classList.add('open');setTimeout(function(){$('#fName').focus()},60)}
 $('#addBtn')&&($('#addBtn').onclick=function(){openAdd()});
 $('#backBtn').onclick=function(){setStep(1)};
 $('#addForm').onsubmit=function(e){
   e.preventDefault();
   if(step===1){var bad=[$('#fName'),$('#fCity')].filter(function(i){return !i.value.trim()});if($('#fAdmin').value&&!$('#fAdmin').checkValidity())bad.push($('#fAdmin'));if($('#fCode').value&&SA.codeTaken($('#fCode').value)){$('#fCode').focus();U.notify.warning('School code '+$('#fCode').value+' is already used by another school.');return}if(bad.length){bad[0].focus();U.notify.warning('Please fill in the school name and city'+(bad.indexOf($('#fAdmin'))>-1?', and a valid email':'')+'.');return}setStep(2);return}
-  var res=SA.addSchool({code:codeVal(),logo:newLogo,address:$('#fAddress').value.trim(),name:$('#fName').value.trim(),city:$('#fCity').value.trim(),students:$('#fStudents').value,admin:$('#fAdmin').value,phone:$('#fPhone').value,plan:plan(),startMonth:sm(),joined:$('#fJoined').value,fromLead:leadId});
+  var B=fB.state, res=SA.addSchool({package:B.package,cycle:B.cycle,basis:B.basis,code:codeVal(),logo:newLogo,address:$('#fAddress').value.trim(),name:$('#fName').value.trim(),city:$('#fCity').value.trim(),students:B.basis==='contract'?B.students:($('#fStudents').value||0),admin:$('#fAdmin').value,phone:$('#fPhone').value,startMonth:sm(),joined:$('#fJoined').value,fromLead:leadId});
   if(leadId) SA.updateLead(leadId,{status:'Won',schoolId:res.school.id,followUp:''},'Onboarded as school '+res.school.id+'.');
   SAUI.closeModal('addModal'); refresh();
   var lurl=new URL(SA.loginUrl(res.school,'../'),location.href).href;
@@ -199,15 +241,16 @@ function openCfg(s){
   $$('#cfgBrand input, #cfgBrand button').forEach(function(i){i.disabled=!canE});
   $('#cfgBrand').open=false;
   $('#cfgMonths').innerHTML=monthsHTML('cm',s.startMonth);
-  $('#cfgPlan').innerHTML=Object.keys(SA.PLANS).map(function(p){return '<option'+(p===s.plan?' selected':'')+'>'+p+'</option>'}).join('');
   $('#cfgStatus').value=s.status;
   $('#cfgHistory').innerHTML=s.history.map(function(h){return '<div class="n"><span class="av">'+ic('cal','width:14px;height:14px')+'</span><div>'+esc(h.text)+'<small>'+SA.fmt(h.at)+'</small></div></div>'}).join('');
   $('#cfgReceipts').href='receipts.html#school='+s.id;
-  [$('#cfgPlan'),$('#cfgStatus')].concat([].slice.call($$('#cfgMonths input'))).forEach(function(i){i.disabled=!canE});
+  cB=billingWidget($('#cBill'),{id:s.id,package:s.package,cycle:s.cycle,basis:s.basis,students:s.students,startMonth:s.startMonth},updCfg,!canE);
+  [$('#cfgStatus')].concat([].slice.call($$('#cfgMonths input'))).forEach(function(i){i.disabled=!canE});
   $('#cfgSave').style.display=canE?'':'none';
   updCfg(); $('#cfgModal').classList.add('open');
 }
-var cLogo='',cColor='';
+var cLogo='',cColor='',cB=null;
+function billChanged(){if(!cB)return {};var b=cB.state,ch={};['package','cycle','basis'].forEach(function(k){if(b[k]!==cur[k])ch[k]=b[k]});if(b.basis==='contract'&&+b.students!==+cur.students)ch.students=+b.students;return ch}
 $('#cLogo').onchange=function(){readLogo(this.files[0],function(d){cLogo=d;prevLogo($('#cLogoPrev'),cLogo,$('#cCode').value,cColor)});this.value=''};
 $('#cLogoClear').onclick=function(){cLogo='';prevLogo($('#cLogoPrev'),'',$('#cCode').value,cColor)};
 $('#cColors').addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(!b||b.disabled)return;cColor=b.dataset.c;$$('#cColors button').forEach(function(x){x.classList.toggle('on',x===b)});prevLogo($('#cLogoPrev'),cLogo,$('#cCode').value,cColor)});
@@ -215,9 +258,11 @@ $('#cCode').addEventListener('input',function(){this.value=this.value.toUpperCas
 $('#cSlug').addEventListener('input',function(){this.value=this.value.toLowerCase().replace(/[^a-z0-9-]/g,'-')});
 function cm(){return +document.querySelector('input[name="cm"]:checked').value}
 function updCfg(){var m=cm();$('#cfgCycle').innerHTML=cycleHTML(m);$('#cfgCycleText').textContent='Session: '+M[m]+' → '+M[SA.endMonthOf(m)]+' (12 months).';
-  if(m===cur.startMonth){$('#cfgImpact').innerHTML='<div><b style="font-size:13.5px">Next receipts</b><div class="preview-list" style="margin-top:8px">'+prevHTML(SA.previewStartMonth(cur.id,m))+'</div></div>';return}
-  var pv=SA.previewStartMonth(cur.id,m);
-  $('#cfgImpact').innerHTML='<div class="note orange" style="margin-bottom:10px"><svg class="ico" style="flex:0 0 auto"><use href="#sa-cal"/></svg><span>Changing from <b>'+M[cur.startMonth]+'</b> to <b>'+M[m]+'</b> applies from the next receipt. Receipts already created stay the same; a part-year receipt covers any months in between.</span></div><div class="preview-list">'+prevHTML(pv)+'</div>'}
+  if(cB&&cB.state.startMonth!==m){cB.state.startMonth=m;cB.redraw()}
+  var ch=billChanged(); if(m!==cur.startMonth) ch.startMonth=m;
+  var pv=SA.previewBilling(cur.id,ch,4), keys=Object.keys(ch);
+  var note=keys.length?'<div class="note orange" style="margin-bottom:10px"><svg class="ico" style="flex:0 0 auto"><use href="#sa-cal"/></svg><span>'+(m!==cur.startMonth?'Start month <b>'+M[cur.startMonth]+' → '+M[m]+'</b>. ':'')+(ch.package?'Package <b>'+esc(SA.pkgOf(cur).name)+' → '+esc(SA.pkg(ch.package).name)+'</b>. ':'')+(ch.cycle?'Billing <b>'+SA.CYCLES[cur.cycle].label+' → '+SA.CYCLES[ch.cycle].label+'</b>. ':'')+(ch.basis||ch.students!==undefined?'Student count updated. ':'')+'Changes apply from the next receipt; receipts already created stay the same. A part-year receipt covers any months in between.</span></div>':'';
+  $('#cfgImpact').innerHTML=note+'<div><b style="font-size:13.5px">Next receipts</b><div class="preview-list" style="margin-top:8px">'+prevHTML(pv)+'</div></div>'}
 $('#cfgMonths').addEventListener('change',updCfg);
 $('#cfgForm').onsubmit=function(e){
   e.preventDefault(); var m=cm(), changes=[];
@@ -227,7 +272,7 @@ $('#cfgForm').onsubmit=function(e){
   function finish(){
     var br={};if(code!==cur.code)br.code=code;if(slug!==cur.slug)br.slug=slug;if((cLogo||'')!==(cur.logo||''))br.logo=cLogo;if(cColor!==cur.color)br.color=cColor;if($('#cAddress').value!==(cur.address||''))br.address=$('#cAddress').value;if($('#cTagline').value!==(cur.tagline||''))br.tagline=$('#cTagline').value;
     if(Object.keys(br).length){if(br.code)cur.history.unshift({at:SA.iso(SA.today()),text:'School code changed from '+cur.code+' to '+br.code+' (new Student IDs use the new code)'});if(br.slug)cur.history.unshift({at:SA.iso(SA.today()),text:'Web name changed to '+br.slug+' (login link and custom folders now use schools/'+br.slug+'/)'});SA.updateSchool(cur.id,br);changes.push('branding')}
-    if($('#cfgPlan').value!==cur.plan){cur.history.unshift({at:SA.iso(SA.today()),text:'Plan changed from '+cur.plan+' to '+$('#cfgPlan').value+' (applies to the next receipt)'});SA.updateSchool(cur.id,{plan:$('#cfgPlan').value});changes.push('plan')}
+    var bch=billChanged();if(Object.keys(bch).length){var bc=SA.setBilling(cur.id,bch);changes.push('billing');if(bc.length)U.notify.info(bc.length+' receipt(s) created with the new billing.')}
     if($('#cfgStatus').value!==cur.status){cur.history.unshift({at:SA.iso(SA.today()),text:'Status changed to '+$('#cfgStatus').value});SA.updateSchool(cur.id,{status:$('#cfgStatus').value});changes.push('status')}
     SAUI.closeModal('cfgModal'); refresh();
     if(changes.length) U.notify.success(cur.name+': '+changes.join(', ')+' updated.',{title:'Saved'}); else U.notify.info('Nothing changed.');

@@ -44,7 +44,7 @@
       ['sessions', 'sessions.html', 'cal', 'Sessions', 'sessions'],
       ['receipts', 'receipts.html', 'receipt', 'Subscriptions & Receipts', 'receipts'],
       ['students', 'students.html', 'cap', 'Students', 'students'],
-      ['plans', '../super-admin.html#plans', 'layers', 'Plans & Pricing', 'super']
+      ['packages', 'packages.html', 'layers', 'Packages & Billing', 'packages']
     ]],
     ['Sales', [
       ['leads', 'leads.html', 'target', 'Leads', 'leads']

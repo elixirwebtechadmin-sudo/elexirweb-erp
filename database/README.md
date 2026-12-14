@@ -43,6 +43,8 @@ erDiagram
   student_enrollments ||--o{ fee_payments : pays
   student_enrollments ||--o{ attendance : marks
   schools ||--o{ subscription_receipts : billed
+  packages ||--o{ schools : "billed on"
+  packages ||--o{ package_cycles : allows
   academic_sessions ||--o{ subscription_receipts : for
   schools ||--o{ school_modules : sets
   module_types ||--o{ school_modules : "default or custom"
@@ -58,6 +60,15 @@ erDiagram
   module_types { smallint id PK  varchar module_key UK }
   school_modules { int school_id PK  smallint module_id PK  enum mode }
 ```
+
+## Billing (packages and cycles)
+
+- `packages`: either **fixed** (`annual_price`, optional `student_limit`) or **per_student** (`rate_per_student`, `min_students`).
+- `package_cycles`: the cycles each package allows (monthly 1, quarterly 3, half-yearly 6, yearly 12 months), with a % discount or extra charge for each.
+- `schools.billing_cycle`, `student_basis` (`contract` uses `contracted_students`; `enrolled` counts that session's enrollments) and `package_id`.
+- `subscription_receipts` keeps how each amount was worked out (students, rate, yearly price, adjustment), so changing a package never changes old receipts.
+
+`amount = yearly price × months ÷ 12 × (1 + adjust_pct ÷ 100)`, then GST is added. See queries 12 and 13.
 
 ## Module routing (Default vs Custom)
 

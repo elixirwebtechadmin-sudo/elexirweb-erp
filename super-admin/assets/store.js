@@ -6,7 +6,7 @@
    ===================================================================== */
 (function (global) {
   'use strict';
-  var KEY = 'ewt-sa-v1';
+  var KEY = 'ewt-sa-v2';   // v2: billing cycles + packages
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var PLANS = {
     Basic: { price: 24999, color: 'blue', limit: 'Up to 300 students' },
@@ -15,12 +15,31 @@
     Enterprise: { price: 249999, color: 'purple', limit: 'School groups & chains' }
   };
   var GST = 0.18, DUE_DAYS = 15;
+  /* Billing cycles: n = months per receipt */
+  var CYCLES = {
+    monthly: { n: 1, label: 'Monthly', per: 'month' },
+    quarterly: { n: 3, label: 'Quarterly', per: 'quarter' },
+    half_yearly: { n: 6, label: 'Half-yearly', per: 'half-year' },
+    yearly: { n: 12, label: 'Yearly', per: 'year' }
+  };
+  var CYCLE_KEYS = ['monthly', 'quarterly', 'half_yearly', 'yearly'];
+  /* adj = % added (+) or discount (−) for that cycle; on = cycle allowed for the package */
+  function cyc(m, q, h, y) { return { monthly: m, quarterly: q, half_yearly: h, yearly: y }; }
+  var DEFAULT_PACKAGES = [
+    { id: 'basic', name: 'Basic', type: 'fixed', price: 24999, limit: 300, color: 'blue', features: 'Students, attendance, fees, parent app', cycles: cyc({ on: true, adj: 0 }, { on: true, adj: 0 }, { on: true, adj: -2 }, { on: true, adj: -5 }) },
+    { id: 'standard', name: 'Standard', type: 'fixed', price: 59999, limit: 1000, color: 'green', features: 'Everything in Basic + exams, timetable', cycles: cyc({ on: true, adj: 0 }, { on: true, adj: 0 }, { on: true, adj: -2 }, { on: true, adj: -5 }) },
+    { id: 'premium', name: 'Premium', type: 'fixed', price: 119999, limit: 3000, color: 'orange', features: 'Everything in Standard + HR, payroll, transport, branded app', cycles: cyc({ on: true, adj: 0 }, { on: true, adj: 0 }, { on: true, adj: -2 }, { on: true, adj: -5 }) },
+    { id: 'enterprise', name: 'Enterprise', type: 'fixed', price: 249999, limit: 0, color: 'purple', features: 'Multi-branch, dedicated server, SLA', cycles: cyc({ on: false, adj: 0 }, { on: true, adj: 0 }, { on: true, adj: -2 }, { on: true, adj: -5 }) },
+    { id: 'ps_lite', name: 'Per Student Lite', type: 'per_student', rate: 99, min: 150, color: 'blue', features: 'Core modules, billed for each student', cycles: cyc({ on: true, adj: 0 }, { on: true, adj: 0 }, { on: true, adj: -2 }, { on: true, adj: -5 }) },
+    { id: 'ps_plus', name: 'Per Student Plus', type: 'per_student', rate: 149, min: 300, color: 'green', features: 'All academic modules, billed for each student', cycles: cyc({ on: true, adj: 0 }, { on: true, adj: 0 }, { on: true, adj: -2 }, { on: true, adj: -5 }) },
+    { id: 'ps_max', name: 'Per Student Max', type: 'per_student', rate: 219, min: 500, color: 'orange', features: 'Every module incl. HR & transport, billed for each student', cycles: cyc({ on: true, adj: 0 }, { on: true, adj: 0 }, { on: true, adj: -2 }, { on: true, adj: -5 }) }
+  ];
 
   /* Permission modules and actions */
   var MODULES = [
     ['overview', 'Overview'], ['schools', 'Schools'], ['sessions', 'Sessions'],
     ['receipts', 'Subscriptions & Receipts'], ['students', 'Students'], ['leads', 'Leads'],
-    ['modules', 'Module types'], ['users', 'Users & Roles']
+    ['packages', 'Packages'], ['modules', 'Module types'], ['users', 'Users & Roles']
   ];
   var ACTIONS = ['view', 'create', 'edit', 'delete'];
   var LEAD_STAGES = [
@@ -69,10 +88,11 @@
         };
       }),
       receipts: [],
+      packages: JSON.parse(JSON.stringify(DEFAULT_PACKAGES)),
       roles: [
         { id: 'super_admin', name: 'Super Admin', color: 'red', locked: true, desc: 'Full access to everything', perms: all(true) },
-        { id: 'accounts', name: 'Accounts', color: 'green', desc: 'Receipts, payments and sessions', perms: p({ overview: 'v', schools: 'v', sessions: 'vce', receipts: 'vce', students: 'v' }) },
-        { id: 'bde', name: 'BDE', color: 'orange', desc: 'Business development: leads and school status', perms: p({ overview: 'v', schools: 'v', leads: 'vce' }) },
+        { id: 'accounts', name: 'Accounts', color: 'green', desc: 'Receipts, payments and sessions', perms: p({ overview: 'v', schools: 'v', sessions: 'vce', receipts: 'vce', students: 'v', packages: 'v' }) },
+        { id: 'bde', name: 'BDE', color: 'orange', desc: 'Business development: leads and school status', perms: p({ overview: 'v', schools: 'v', leads: 'vce', packages: 'v' }) },
         { id: 'telecaller', name: 'Telecaller', color: 'purple', desc: 'Calls leads and updates their status', perms: p({ leads: 'vce' }) },
         { id: 'support', name: 'Support', color: 'blue', desc: 'Helps schools after onboarding', perms: p({ overview: 'v', schools: 've', students: 've' }) }
       ],
@@ -115,6 +135,14 @@
     data.meta.leadSeq = 100 + L.length;
     data.meta.schoolSeq = 100 + data.schools.length;
 
+    // billing setup per school: package, cycle, how students are counted
+    var BILL = {
+      SCH101: ['premium', 'yearly'], SCH102: ['ps_plus', 'monthly', 'contract'], SCH103: ['premium', 'quarterly'],
+      SCH104: ['basic', 'yearly'], SCH105: ['enterprise', 'half_yearly'], SCH106: ['ps_plus', 'quarterly', 'contract'],
+      SCH107: ['basic', 'yearly'], SCH108: ['premium', 'half_yearly'], SCH109: ['ps_lite', 'quarterly', 'contract'], SCH110: ['premium', 'monthly']
+    };
+    data.schools.forEach(function (s) { var b = BILL[s.id] || ['standard', 'yearly']; s.package = b[0]; s.cycle = b[1]; s.basis = b[2] || 'contract'; s.plan = byId(data.packages, b[0]).name; });
+
     // generate receipts up to today (as if every school was active), then restore statuses
     var keep = data.schools.map(function (s) { var st = s.status; s.status = 'Active'; return st; });
     generate(data, t);
@@ -135,23 +163,45 @@
   function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
 
   /* ---------- receipt auto-generation ----------
-     For every school and every session, the school's subscription year runs
-     12 months from its start month (e.g. April 2026 – March 2027). A receipt is
-     issued on the 1st of that start month. If a school joined mid-year, or its
-     start month was changed, a shorter pro-rata period fills the gap. */
+     Each school's session runs 12 months from its start month (e.g. April → March).
+     The session is split by the school's billing cycle:
+       monthly = 12 receipts, quarterly = 4, half-yearly = 2, yearly = 1.
+     A receipt is created on the first day of each cycle. If a school joins
+     mid-cycle, or its start month / cycle changes, a pro-rata receipt covers
+     only the months in between, so no month is billed twice or skipped.
+     Amount = yearly price × months ÷ 12 × (1 + cycle adjustment %).
+     Yearly price = package price (fixed) or rate × students (per student, with a minimum). */
   function nextReceiptNo(data, s) {
     var k = sessionShort(s.start);
     data.meta.receiptSeq[k] = (data.meta.receiptSeq[k] || 0) + 1;
     return 'EWT/' + k + '/' + String(data.meta.receiptSeq[k]).padStart(4, '0');
   }
-  function makeReceipt(data, school, s, start, end, kind) {
-    var months = monthsBetween(start, end), base = PLANS[school.plan].price;
-    var amount = Math.round(base * months / 12), tax = Math.round(amount * GST);
+  function addMonths(dt, n) { return new Date(dt.getFullYear(), dt.getMonth() + n, 1); }
+  function pkgOf(data, school) { return byId(data.packages, school.package) || data.packages[0]; }
+  function studentsFor(data, school, sessionId) {
+    if (school.basis === 'enrolled' && data.enrollments) {
+      var n = data.enrollments.filter(function (e) { return e.school === school.id && e.session === sessionId; }).length;
+      if (n) return n;
+    }
+    return +school.students || 0;
+  }
+  function calc(data, school, s, p) {
+    var pkg = pkgOf(data, school), cyc = school.cycle || 'yearly';
+    var months = monthsBetween(p.start, p.end);
+    var students = studentsFor(data, school, s.id), billed = pkg.type === 'per_student' ? Math.max(students, pkg.min || 0) : 0;
+    var annual = pkg.type === 'per_student' ? pkg.rate * billed : pkg.price;
+    var adj = p.kind === 'Adjustment' ? 0 : ((pkg.cycles[cyc] || {}).adj || 0);
+    var amount = Math.round(annual * months / 12 * (1 + adj / 100)), tax = Math.round(amount * GST);
+    return { pkg: pkg.id, pkgName: pkg.name, type: pkg.type, cycle: cyc, months: months, students: students, billed: billed, rate: pkg.rate || 0, price: pkg.price || 0, min: pkg.min || 0, annual: annual, adj: adj, amount: amount, tax: tax, total: amount + tax };
+  }
+  function makeReceipt(data, school, s, p) {
+    var c = calc(data, school, s, p);
     var r = {
-      no: nextReceiptNo(data, s), school: school.id, session: s.id, plan: school.plan,
-      start: iso(start), end: iso(end), months: months, kind: kind,
-      issued: iso(start), due: iso(addDays(start, DUE_DAYS)),
-      amount: amount, tax: tax, total: amount + tax, paidOn: '', mode: '', auto: true
+      no: nextReceiptNo(data, s), school: school.id, session: s.id, plan: c.pkgName, pkg: c.pkg, cycle: c.cycle,
+      start: iso(p.start), end: iso(p.end), months: c.months, kind: p.kind,
+      issued: iso(p.start), due: iso(addDays(p.start, DUE_DAYS)),
+      pricing: { type: c.type, rate: c.rate, price: c.price, students: c.students, billed: c.billed, min: c.min, annual: c.annual, adj: c.adj },
+      amount: c.amount, tax: c.tax, total: c.total, paidOn: '', mode: '', auto: true
     };
     data.receipts.push(r);
     return r;
@@ -161,57 +211,58 @@
     list.sort(function (a, b) { return a.end < b.end ? -1 : 1; });
     return list[list.length - 1] || null;
   }
-  function plannedPeriods(data, school, s) {
-    // what the next receipts for this session would be (without saving)
-    var nomStart = d(s.start, school.startMonth, 1), nomEnd = lastDayBefore(d(s.start + 1, school.startMonth, 1));
-    var joined = parse(school.joined), joinStart = d(joined.getFullYear(), joined.getMonth(), 1);
-    var last = lastReceipt(data, school.id), out = [];
-    if (nomEnd < joinStart) return out;
-    var from = last ? addDays(parse(last.end), 1) : joinStart;
-    if (from > nomEnd) return out;
-    if (from < nomStart) {
-      if (last) out.push({ start: from, end: lastDayBefore(nomStart), kind: 'Adjustment' });
-      else from = nomStart;
+  /* the billing periods a school would get, from where its receipts stop, up to `upTo` */
+  function simulate(data, school, receipts, upTo, maxCount) {
+    var out = [], sessions = data.sessions.slice().sort(function (a, b) { return a.start - b.start; });
+    var mine = receipts.filter(function (r) { return r.school === school.id; }).sort(function (a, b) { return a.end < b.end ? -1 : 1; });
+    var last = mine[mine.length - 1], joined = parse(school.joined), joinStart = d(joined.getFullYear(), joined.getMonth(), 1);
+    var cursor = last ? addDays(parse(last.end), 1) : joinStart, hadAny = !!last;
+    var cm = (CYCLES[school.cycle] || CYCLES.yearly).n, label = (CYCLES[school.cycle] || CYCLES.yearly).label;
+    for (var i = 0; i < sessions.length; i++) {
+      var s = sessions[i], nomStart = d(s.start, school.startMonth, 1), nomEnd = lastDayBefore(d(s.start + 1, school.startMonth, 1));
+      if (nomEnd < joinStart || nomEnd < cursor) continue;
+      if (cursor < nomStart) {
+        if (hadAny) {
+          if (cursor > upTo) return out;
+          out.push({ session: s, start: cursor, end: lastDayBefore(nomStart), kind: 'Adjustment' });
+          if (maxCount && out.length >= maxCount) return out;
+        }
+        cursor = nomStart;
+      }
+      for (var k = 0; k < 12; k += cm) {
+        var cs = addMonths(nomStart, k), ce = lastDayBefore(addMonths(nomStart, k + cm));
+        if (ce < cursor) continue;
+        var st = cs < cursor ? cursor : cs;
+        if (st > upTo) return out;
+        var months = monthsBetween(st, ce);
+        out.push({ session: s, start: st, end: ce, kind: months === cm ? (cm === 12 ? 'Annual' : label) : 'Pro-rata' });
+        cursor = addDays(ce, 1); hadAny = true;
+        if (maxCount && out.length >= maxCount) return out;
+      }
     }
-    var start = from > nomStart ? from : nomStart;
-    out.push({ start: start, end: nomEnd, kind: start > nomStart ? 'Pro-rata' : 'Annual' });
     return out;
   }
   function generate(data, upTo) {
     var created = [];
-    var sessions = data.sessions.slice().sort(function (a, b) { return a.start - b.start; });
     data.schools.forEach(function (school) {
       if (school.status === 'Suspended') return;   // suspended schools are not billed
-      sessions.forEach(function (s) {
-        plannedPeriods(data, school, s).forEach(function (p) {
-          if (p.start > upTo) return;
-          // never generate a later period before an earlier one is generated
-          var last = lastReceipt(data, school.id);
-          if (last && parse(last.end) >= p.start) return;
-          created.push(makeReceipt(data, school, s, p.start, p.end, p.kind));
-        });
-      });
+      simulate(data, school, data.receipts, upTo).forEach(function (p) { created.push(makeReceipt(data, school, p.session, p)); });
     });
     return created;
   }
+  function preview(data, school, count) {
+    var t = today(), far = addDays(t, 365 * 4);
+    return simulate(data, school, data.receipts, far, count || 3).map(function (p) {
+      var c = calc(data, school, p.session, p);
+      return { session: p.session.id, start: iso(p.start), end: iso(p.end), months: c.months, kind: p.kind, total: c.total, amount: c.amount, calc: c, now: p.start <= t };
+    });
+  }
   function upcoming(data, days) {
     var t = today(), lim = addDays(t, days || 365), out = [];
-    var sessions = data.sessions.slice().sort(function (a, b) { return a.start - b.start; });
     data.schools.forEach(function (school) {
       if (school.status === 'Suspended') return;
-      var copy = { receipts: data.receipts.slice(), meta: { receiptSeq: {} } };
-      for (var i = 0; i < sessions.length; i++) {
-        var periods = plannedPeriods(copy, school, sessions[i]);
-        for (var j = 0; j < periods.length; j++) {
-          var p = periods[j];
-          copy.receipts.push({ school: school.id, start: iso(p.start), end: iso(p.end) });
-          if (p.start > t && p.start <= lim) {
-            var months = monthsBetween(p.start, p.end), amount = Math.round(PLANS[school.plan].price * months / 12);
-            out.push({ school: school, session: sessions[i].id, start: iso(p.start), end: iso(p.end), months: months, kind: p.kind, total: amount + Math.round(amount * GST) });
-            i = sessions.length; break;
-          }
-        }
-      }
+      var next = simulate(data, school, data.receipts, lim, 400).filter(function (p) { return p.start > t; })[0];
+      if (next) { var c = calc(data, school, next.session, next); out.push({ school: school, session: next.session.id, start: iso(next.start), end: iso(next.end), months: c.months, kind: next.kind, total: c.total, cycle: c.cycle }); }
     });
     return out.sort(function (a, b) { return a.start < b.start ? -1 : 1; });
   }
@@ -313,6 +364,7 @@
     });
   }
   function migrate(data) {
+    if (!data.packages) data.packages = JSON.parse(JSON.stringify(DEFAULT_PACKAGES));
     if (data.meta.version >= 2) return;
     data.meta.uidSeq = data.meta.uidSeq || 0; data.meta.yidSeq = data.meta.yidSeq || {}; data.meta.admSeq = data.meta.admSeq || {};
     data.schools.forEach(function (s, i) {
@@ -356,7 +408,7 @@
 
   /* ---------- public API ---------- */
   var SA = {
-    MONTHS: MONTHS, PLANS: PLANS, GST: GST, DUE_DAYS: DUE_DAYS, MODULES: MODULES, ACTIONS: ACTIONS, LEAD_STAGES: LEAD_STAGES,
+    MONTHS: MONTHS, PLANS: PLANS, CYCLES: CYCLES, CYCLE_KEYS: CYCLE_KEYS, GST: GST, DUE_DAYS: DUE_DAYS, MODULES: MODULES, ACTIONS: ACTIONS, LEAD_STAGES: LEAD_STAGES,
     get data() { return data; }, autoCreated: autoCreated,
     save: save, reset: function () { localStorage.removeItem(KEY); data = seed(); migrate(data); save(); },
     iso: iso, parse: parse, fmt: fmt, fmtMonth: fmtMonth, inr: inr, today: today, addDays: addDays, monthsBetween: monthsBetween,
@@ -389,7 +441,8 @@
     addSchool: function (o) {
       data.meta.schoolSeq++;
       var s = {
-        id: 'SCH' + data.meta.schoolSeq, name: o.name, city: o.city || '', plan: o.plan || 'Standard', students: +o.students || 0,
+        id: 'SCH' + data.meta.schoolSeq, name: o.name, city: o.city || '', students: +o.students || 0,
+        package: o.package || 'standard', cycle: o.cycle || 'yearly', basis: o.basis || 'contract', plan: (byId(data.packages, o.package || 'standard') || {}).name,
         startMonth: +o.startMonth, joined: o.joined || iso(today()), status: o.status || 'Active', admin: o.admin || '', phone: o.phone || '',
         code: o.code ? String(o.code).toUpperCase() : makeCode(data, o.name), slug: uniqueSlug(data, o.slug || o.name), logo: o.logo || '', color: o.color || COLORS[data.schools.length % COLORS.length],
         address: o.address || ((o.city || '') + ', India'), tagline: o.tagline || 'Learning today, leading tomorrow', modules: {},
@@ -404,32 +457,28 @@
     /* change the session start month: applies from the next receipt that isn't generated yet */
     previewStartMonth: function (id, month) {
       var s = byId(data.schools, id), copy = JSON.parse(JSON.stringify(s)); copy.startMonth = +month;
-      var tmp = { receipts: data.receipts.slice(), meta: { receiptSeq: {} } }, out = [];
-      var sessions = data.sessions.slice().sort(function (a, b) { return a.start - b.start; });
-      for (var i = 0; i < sessions.length && out.length < 2; i++) {
-        plannedPeriods(tmp, copy, sessions[i]).forEach(function (p) {
-          if (out.length >= 2) return;
-          tmp.receipts.push({ school: id, start: iso(p.start), end: iso(p.end) });
-          var months = monthsBetween(p.start, p.end), amount = Math.round(PLANS[s.plan].price * months / 12);
-          out.push({ session: sessions[i].id, start: iso(p.start), end: iso(p.end), months: months, kind: p.kind, total: amount + Math.round(amount * GST) });
-        });
-      }
-      return out;
+      return preview(data, copy, 3);
     },
-    /* first receipts a new school would get (nothing is saved) */
+    /* next receipts with changed billing (package / cycle / basis / students) — nothing saved */
+    previewBilling: function (id, changes, count) {
+      var s = byId(data.schools, id), copy = JSON.parse(JSON.stringify(s));
+      for (var k in changes) copy[k] = changes[k];
+      return preview(data, copy, count || 3);
+    },
+    setBilling: function (id, changes) {
+      var s = byId(data.schools, id), notes = [], P = byId(data.packages, changes.package || s.package);
+      if (changes.package && changes.package !== s.package) notes.push('package ' + pkgOf(data, s).name + ' → ' + P.name);
+      if (changes.cycle && changes.cycle !== s.cycle) notes.push('billing ' + CYCLES[s.cycle].label + ' → ' + CYCLES[changes.cycle].label);
+      if (changes.basis && changes.basis !== s.basis) notes.push('student count ' + (changes.basis === 'enrolled' ? 'from enrolled students' : 'agreed number'));
+      if (changes.students !== undefined && +changes.students !== +s.students) notes.push('students ' + s.students + ' → ' + changes.students);
+      for (var k in changes) s[k] = k === 'students' ? +changes[k] : changes[k];
+      s.plan = P.name;
+      if (notes.length) s.history.unshift({ at: iso(today()), text: 'Billing changed: ' + notes.join(', ') + ' (applies from the next receipt)' });
+      var created = generate(data, today()); log(s.name + ': billing updated'); save(); return created;
+    },
     previewNew: function (o) {
-      var tmp = { receipts: data.receipts.slice(), meta: { receiptSeq: {} } }, out = [];
-      var sc = { id: '__new', plan: o.plan || 'Standard', startMonth: +o.startMonth, joined: o.joined || iso(today()), status: 'Active' };
-      var sessions = data.sessions.slice().sort(function (a, b) { return a.start - b.start; });
-      for (var i = 0; i < sessions.length && out.length < 2; i++) {
-        plannedPeriods(tmp, sc, sessions[i]).forEach(function (p) {
-          if (out.length >= 2) return;
-          tmp.receipts.push({ school: '__new', start: iso(p.start), end: iso(p.end) });
-          var months = monthsBetween(p.start, p.end), amount = Math.round(PLANS[sc.plan].price * months / 12);
-          out.push({ session: sessions[i].id, start: iso(p.start), end: iso(p.end), months: months, kind: p.kind, total: amount + Math.round(amount * GST), now: p.start <= today() });
-        });
-      }
-      return out;
+      var sc = { id: '__new', package: o.package || 'standard', cycle: o.cycle || 'yearly', basis: o.basis || 'contract', students: +o.students || 0, startMonth: +o.startMonth, joined: o.joined || iso(today()), status: 'Active' };
+      return preview(data, sc, o.count || 3);
     },
     setStartMonth: function (id, month) {
       var s = byId(data.schools, id), old = s.startMonth;
@@ -490,6 +539,34 @@
       if (note) l.notes.unshift({ at: iso(today()), by: SA.me().id, text: note });
       save(); return l;
     },
+
+    /* ---------- billing packages ---------- */
+    packages: function () { return data.packages; },
+    pkg: function (id) { return byId(data.packages, id); },
+    pkgOf: function (school) { return pkgOf(data, school); },
+    pkgByName: function (n) { return data.packages.filter(function (p) { return p.name === n; })[0] || null; },
+    studentsFor: function (school, sessionId) { return studentsFor(data, school, sessionId || SA.currentSession().id); },
+    /* price for one full cycle of a school (before GST), with the breakdown */
+    priceFor: function (school, o) {
+      var sc = {}, k; for (k in school) sc[k] = school[k]; for (k in (o || {})) sc[k] = o[k];
+      var cur = SA.currentSession(), st = d(cur.start, +sc.startMonth || 0, 1), n = (CYCLES[sc.cycle] || CYCLES.yearly).n;
+      return calc(data, sc, cur, { start: st, end: lastDayBefore(addMonths(st, n)), kind: 'x' });
+    },
+    savePackage: function (p) {
+      if (!p.name) throw new Error('Please enter a package name.');
+      if (data.packages.some(function (x) { return x.name.toLowerCase() === p.name.toLowerCase() && x.id !== p.id; })) throw new Error('A package called ' + p.name + ' already exists.');
+      if (!CYCLE_KEYS.some(function (k) { return p.cycles[k].on; })) throw new Error('Allow at least one billing cycle.');
+      var ex = p.id && byId(data.packages, p.id);
+      if (ex) { for (var k in p) ex[k] = p[k]; data.schools.forEach(function (s) { if (s.package === ex.id) s.plan = ex.name; }); log('Package ' + p.name + ' updated'); }
+      else { p.id = slugify(p.name).replace(/-/g, '_') || ('pkg' + Date.now()); while (byId(data.packages, p.id)) p.id += '_2'; data.packages.push(p); log('Package ' + p.name + ' created'); }
+      save(); return ex || p;
+    },
+    removePackage: function (id) {
+      var n = data.schools.filter(function (s) { return s.package === id; }).length;
+      if (n) throw new Error(n + ' school(s) use this package. Move them to another package first.');
+      data.packages = data.packages.filter(function (p) { return p.id !== id; }); save();
+    },
+    schoolsOnPackage: function (id) { return data.schools.filter(function (s) { return s.package === id; }); },
 
     /* ---------- v2: branding, logins, modules ---------- */
     SUBJECTS: SUBJECTS, COLORS: COLORS, slugify: slugify,

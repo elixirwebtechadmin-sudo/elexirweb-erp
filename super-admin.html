@@ -554,7 +554,7 @@ tbody tr:hover{background:var(--surface-2)}
       <a href="super-admin/schools.html" data-m="schools"><svg class="ico"><use href="#i-building"/></svg>Schools<span class="count" style="background:var(--c-blue)" id="navSchools"></span></a>
       <a href="super-admin/sessions.html" data-m="sessions"><svg class="ico"><use href="#i-cal"/></svg>Sessions</a>
       <a href="super-admin/receipts.html" data-m="receipts"><svg class="ico"><use href="#i-receipt"/></svg>Subscriptions &amp; Receipts<span class="count" id="navOver"></span></a>
-      <a href="#plans" data-m="super"><svg class="ico"><use href="#i-layers"/></svg>Plans &amp; Pricing</a>
+      <a href="super-admin/packages.html" data-m="packages"><svg class="ico"><use href="#i-layers"/></svg>Packages &amp; Billing</a>
       <div class="nav-label" data-group="leads">Sales</div>
       <a href="super-admin/leads.html" data-m="leads"><svg class="ico"><use href="#i-target"/></svg>Leads</a>
       <div class="nav-label">Admin</div>
@@ -702,7 +702,7 @@ tbody tr:hover{background:var(--surface-2)}
           </div>
 
           <div id="plans" style="display:flex;flex-direction:column;gap:14px">
-            <div class="card-head" style="padding:0 4px"><h2 style="font-size:18px">Plans &amp; Pricing<small>Per school, billed yearly</small></h2><a href="#" class="link right">Edit plans</a></div>
+            <div class="card-head" style="padding:0 4px"><h2 style="font-size:18px">Plans &amp; Pricing<small>Fixed packages · per-student packages and billing cycles are on the Packages page</small></h2><a href="super-admin/packages.html" class="link right">Manage packages</a></div>
             <div class="plans">
               <article class="plan blue reveal" style="animation-delay:.45s">
                 <div class="pic"><svg class="ico"><use href="#i-cap"/></svg></div>
@@ -861,7 +861,7 @@ tbody tr:hover{background:var(--surface-2)}
     var od=SA.receiptsFor(sc.id).some(function(r){return SA.status(r)==='Overdue'});
     var n=upNext.filter(function(u){return u.school.id===sc.id})[0];
     var per=SA.periodFor(sc,SA.currentSession());
-    return {id:sc.id,name:sc.name,city:sc.city,plan:sc.plan,students:sc.students,usage:Math.min(99,Math.round(sc.students/LIMIT[sc.plan]*100)),renewal:n?n.start:per.end,status:sc.status==='Suspended'?'Suspended':od?'Overdue':'Active',color:colors[i%colors.length]};
+    return {id:sc.id,name:sc.name,city:sc.city,plan:sc.plan,students:sc.students,usage:Math.min(99,Math.round(sc.students/(LIMIT[sc.plan]||1000)*100)),renewal:n?n.start:per.end,status:sc.status==='Suspended'?'Suspended':od?'Overdue':'Active',color:colors[i%colors.length]};
   });
   var stC={Active:'green',Trial:'blue',Overdue:'orange',Suspended:'red'}, plC={Basic:'blue',Standard:'green',Premium:'orange',Enterprise:'purple'};
   function initials(n){return n.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).slice(0,2).map(function(w){return w[0]}).join('').toUpperCase()}
@@ -872,7 +872,7 @@ tbody tr:hover{background:var(--surface-2)}
     searchPlaceholder:'Search school or city…', toolbar:$('#filters'),
     columns:[
       {key:'name',label:'School',searchText:function(r){return r.name+' '+r.city},render:function(r){return '<div class="school '+r.color+'"><span class="logo">'+initials(r.name)+'</span><div><b>'+U.escape(r.name)+'</b><small>'+U.escape(r.city)+'</small></div></div>'}},
-      {key:'plan',label:'Plan',render:function(r){return '<span class="pill '+plC[r.plan]+'">'+r.plan+'</span>'}},
+      {key:'plan',label:'Plan',render:function(r){return '<span class="pill '+(plC[r.plan]||'blue')+'">'+r.plan+'</span>'}},
       {key:'students',label:'Students',type:'number',render:function(r){return '<b>'+r.students.toLocaleString('en-IN')+'</b>'}},
       {key:'usage',label:'Usage',type:'number',exportValue:function(r){return r.usage+'%'},render:function(r){return '<div class="usage"><div class="track"><i style="width:'+r.usage+'%"></i></div><em>'+r.usage+'%</em></div>'}},
       {key:'renewal',label:'Renewal',type:'date',className:'nowrap',exportValue:function(r){return fdate(r.renewal)},render:function(r){return fdate(r.renewal)}},

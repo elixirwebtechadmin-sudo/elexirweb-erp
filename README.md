@@ -44,18 +44,22 @@ The sidebar in `school-dashboard.html` is built from one `MENU` list near the to
 | Page | What it does |
 |---|---|
 | `sessions.html` | Add academic sessions (2025-2026, 2026-2027…), set the current one, and see each school's dates in a session |
-| `schools.html` | Add a school in two steps (details, then session start month). The 12-month session ends automatically the month before. Change a school's start month, plan or status later, with a preview of the next receipts |
-| `receipts.html` | Every subscription receipt, created automatically on the 1st of each school's start month every year. Filter, mark as paid, print or download, see what's coming up next |
+| `schools.html` | Add a school in two steps (details, then session start month and **billing**: package, cycle, and student count, either agreed or live enrolled). The 12-month session ends automatically the month before. Change a school's start month, plan or status later, with a preview of the next receipts |
+| `packages.html` | **Packages & billing**: fixed packages (one yearly price) and per-student packages (rate × students, with a minimum). Each package sets which billing cycles are allowed (monthly, quarterly, half-yearly, yearly) and a % discount or extra for each. Includes a price calculator and a list of schools by package |
+| `receipts.html` | Every subscription receipt, created automatically at the start of each school's billing cycle. Filter, mark as paid, print or download, see what's coming up next |
 | `leads.html` | Lead pipeline for BDEs and telecallers: board with drag and drop, list view, follow-ups, notes, mark won or lost, then onboard as a school |
 | `students.html` | Students school-wise, class-wise and section-wise. Find any student by **yearly Student ID**, permanent ID or admission no. to see their details, every year's ID, results and fees. Add students and promote a school to the next session (new IDs every year) |
 | `modules.html` | **Module types**: add module types, and for each school choose **Default** (`modules/{module}/`) or **Custom** (`schools/{school_name}/{module}/`). Includes an all-schools grid and a folder check |
 | `users.html` | Team members and roles (Super Admin, Accounts, BDE, Telecaller, Support, or your own), with a permissions table (view, create, edit, delete for each module) and **View as** to preview any user |
 
-**How receipts are generated** (`super-admin/assets/store.js`, `generate()`):
-- Each school has a session start month. Its year runs 12 months from that month (April → March, June → May, and so on).
-- For every session, a receipt for the plan price plus 18% GST is created on the 1st of the school's start month, and is due within 15 days.
-- A school that joins mid-session gets a **pro-rata** receipt for the remaining months.
-- Changing a school's start month applies from the next receipt. An **adjustment** or pro-rata receipt covers the months in between, so no month is billed twice or skipped.
+**How receipts are generated** (`super-admin/assets/store.js`, `simulate()` / `generate()`):
+- Each school has a session start month. Its session runs 12 months from that month (April → March, June → May…).
+- The session is split by the school's **billing cycle**: 12 monthly, 4 quarterly, 2 half-yearly or 1 yearly receipt. Each receipt is created on the first day of its cycle and is due within 15 days.
+- **Amount** = yearly price × months ÷ 12 × (1 + the cycle's adjustment %), plus 18% GST.
+  - Fixed package: the yearly price is the package price.
+  - Per-student package: rate × students (at least the package minimum). Students are either the agreed number or the live count of enrolled students that session.
+- A school that joins mid-cycle gets a **pro-rata** receipt for the remaining months. Changing a school's package, cycle or start month applies from the next receipt, and a pro-rata or **adjustment** receipt covers any months in between, so no month is billed twice or skipped.
+- Each receipt keeps how its amount was worked out (students, rate, adjustment), so editing a package never changes old receipts.
 - Suspended schools are not billed.
 
 In this demo the check runs each time a page opens, and the data is saved in the browser (localStorage). On a live system, run the same logic as a daily server job and keep the data in your database. BDE and Telecaller users only see the leads assigned to them.

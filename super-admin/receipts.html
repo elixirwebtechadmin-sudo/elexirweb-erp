@@ -19,7 +19,7 @@
     <header class="topbar" id="topbar"></header>
     <main class="content">
       <section class="page-head">
-        <div><h1>Subscriptions &amp; receipts</h1><p>Receipts are created automatically each year on the 1st of every school’s session start month.</p></div>
+        <div><h1>Subscriptions &amp; receipts</h1><p>Receipts are created automatically at the start of each school’s billing cycle: monthly, quarterly, half-yearly or yearly.</p></div>
         <div class="page-actions"><button class="btn btn-ghost" id="runBtn"><svg class="ico"><use href="#sa-receipt"/></svg>Run auto-generate now</button></div>
       </section>
 
@@ -35,6 +35,7 @@
       <section class="card orange" style="--ewt-dt-min:760px">
           <div class="card-head"><span class="hic"><svg class="ico"><use href="#sa-receipt"/></svg></span><h2>All receipts<small id="count"></small></h2></div>
           <div class="filters" id="filters"><button class="on" data-f="all">All</button><button data-f="Paid">Paid</button><button data-f="Due">Due</button><button data-f="Overdue">Overdue</button>
+            <select id="cycF" aria-label="Billing cycle" class="fsel"><option value="">All cycles</option><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="half_yearly">Half-yearly</option><option value="yearly">Yearly</option></select>
             <select id="sesF" aria-label="Session" class="fsel"><option value="">All sessions</option></select>
             <select id="schF" aria-label="School" class="fsel"><option value="">All schools</option></select></div>
           <div id="rTable"></div>
@@ -47,10 +48,11 @@
           <div class="card purple">
             <div class="card-head"><span class="hic"><svg class="ico"><use href="#sa-chart"/></svg></span><h2>How amounts work</h2></div>
             <div class="list small" style="gap:8px;color:var(--ink-2)">
-              <div><b>Annual:</b> full plan price for the school’s 12-month session.</div>
+              <div><b>Billing cycle:</b> each school is billed monthly, quarterly, half-yearly or yearly. A receipt is created on the first day of each cycle in its session.</div>
+              <div><b>Package:</b> a fixed yearly price, or a rate per student (with a minimum) × the number of students.</div>
               <div><b>Pro-rata:</b> a school joined mid-session, or its start month changed. Only the months covered are billed.</div>
               <div><b>Adjustment:</b> fills the gap months when a start month moves later.</div>
-              <div>GST of 18% is added. Payment is due within 15 days of the receipt date.</div>
+              <div>Each cycle can have a discount or extra charge (e.g. −5% for yearly). GST of 18% is added. Payment is due within 15 days of the receipt date.</div>
             </div>
           </div>
       </section>
@@ -87,15 +89,15 @@ if(window.SAUI&&SAUI.denied) return;
 var D=SA.data, $=function(s){return document.querySelector(s)}, $$=function(s){return document.querySelectorAll(s)}, esc=EwtUI.escape, ic=SAUI.ic;
 var U=EwtUI, canC=SA.can('receipts','create'), canE=SA.can('receipts','edit');
 if(!canC) $('#runBtn').remove();
-var M=SA.MONTHS, stc={Paid:'green',Due:'orange',Overdue:'red'}, kc={Annual:'blue','Pro-rata':'orange',Adjustment:'purple'};
+var M=SA.MONTHS, stc={Paid:'green',Due:'orange',Overdue:'red'}, kc={Annual:'blue',Monthly:'green',Quarterly:'green','Half-yearly':'green','Pro-rata':'orange',Adjustment:'purple'};
 function sch(id){return SA.school(id)||{name:'(deleted)',city:''}}
-function rows(){return D.receipts.map(function(r){var s=sch(r.school);return {r:r,no:r.no,school:s.name,schoolId:r.school,city:s.city,session:r.session,start:r.start,end:r.end,months:r.months,kind:r.kind,issued:r.issued,due:r.due,total:r.total,status:SA.status(r),paidOn:r.paidOn,mode:r.mode}}).sort(function(a,b){return a.issued<b.issued?1:-1})}
+function rows(){return D.receipts.map(function(r){var s=sch(r.school);return {r:r,cycle:r.cycle||'yearly',no:r.no,school:s.name,schoolId:r.school,city:s.city,session:r.session,start:r.start,end:r.end,months:r.months,kind:r.kind,issued:r.issued,due:r.due,total:r.total,status:SA.status(r),paidOn:r.paidOn,mode:r.mode}}).sort(function(a,b){return a.issued<b.issued?1:-1})}
 var dt=new U.DataTable('#rTable',{title:'Subscription receipts',filename:'subscription-receipts',pageSize:10,pageSizes:[10,25,50],toolbar:$('#filters'),searchPlaceholder:'Search receipt no. or school…',selectable:canE,data:rows(),
   selectionActions:canE?[{label:'Mark selected as paid',onClick:function(sel){var n=0;sel.forEach(function(x){if(!x.r.paidOn){SA.markPaid(x.no,'NEFT');n++}});dt.clearSelection();refresh();U.notify.success(n+' receipt(s) marked as paid')}},{label:'Send reminders',onClick:function(sel){var n=sel.filter(function(x){return x.status!=='Paid'}).length;dt.clearSelection();U.notify.success('Payment reminder sent for '+n+' receipt(s)')}}]:null,
   columns:[
     {key:'no',label:'Receipt',render:function(r){return '<button class="linkbtn" data-action="view"><b class="nowrap">'+r.no+'</b></button><div class="small muted">'+r.session+'</div>'}},
     {key:'school',label:'School',searchText:function(r){return r.school+' '+r.city},render:function(r){return '<b>'+esc(r.school)+'</b><div class="small muted">'+esc(r.city)+'</div>'}},
-    {key:'start',label:'Period',type:'date',exportValue:function(r){return SA.fmt(r.start)+' – '+SA.fmt(r.end)},render:function(r){return '<span class="nowrap small">'+SA.fmtMonth(r.start)+' – '+SA.fmtMonth(r.end)+'</span><div><span class="pill '+kc[r.kind]+'" style="font-size:10.5px;padding:2px 8px">'+r.kind+(r.kind!=='Annual'?' · '+r.months+'m':'')+'</span></div>'}},
+    {key:'start',label:'Period',type:'date',exportValue:function(r){return SA.fmt(r.start)+' – '+SA.fmt(r.end)},render:function(r){return '<span class="nowrap small">'+SA.fmtMonth(r.start)+' – '+SA.fmtMonth(r.end)+'</span><div><span class="pill '+(kc[r.kind]||'blue')+'" style="font-size:10.5px;padding:2px 8px">'+r.kind+(r.kind==='Pro-rata'||r.kind==='Adjustment'?' · '+r.months+'m':'')+'</span></div>'}},
     {key:'issued',label:'Created',type:'date',hideOnMobile:true,exportValue:function(r){return SA.fmt(r.issued)},render:function(r){return '<span class="nowrap">'+SA.fmt(r.issued)+'</span><div class="small muted">Due '+SA.fmt(r.due)+'</div>'}},
     {key:'total',label:'Amount',type:'number',render:function(r){return '<b>'+SA.inr(r.total)+'</b>'}},
     {key:'status',label:'Status',render:function(r){return '<span class="status '+stc[r.status]+'">'+r.status+'</span>'+(r.paidOn?'<div class="small muted">'+SA.fmt(r.paidOn)+'</div>':'')}},
@@ -115,18 +117,18 @@ function kpis(){
 }
 dt.on('render',kpis);
 dt.on('export',function(e){U.notify.success(e.rows+' receipts exported')});
-var fS='all',fSes='',fSch='';
-function applyF(){dt.setFilter(function(r){return (fS==='all'||r.status===fS)&&(!fSes||r.session===fSes)&&(!fSch||r.schoolId===fSch)})}
+var fS='all',fSes='',fSch='',fCyc='';
+function applyF(){dt.setFilter(function(r){return (fS==='all'||r.status===fS)&&(!fSes||r.session===fSes)&&(!fSch||r.schoolId===fSch)&&(!fCyc||r.cycle===fCyc)})}
 $$('#filters button').forEach(function(b){b.onclick=function(){$$('#filters button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');fS=b.dataset.f;applyF()}});
 $('#sesF').innerHTML+=D.sessions.slice().reverse().map(function(s){return '<option>'+s.id+'</option>'}).join('');
 $('#schF').innerHTML+=D.schools.map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+'</option>'}).join('');
-$('#sesF').onchange=function(){fSes=this.value;applyF()}; $('#schF').onchange=function(){fSch=this.value;applyF()};
+$('#sesF').onchange=function(){fSes=this.value;applyF()}; $('#cycF').onchange=function(){fCyc=this.value;applyF()}; $('#schF').onchange=function(){fSch=this.value;applyF()};
 function refresh(){dt.setData(rows());drawUp();banner()}
 
-function drawUp(){var u=SA.upcoming(365);$('#upcoming').innerHTML=u.length?u.slice(0,8).map(function(p){var d=SA.parse(p.start);return '<div class="tl-item '+(p.kind==='Annual'?'blue':'orange')+'"><span class="date"><b>'+String(d.getDate()).padStart(2,'0')+'</b><small>'+M[d.getMonth()].slice(0,3)+' '+String(d.getFullYear()).slice(2)+'</small></span><span class="t"><b>'+esc(p.school.name)+'</b><small>'+p.session+' · '+(p.kind==='Annual'?'12 months':p.kind+' '+p.months+'m')+' · '+M[d.getMonth()].slice(0,3)+' – '+M[SA.parse(p.end).getMonth()].slice(0,3)+'</small></span><b class="nowrap small">'+SA.inr(p.total)+'</b></div>'}).join('')+(u.length>8?'<p class="small muted" style="margin:4px 0 0">+ '+(u.length-8)+' more in the next 12 months</p>':''):'<div class="note orange"><span>Nothing scheduled. Add the next session on the <a class="link" href="sessions.html">Sessions</a> page so receipts can be created.</span></div>'}
+function drawUp(){var u=SA.upcoming(365);$('#upcoming').innerHTML=u.length?u.slice(0,8).map(function(p){var d=SA.parse(p.start);return '<div class="tl-item '+(p.kind==='Pro-rata'||p.kind==='Adjustment'?'orange':'blue')+'"><span class="date"><b>'+String(d.getDate()).padStart(2,'0')+'</b><small>'+M[d.getMonth()].slice(0,3)+' '+String(d.getFullYear()).slice(2)+'</small></span><span class="t"><b>'+esc(p.school.name)+'</b><small>'+p.session+' · '+(p.kind==='Annual'?'Yearly':p.kind)+' · '+p.months+'m · '+M[d.getMonth()].slice(0,3)+' – '+M[SA.parse(p.end).getMonth()].slice(0,3)+'</small></span><b class="nowrap small">'+SA.inr(p.total)+'</b></div>'}).join('')+(u.length>8?'<p class="small muted" style="margin:4px 0 0">+ '+(u.length-8)+' more in the next 12 months</p>':''):'<div class="note orange"><span>Nothing scheduled. Add the next session on the <a class="link" href="sessions.html">Sessions</a> page so receipts can be created.</span></div>'}
 function banner(){
   var last=new Date(D.meta.lastRun), n=SA.autoCreated.length, nextS=D.sessions.slice().sort(function(a,b){return b.start-a.start})[0], up=SA.upcoming(365);
-  var html='<div class="ewt-alert '+(n?'ewt-success':'ewt-info')+'">'+'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><div class="ewt-alert-body"><b>Auto-generate is on.</b> It checks every day and creates each school’s receipt on the 1st of its start month. Last check: '+last.toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'numeric',minute:'2-digit'})+'.'+(n?' <b>'+n+' new receipt(s)</b> were created on this check.':'')+(up.length?' Next: <b>'+esc(up[0].school.name)+'</b> on '+SA.fmt(up[0].start)+'.':'')+'</div></div>';
+  var html='<div class="ewt-alert '+(n?'ewt-success':'ewt-info')+'">'+'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg><div class="ewt-alert-body"><b>Auto-generate is on.</b> It checks every day and creates each school’s receipt on the first day of its billing cycle. Last check: '+last.toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'numeric',minute:'2-digit'})+'.'+(n?' <b>'+n+' new receipt(s)</b> were created on this check.':'')+(up.length?' Next: <b>'+esc(up[0].school.name)+'</b> on '+SA.fmt(up[0].start)+'.':'')+'</div></div>';
   var t=SA.today(), last2=new Date(nextS.start+1,0,1);
   if(SA.addDays(t,120)>last2) html+='<div class="ewt-alert ewt-warning" style="margin-top:10px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg><div class="ewt-alert-body"><b>Add the next session soon.</b> The latest session is '+nextS.id+'. Add '+SA.sessionLabel(nextS.start+1)+' so receipts keep generating. <a class="link" href="sessions.html">Go to Sessions</a></div></div>';
   $('#autoBanner').innerHTML=html;
@@ -135,9 +137,10 @@ $('#runBtn')&&($('#runBtn').onclick=function(){var c=SA.runAutoGenerate();refres
 
 /* receipt view */
 var curR=null;
+function calcLine(r){var p=r.pricing;if(!p)return '';return '<div style="font-size:11.5px;color:#6F6656;margin-top:3px">'+(p.type==='per_student'?p.billed.toLocaleString('en-IN')+' students'+(p.billed>p.students?' (minimum)':'')+' × '+SA.inr(p.rate)+' per year':SA.inr(p.price)+' per year')+' × '+r.months+'/12'+(p.adj?' · '+(p.adj>0?'+':'')+p.adj+'% '+(p.adj<0?'discount':'charge'):'')+'</div>'}
 function docHTML(r){var s=sch(r.school),st=SA.status(r);return '<div class="rdoc"><div class="rh"><div><h3>Elexirweb Tech</h3><small>School ERP subscription · GSTIN 27AAACE0000X1Z5</small></div><div style="text-align:right"><b style="font-size:15px">'+r.no+'</b><br><small>Created '+SA.fmt(r.issued)+(r.auto?' · auto':'')+'</small></div></div>'+
   '<div class="rmeta"><div><small>Billed to</small><b>'+esc(s.name)+'</b><br>'+esc(s.city)+(s.admin?'<br>'+esc(s.admin):'')+'</div><div><small>Session</small><b>'+r.session+'</b><br>'+SA.fmt(r.start)+' – '+SA.fmt(r.end)+' ('+r.months+' month'+(r.months>1?'s':'')+')</div></div>'+
-  '<table><thead><tr><th>Description</th><th>Amount</th></tr></thead><tbody><tr><td>'+r.plan+' plan · '+(r.kind==='Annual'?'annual subscription':r.kind.toLowerCase()+' for '+r.months+' months')+'</td><td>'+SA.inr(r.amount)+'</td></tr><tr><td>GST @ 18%</td><td>'+SA.inr(r.tax)+'</td></tr><tr class="tot"><td>Total</td><td>'+SA.inr(r.total)+'</td></tr></tbody></table>'+
+  '<table><thead><tr><th>Description</th><th>Amount</th></tr></thead><tbody><tr><td>'+esc(r.plan)+' package · '+(SA.CYCLES[r.cycle||'yearly']||SA.CYCLES.yearly).label.toLowerCase()+' billing · '+r.months+' month'+(r.months>1?'s':'')+(r.kind==='Pro-rata'||r.kind==='Adjustment'?' ('+r.kind.toLowerCase()+')':'')+calcLine(r)+'</td><td>'+SA.inr(r.amount)+'</td></tr><tr><td>GST @ 18%</td><td>'+SA.inr(r.tax)+'</td></tr><tr class="tot"><td>Total</td><td>'+SA.inr(r.total)+'</td></tr></tbody></table>'+
   '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:14px;flex-wrap:wrap"><div class="rf">'+(r.paidOn?'Paid on '+SA.fmt(r.paidOn)+' by '+r.mode+'.':'Please pay by '+SA.fmt(r.due)+'.')+'<br>This is a computer-generated receipt.</div><span class="stamp '+st+'">'+st.toUpperCase()+'</span></div></div>'}
 function openR(no){var r=D.receipts.filter(function(x){return x.no===no})[0];if(!r)return;curR=r;$('#rTitle').textContent='Receipt '+r.no;$('#rDoc').innerHTML=docHTML(r);$('#rPay').style.display=canE&&!r.paidOn?'':'none';$('#rModal').classList.add('open')}
 function fullHTML(r){return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+r.no+'</title><style>body{font-family:Arial,sans-serif;max-width:720px;margin:30px auto;padding:0 16px}'+'.rdoc{border:1px solid #F0E3CB;border-radius:14px;padding:26px;font-size:13px;color:#1D1A14}.rh{display:flex;justify-content:space-between;padding-bottom:14px;border-bottom:2px solid #F5A524}.rh h3{margin:0;color:#7A4F00}.rh small,.rf{color:#6F6656}.rmeta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.rmeta small{display:block;color:#6F6656;font-size:11px;text-transform:uppercase}table{width:100%;border-collapse:collapse}td,th{padding:9px 6px;border-bottom:1px solid #eee;text-align:left}td:last-child,th:last-child{text-align:right}.tot td{font-weight:bold;font-size:15px;color:#7A4F00}.stamp{font-weight:bold;padding:6px 12px;border:2px solid;border-radius:8px}.Paid{color:#16995A}.Due{color:#DB8400}.Overdue{color:#E02F50}</style></head><body>'+docHTML(r)+'</body></html>'}

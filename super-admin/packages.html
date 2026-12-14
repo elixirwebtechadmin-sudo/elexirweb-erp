@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Packages · Super Admin · Elexirweb Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/ewt-theme.css">
+<link rel="stylesheet" href="../lib/ewt-ui.css">
+<link rel="stylesheet" href="assets/sa.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ewt-theme')||'light'}catch(e){}</script>
+</head>
+<body data-page="packages" data-module="packages" data-title="Packages">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="overlay" id="overlay"></div>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <section class="page-head">
+        <div><h1>Packages &amp; billing</h1><p>Fixed packages (one price) or per-student packages, billed monthly, quarterly, half-yearly or yearly.</p></div>
+        <div class="page-actions"><button class="btn btn-brand" id="addBtn"><svg class="ico"><use href="#sa-plus"/></svg>New package</button></div>
+      </section>
+
+      <section class="how">
+        <div><span class="n">₹</span><span><b>Fixed package</b>One yearly price for the school, whatever the number of students (up to the limit).</span></div>
+        <div><span class="n">S</span><span><b>Per-student package</b>Rate × students per year, with a minimum. Count the agreed number, or the live enrolled count each session.</span></div>
+        <div><span class="n">↻</span><span><b>Billing cycle</b>Each school picks monthly, quarterly, half-yearly or yearly. Each cycle can have its own discount or extra charge.</span></div>
+      </section>
+
+      <section class="card blue" style="gap:14px">
+        <div class="card-head"><span class="hic"><svg class="ico"><use href="#sa-layers"/></svg></span><h2>Fixed packages</h2></div>
+        <div class="pkgs" id="fixed"></div>
+      </section>
+      <section class="card green" style="gap:14px">
+        <div class="card-head"><span class="hic"><svg class="ico"><use href="#sa-cap"/></svg></span><h2>Per-student packages</h2></div>
+        <div class="pkgs" id="perStudent"></div>
+      </section>
+
+      <section class="card orange">
+        <div class="card-head"><span class="hic"><svg class="ico"><use href="#sa-chart"/></svg></span><h2>Price calculator<small>Try any package, student count and cycle</small></h2></div>
+        <div class="calc">
+          <div class="field"><label for="cPkg">Package</label><select id="cPkg"></select></div>
+          <div class="field"><label for="cStu">Students</label><input id="cStu" type="number" min="0" value="600"></div>
+          <div class="field"><label for="cCyc">Billing cycle</label><select id="cCyc"></select></div>
+        </div>
+        <div class="calc-out" id="calcOut"></div>
+      </section>
+
+      <section class="card purple" style="--ewt-dt-min:640px">
+        <div class="card-head"><span class="hic"><svg class="ico"><use href="#sa-building"/></svg></span><h2>Schools by package<small>Package, cycle and price per cycle</small></h2></div>
+        <div id="useTable"></div>
+      </section>
+    </main>
+  </div>
+</div>
+<nav class="bottom-nav" id="bottomNav" aria-label="Quick navigation"></nav>
+<div class="modal" id="pkgModal" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <form class="sheet wide" id="pkgForm">
+    <div class="sheet-head"><span class="hic" style="width:42px;height:42px;border-radius:13px;background:var(--gold-soft);color:var(--brand);display:grid;place-items:center"><svg class="ico"><use href="#sa-layers"/></svg></span><h2 id="pTitle">New package</h2><button type="button" class="act" data-close aria-label="Close">✕</button></div>
+    <div class="form-grid">
+      <div class="field full"><label for="pName">Package name</label><input id="pName" required placeholder="e.g. Per Student Gold"></div>
+      <div class="field full"><label>Pricing</label><div class="seg" id="pType" role="radiogroup" style="display:grid;grid-template-columns:1fr 1fr"><button type="button" data-t="fixed" role="radio">Fixed price</button><button type="button" data-t="per_student" role="radio">Per student</button></div></div>
+      <div class="field" data-show="fixed"><label for="pPrice">Price per year (₹)</label><input id="pPrice" type="number" min="0" step="1"></div>
+      <div class="field" data-show="fixed"><label for="pLimit">Student limit (0 = no limit)</label><input id="pLimit" type="number" min="0" step="1"></div>
+      <div class="field" data-show="per_student"><label for="pRate">Rate per student per year (₹)</label><input id="pRate" type="number" min="0" step="1"></div>
+      <div class="field" data-show="per_student"><label for="pMin">Minimum students billed</label><input id="pMin" type="number" min="0" step="1"></div>
+      <div class="field full"><label for="pFeat">What’s included</label><input id="pFeat" placeholder="e.g. All academic modules, parent app"></div>
+      <div class="field full"><label>Billing cycles <span class="muted" style="font-weight:500">— tick the ones schools can choose; add a % discount (−) or extra (+)</span></label>
+        <table class="cyc-table"><thead><tr><th>Cycle</th><th>Allowed</th><th>Adjust %</th><th>Example per cycle</th></tr></thead><tbody id="pCycles"></tbody></table></div>
+      <div class="field full"><label>Colour</label><div class="swatches" id="pColor"></div></div>
+    </div>
+    <div class="sheet-foot"><button type="button" class="btn btn-ghost" id="pDelete" style="color:var(--c-red);margin-right:auto">Delete</button><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-brand" type="submit" id="pSave">Save package</button></div>
+  </form>
+</div>
+<style>
+.pkgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.pkg{position:relative;display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:20px;background:var(--surface-2);border:1.5px solid var(--line);transition:transform .2s,border-color .2s}
+.pkg:hover{transform:translateY(-3px);border-color:var(--c)}
+.pkg h3{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}
+.pkg h3 i{width:12px;height:12px;border-radius:4px;background:var(--c)}
+.pkg .price{font-size:24px;font-weight:800;letter-spacing:-.01em}
+.pkg .price small{font-size:12px;font-weight:500;color:var(--muted)}
+.pkg .cycles{display:flex;gap:6px;flex-wrap:wrap}
+.pkg .cycles span{font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;background:var(--soft);color:var(--c)}
+.pkg .cycles span.no{background:var(--bg-2);color:var(--muted);text-decoration:line-through}
+.pkg .foot{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--muted)}
+.pkg .foot b{color:var(--ink)}
+.calc{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+.calc select,.calc input{width:100%}
+.calc-out{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.calc-out div{padding:14px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.calc-out div.main{background:linear-gradient(145deg,var(--brand),var(--brand-2));color:#FFF;border:0}
+.calc-out small{display:block;font-size:11.5px;color:var(--muted)}
+.calc-out .main small{color:#F3DDB4}
+.calc-out b{font-size:20px}
+.calc-out p{grid-column:1/-1;margin:0;font-size:12.5px;color:var(--muted)}
+.cyc-table{width:100%;min-width:0;border-collapse:collapse}
+.cyc-table th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;padding:6px;background:transparent}
+.cyc-table td{padding:6px;border-top:1px solid var(--line);font-size:13px}
+.cyc-table input[type=number]{width:80px;min-height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface-2);padding:0 10px;font:inherit;color:var(--ink)}
+.cyc-table input[type=checkbox]{width:18px;height:18px;accent-color:#7A4F00}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatches button{width:34px;height:34px;border-radius:10px;border:3px solid transparent;cursor:pointer}
+.swatches button.on{border-color:var(--ink)}
+[data-show]{display:none}
+.show-fixed [data-show="fixed"],.show-per_student [data-show="per_student"]{display:flex}
+@media (max-width:900px){.calc{grid-template-columns:1fr 1fr}.calc .field:first-child{grid-column:1/-1}.calc-out{grid-template-columns:1fr 1fr}}
+</style>
+<script src="../lib/ewt-ui.js"></script>
+<script src="assets/store.js"></script>
+<script src="assets/sa.js"></script>
+<script>
+(function(){
+if(window.SAUI&&SAUI.denied) return;
+var D=SA.data, $=function(s){return document.querySelector(s)}, $$=function(s){return document.querySelectorAll(s)}, esc=EwtUI.escape, ic=SAUI.ic;
+var U=EwtUI, canC=SA.can('packages','create'), canE=SA.can('packages','edit'), canD=SA.can('packages','delete');
+if(!canC) $('#addBtn').remove();
+var CY=SA.CYCLES, CK=SA.CYCLE_KEYS, COLS=['blue','green','orange','purple','red'];
+function priceLine(P){return P.type==='per_student'?SA.inr(P.rate)+'<small> / student / year</small>':SA.inr(P.price)+'<small> / year</small>'}
+function card(P){var n=SA.schoolsOnPackage(P.id).length;return '<article class="pkg '+P.color+'"><h3><i></i>'+esc(P.name)+'</h3><div class="price">'+priceLine(P)+'</div><div class="small muted">'+(P.type==='per_student'?'Minimum '+P.min+' students':(P.limit?'Up to '+P.limit.toLocaleString('en-IN')+' students':'No student limit'))+(P.features?' · '+esc(P.features):'')+'</div><div class="cycles">'+CK.map(function(k){var c=P.cycles[k];return '<span class="'+(c.on?'':'no')+'">'+CY[k].label+(c.on&&c.adj?' '+(c.adj>0?'+':'')+c.adj+'%':'')+'</span>'}).join('')+'</div><div class="foot"><span><b>'+n+'</b> school'+(n===1?'':'s')+'</span>'+(canE?'<button class="btn btn-ghost btn-sm" style="margin-left:auto" data-edit="'+P.id+'">Edit</button>':'')+'</div></article>'}
+function drawCards(){$('#fixed').innerHTML=SA.packages().filter(function(p){return p.type==='fixed'}).map(card).join('')||'<p class="muted">No fixed packages.</p>';$('#perStudent').innerHTML=SA.packages().filter(function(p){return p.type==='per_student'}).map(card).join('')||'<p class="muted">No per-student packages yet.</p>'}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-edit]');if(b)openPkg(SA.pkg(b.dataset.edit))});
+
+/* calculator */
+function fillCalc(){var v=$('#cPkg').value;$('#cPkg').innerHTML=SA.packages().map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+' · '+(p.type==='per_student'?SA.inr(p.rate)+'/student':SA.inr(p.price))+'/yr</option>'}).join('');if(v&&SA.pkg(v))$('#cPkg').value=v;else $('#cPkg').value='ps_plus';calcCycles()}
+function calcCycles(){var P=SA.pkg($('#cPkg').value),v=$('#cCyc').value;$('#cCyc').innerHTML=CK.filter(function(k){return P.cycles[k].on}).map(function(k){return '<option value="'+k+'">'+CY[k].label+'</option>'}).join('');var allowed=CK.filter(function(k){return P.cycles[k].on});$('#cCyc').value=(v&&allowed.indexOf(v)>-1)?v:(allowed.indexOf('quarterly')>-1?'quarterly':allowed[0]);calc()}
+function calc(){var P=SA.pkg($('#cPkg').value),k=$('#cCyc').value,n=+$('#cStu').value||0;var c=SA.priceFor({id:'__calc',startMonth:3,students:n,basis:'contract',package:P.id,cycle:k});var y=SA.priceFor({id:'__calc',startMonth:3,students:n,basis:'contract',package:P.id,cycle:'yearly'});var per=12/CY[k].n;
+  $('#calcOut').innerHTML='<div class="main"><small>Per '+CY[k].per+' (before GST)</small><b>'+SA.inr(c.amount)+'</b></div><div><small>GST 18%</small><b>'+SA.inr(c.tax)+'</b></div><div><small>Per '+CY[k].per+' incl. GST</small><b>'+SA.inr(c.total)+'</b></div><div><small>Whole year ('+per+' receipt'+(per>1?'s':'')+')</small><b>'+SA.inr(c.total*per)+'</b></div><p>'+(P.type==='per_student'?c.billed.toLocaleString('en-IN')+' students'+(c.billed>n?' (minimum '+P.min+')':'')+' × '+SA.inr(P.rate)+' = '+SA.inr(c.annual)+' a year':esc(P.name)+': '+SA.inr(P.price)+' a year'+(P.limit&&n>P.limit?' · <b style="color:var(--c-red)">'+n+' students is over this package’s limit of '+P.limit+'</b>':''))+' · × '+CY[k].n+'/12'+(c.adj?' · '+(c.adj>0?'+':'')+c.adj+'% for '+CY[k].label.toLowerCase():'')+'. Paying yearly instead: '+SA.inr(y.total)+' a year.</p>'}
+$('#cPkg').onchange=calcCycles; $('#cCyc').onchange=calc; $('#cStu').oninput=calc;
+
+/* schools using packages */
+var dt=new U.DataTable('#useTable',{title:'Schools by package',filename:'schools-by-package',pageSize:10,data:[],searchPlaceholder:'Search school or package…',columns:[
+  {key:'name',label:'School',render:function(r){return '<b>'+esc(r.name)+'</b><div class="small muted">'+r.code+'</div>'}},
+  {key:'pkg',label:'Package',render:function(r){return '<span class="pill '+r.color+'">'+esc(r.pkg)+'</span>'}},
+  {key:'cycle',label:'Cycle'},
+  {key:'students',label:'Students billed',type:'number',render:function(r){return r.type==='per_student'?'<b>'+r.billed.toLocaleString('en-IN')+'</b>'+(r.basis==='enrolled'?' <span class="small muted">live</span>':''):'<span class="muted">—</span>'}},
+  {key:'amount',label:'Per cycle + GST',type:'number',render:function(r){return '<b>'+SA.inr(r.total)+'</b>'}},
+  {key:'yearly',label:'Per year + GST',type:'number',render:function(r){return SA.inr(r.yearly)}},
+  {label:'',actions:true,sortable:false,export:false,render:function(r){return SA.can('schools','view')?'<a class="act" href="schools.html#school='+r.id+'" aria-label="Billing settings for '+esc(r.name)+'">'+ic('gear','width:16px;height:16px')+'</a>':''}}
+]});
+function drawUse(){dt.setData(D.schools.map(function(s){var P=SA.pkgOf(s),c=SA.priceFor(s);return {id:s.id,name:s.name,code:s.code,pkg:P.name,color:P.color,type:P.type,cycle:CY[s.cycle].label,basis:s.basis,billed:c.billed,students:c.billed,amount:c.amount,total:c.total,yearly:c.total*(12/CY[s.cycle].n)}}))}
+
+/* create / edit */
+var editing=null, pType='fixed', pColor='blue';
+function setType(t){pType=t;$$('#pType button').forEach(function(b){var on=b.dataset.t===t;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});$('#pkgForm').classList.remove('show-fixed','show-per_student');$('#pkgForm').classList.add('show-'+t);ex()}
+$('#pType').addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(b&&!b.disabled)setType(b.dataset.t)});
+function cyRows(P){$('#pCycles').innerHTML=CK.map(function(k){var c=P?P.cycles[k]:{on:true,adj:k==='yearly'?-5:k==='half_yearly'?-2:0};return '<tr><td><b>'+CY[k].label+'</b><div class="small muted">'+(12/CY[k].n)+' receipt'+(CY[k].n<12?'s':'')+' a year</div></td><td><input type="checkbox" data-on="'+k+'"'+(c.on?' checked':'')+' aria-label="Allow '+CY[k].label+'"></td><td><input type="number" step="0.5" min="-50" max="50" data-adj="'+k+'" value="'+c.adj+'" aria-label="'+CY[k].label+' adjustment %"></td><td class="small" data-ex="'+k+'"></td></tr>'}).join('')}
+function formPkg(){var cycles={};CK.forEach(function(k){cycles[k]={on:$('[data-on="'+k+'"]').checked,adj:+$('[data-adj="'+k+'"]').value||0}});var o={name:$('#pName').value.trim(),type:pType,color:pColor,features:$('#pFeat').value.trim(),cycles:cycles};if(pType==='fixed'){o.price=+$('#pPrice').value||0;o.limit=+$('#pLimit').value||0}else{o.rate=+$('#pRate').value||0;o.min=+$('#pMin').value||0}return o}
+function ex(){var P=formPkg();P.id='__preview';var annual=P.type==='fixed'?P.price:P.rate*Math.max(500,P.min||0);CK.forEach(function(k){var c=P.cycles[k],el=$('[data-ex="'+k+'"]');if(!el)return;el.textContent=c.on?SA.inr(Math.round(annual*CY[k].n/12*(1+c.adj/100)))+(P.type==='per_student'?' for 500 students':''):'—'})}
+$('#pkgForm').addEventListener('input',ex);$('#pkgForm').addEventListener('change',ex);
+$('#pColor').innerHTML=COLS.map(function(c){return '<button type="button" class="'+c+'" style="background:var(--c)" data-col="'+c+'" aria-label="'+c+'"></button>'}).join('');
+$('#pColor').addEventListener('click',function(e){var b=e.target.closest('[data-col]');if(!b)return;pColor=b.dataset.col;$$('#pColor button').forEach(function(x){x.classList.toggle('on',x===b)})});
+function openPkg(P){editing=P||null;$('#pkgForm').reset();$('#pTitle').textContent=P?'Edit '+P.name:'New package';$('#pName').value=P?P.name:'';$('#pFeat').value=P?P.features||'':'';
+  $('#pPrice').value=P&&P.type==='fixed'?P.price:59999;$('#pLimit').value=P&&P.type==='fixed'?P.limit:1000;$('#pRate').value=P&&P.type==='per_student'?P.rate:129;$('#pMin').value=P&&P.type==='per_student'?P.min:200;
+  pColor=P?P.color:'blue';$$('#pColor button').forEach(function(x){x.classList.toggle('on',x.dataset.col===pColor)});cyRows(P);setType(P?P.type:'per_student');
+  var used=P?SA.schoolsOnPackage(P.id).length:0;$$('#pType button').forEach(function(b){b.disabled=used>0});
+  $('#pDelete').style.display=P&&canD?'':'none';$('#pkgModal').classList.add('open');setTimeout(function(){$('#pName').focus()},60)}
+$('#addBtn')&&($('#addBtn').onclick=function(){openPkg()});
+$('#pkgForm').onsubmit=function(e){e.preventDefault();var o=formPkg();if(editing)o.id=editing.id;
+  if(o.type==='fixed'&&!o.price){$('#pPrice').focus();U.notify.warning('Enter the yearly price.');return}if(o.type==='per_student'&&!o.rate){$('#pRate').focus();U.notify.warning('Enter the rate per student.');return}
+  var n=editing?SA.schoolsOnPackage(editing.id).length:0;
+  function go(){try{var P=SA.savePackage(o);SAUI.closeModal('pkgModal');drawAll();U.notify.success(editing?P.name+' updated. New prices apply from each school’s next receipt.':P.name+' created. Choose it for a school under Schools → settings → Billing.',{title:editing?'Package saved':'Package created',duration:5000})}catch(err){U.alert({type:'error',title:'Can’t save',text:err.message})}}
+  if(n) U.confirm({type:'question',title:'Update '+o.name+' for '+n+' school'+(n>1?'s':'')+'?',text:'Receipts already created keep their amounts. New prices apply from each school’s next receipt.',confirmText:'Save changes'}).then(function(ok){if(ok)go()}); else go()};
+$('#pDelete').onclick=function(){var P=editing;U.confirm({title:'Delete '+P.name+'?',text:'Schools can no longer choose this package.',confirmText:'Delete',danger:true}).then(function(ok){if(!ok)return;try{SA.removePackage(P.id);SAUI.closeModal('pkgModal');drawAll();U.notify.success('Package deleted')}catch(err){U.alert({type:'error',title:'Can’t delete yet',text:err.message})}})};
+function drawAll(){drawCards();fillCalc();drawUse()}
+drawAll();
+})();
+</script>
+</body>
+</html>

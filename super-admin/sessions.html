@@ -19,14 +19,14 @@
     <header class="topbar" id="topbar"></header>
     <main class="content">
       <section class="page-head">
-        <div><h1>Academic sessions</h1><p>Add sessions like 2025-2026 or 2026-2027. Each school’s receipt is created automatically in its own start month.</p></div>
+        <div><h1>Academic sessions</h1><p>Add sessions like 2025-2026 or 2026-2027. Each school is billed automatically through the session on its own cycle.</p></div>
         <div class="page-actions"><button class="btn btn-brand" id="addBtn" data-open="sessionModal"><svg class="ico"><use href="#sa-plus"/></svg>Add session</button></div>
       </section>
 
       <section class="how">
         <div><span class="n">1</span><span><b>Add a session</b>Example: 2027-2028. Add the next one before the first school’s start month.</span></div>
         <div><span class="n">2</span><span><b>Each school has a start month</b>A school starting in April runs April → March; one starting in June runs June → May.</span></div>
-        <div><span class="n">3</span><span><b>Receipts are automatic</b>On the 1st of each school’s start month, its yearly subscription receipt is created.</span></div>
+        <div><span class="n">3</span><span><b>Receipts are automatic</b>Each session is split by the school’s billing cycle: 12 monthly, 4 quarterly, 2 half-yearly or 1 yearly receipt.</span></div>
       </section>
 
       <section class="sessions" id="sessions"></section>
@@ -86,10 +86,10 @@ $('#sessions').addEventListener('click',function(e){
 });
 /* add session form */
 function fillYears(){var ny=nextYear(),have=D.sessions.map(function(s){return s.start}),opts='';for(var y=ny-6;y<=ny+3;y++){if(have.indexOf(y)<0)opts+='<option value="'+y+'"'+(y===ny?' selected':'')+'>'+y+'</option>'}$('#sYear').innerHTML=opts;updLabel()}
-function updLabel(){var y=+$('#sYear').value;$('#sLabel').value=SA.sessionLabel(y);var ex=D.schools.filter(function(s){return s.status!=='Suspended'}).slice(0,3).map(function(s){var p=SA.periodFor(s,{start:y});return '<b>'+esc(s.name)+'</b>: '+SA.fmtMonth(p.start)+' – '+SA.fmtMonth(p.end)}).join('<br>');$('#sNote').innerHTML='<svg class="ico" style="flex:0 0 auto"><use href="#sa-receipt"/></svg><span>Receipts for '+SA.sessionLabel(y)+' will be created automatically in each school’s start month. For example:<br>'+ex+'</span>'}
+function updLabel(){var y=+$('#sYear').value;$('#sLabel').value=SA.sessionLabel(y);var ex=D.schools.filter(function(s){return s.status!=='Suspended'}).slice(0,3).map(function(s){var p=SA.periodFor(s,{start:y});return '<b>'+esc(s.name)+'</b>: '+SA.fmtMonth(p.start)+' – '+SA.fmtMonth(p.end)}).join('<br>');$('#sNote').innerHTML='<svg class="ico" style="flex:0 0 auto"><use href="#sa-receipt"/></svg><span>Receipts for '+SA.sessionLabel(y)+' will be created automatically through each school’s session, on its billing cycle. Session dates, for example:<br>'+ex+'</span>'}
 $('#sYear').onchange=updLabel;
 document.addEventListener('click',function(e){if(e.target.closest('[data-open="sessionModal"]'))fillYears()},true);
-$('#sessionForm').onsubmit=function(e){e.preventDefault();if(!$('#sYear').value){U.notify.warning('Choose a year first.');return}try{var id=SA.addSession(+$('#sYear').value);if($('#sCurrent').checked)SA.setCurrentSession(id);var c=SA.runAutoGenerate();SAUI.closeModal('sessionModal');drawCards();fillPick();U.notify.success(id+' has been added.'+(c.length?' '+c.length+' receipt(s) were due and have been created.':' Receipts will be created automatically in each school’s start month.'),{title:'Session added',duration:6000})}catch(err){U.alert({type:'error',title:'Can’t add session',text:err.message})}};
+$('#sessionForm').onsubmit=function(e){e.preventDefault();if(!$('#sYear').value){U.notify.warning('Choose a year first.');return}try{var id=SA.addSession(+$('#sYear').value);if($('#sCurrent').checked)SA.setCurrentSession(id);var c=SA.runAutoGenerate();SAUI.closeModal('sessionModal');drawCards();fillPick();U.notify.success(id+' has been added.'+(c.length?' '+c.length+' receipt(s) were due and have been created.':' Receipts will be created automatically on each school’s billing cycle.'),{title:'Session added',duration:6000})}catch(err){U.alert({type:'error',title:'Can’t add session',text:err.message})}};
 /* period table */
 function fillPick(){var cur=SA.currentSession();$('#sesPick').innerHTML=D.sessions.map(function(s){return '<option'+(s.id===cur.id?' selected':'')+'>'+s.id+'</option>'}).join('');drawTable()}
 var dt;

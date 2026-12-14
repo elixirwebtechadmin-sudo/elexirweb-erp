@@ -2,6 +2,9 @@
 --  Elexirweb Tech — Multi-school ERP database (MySQL 8 / MariaDB 10.6+)
 --
 --  Every school's data is separated by school_id.
+--  Billing: each school has a package (fixed or per-student) and a billing
+--  cycle (monthly / quarterly / half-yearly / yearly); receipts are created
+--  at the start of each cycle within the school's 12-month session.
 --  Students have:
 --    • students.uid            permanent ID for life           e.g. EWT000123
 --    • students.admission_no   permanent within the school     e.g. SPS/2024/0142
@@ -16,11 +19,28 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- ---------------------------------------------------------------------
 -- Platform level (super admin)
 -- ---------------------------------------------------------------------
-CREATE TABLE plans (
+-- Billing packages: a fixed yearly price, or a rate per student per year (with a minimum)
+CREATE TABLE packages (
   id            SMALLINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  name          VARCHAR(40)  NOT NULL UNIQUE,              -- Basic, Standard, Premium, Enterprise
-  annual_price  DECIMAL(12,2) NOT NULL,
-  student_limit INT UNSIGNED NULL
+  name          VARCHAR(60)  NOT NULL UNIQUE,              -- Basic, Premium, Per Student Plus …
+  pricing_type  ENUM('fixed','per_student') NOT NULL,
+  annual_price  DECIMAL(12,2) NULL,                        -- fixed: price per year
+  student_limit INT UNSIGNED NULL,                         -- fixed: max students (NULL = no limit)
+  rate_per_student DECIMAL(10,2) NULL,                     -- per_student: price per student per year
+  min_students  INT UNSIGNED NULL,                         -- per_student: minimum billed
+  features      VARCHAR(255) NULL,
+  is_active     TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB;
+
+-- Which billing cycles a package allows, and the % discount (−) or extra (+) for each
+CREATE TABLE package_cycles (
+  package_id     SMALLINT UNSIGNED NOT NULL,
+  billing_cycle  ENUM('monthly','quarterly','half_yearly','yearly') NOT NULL,
+  months         TINYINT UNSIGNED NOT NULL,                -- 1, 3, 6, 12
+  allowed        TINYINT(1) NOT NULL DEFAULT 1,
+  adjust_pct     DECIMAL(5,2) NOT NULL DEFAULT 0,          -- e.g. -5.00 for yearly
+  PRIMARY KEY (package_id, billing_cycle),
+  FOREIGN KEY (package_id) REFERENCES packages(id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE academic_sessions (
@@ -44,13 +64,16 @@ CREATE TABLE schools (
   logo_url            VARCHAR(255) NULL,                   -- shown on the school's own login page
   brand_color         CHAR(7)      NOT NULL DEFAULT '#7A4F00',
   tagline             VARCHAR(150) NULL,
-  plan_id             SMALLINT UNSIGNED NOT NULL,
+  package_id          SMALLINT UNSIGNED NOT NULL,
+  billing_cycle       ENUM('monthly','quarterly','half_yearly','yearly') NOT NULL DEFAULT 'yearly',
+  student_basis       ENUM('contract','enrolled') NOT NULL DEFAULT 'contract', -- per-student packages: agreed count or live enrolled count
+  contracted_students INT UNSIGNED NOT NULL DEFAULT 0,
   session_start_month TINYINT UNSIGNED NOT NULL,           -- 1-12; session ends the month before, 12 months later
   joined_on           DATE NOT NULL,
   status              ENUM('Active','Suspended') NOT NULL DEFAULT 'Active',
   created_at          TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT chk_start_month CHECK (session_start_month BETWEEN 1 AND 12),
-  FOREIGN KEY (plan_id) REFERENCES plans(id)
+  FOREIGN KEY (package_id) REFERENCES packages(id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE school_history (                              -- start-month / plan / status changes
@@ -63,17 +86,24 @@ CREATE TABLE school_history (                              -- start-month / plan
   INDEX ix_school (school_id, created_at)
 ) ENGINE=InnoDB;
 
-CREATE TABLE subscription_receipts (                       -- auto-generated on the 1st of each school's start month
+CREATE TABLE subscription_receipts (                       -- auto-generated at the start of each billing cycle
   id            BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   receipt_no    VARCHAR(20) NOT NULL UNIQUE,               -- 'EWT/26-27/0004'
   school_id     INT UNSIGNED NOT NULL,
   session_id    SMALLINT UNSIGNED NOT NULL,
-  plan_id       SMALLINT UNSIGNED NOT NULL,
+  package_id    SMALLINT UNSIGNED NOT NULL,
+  billing_cycle ENUM('monthly','quarterly','half_yearly','yearly') NOT NULL,
   period_start  DATE NOT NULL,
   period_end    DATE NOT NULL,
   months        TINYINT UNSIGNED NOT NULL,
-  kind          ENUM('Annual','Pro-rata','Adjustment') NOT NULL,
-  amount        DECIMAL(12,2) NOT NULL,
+  kind          ENUM('Annual','Monthly','Quarterly','Half-yearly','Pro-rata','Adjustment') NOT NULL,
+  -- how the amount was worked out (kept so old receipts never change)
+  students_counted INT UNSIGNED NULL,                      -- per-student: students at the time
+  students_billed  INT UNSIGNED NULL,                      -- after the package minimum
+  rate_per_student DECIMAL(10,2) NULL,
+  annual_price     DECIMAL(12,2) NOT NULL,                 -- fixed price, or rate × students billed
+  adjust_pct       DECIMAL(5,2) NOT NULL DEFAULT 0,
+  amount        DECIMAL(12,2) NOT NULL,                    -- annual_price × months / 12 × (1 + adjust_pct/100)
   tax           DECIMAL(12,2) NOT NULL,
   total         DECIMAL(12,2) NOT NULL,
   issued_on     DATE NOT NULL,
@@ -83,7 +113,7 @@ CREATE TABLE subscription_receipts (                       -- auto-generated on 
   reference     VARCHAR(60) NULL,
   FOREIGN KEY (school_id)  REFERENCES schools(id),
   FOREIGN KEY (session_id) REFERENCES academic_sessions(id),
-  FOREIGN KEY (plan_id)    REFERENCES plans(id),
+  FOREIGN KEY (package_id) REFERENCES packages(id),
   UNIQUE KEY uq_school_period (school_id, period_start),   -- never bill the same period twice
   INDEX ix_due (paid_on, due_on)
 ) ENGINE=InnoDB;
@@ -156,7 +186,7 @@ CREATE TABLE leads (
   city         VARCHAR(80)  NOT NULL,
   students     INT UNSIGNED NULL,
   source       VARCHAR(30)  NOT NULL,
-  plan_id      SMALLINT UNSIGNED NULL,
+  package_id   SMALLINT UNSIGNED NULL,
   owner_id     INT UNSIGNED NOT NULL,                      -- BDE / telecaller (users.id)
   stage        ENUM('New','Contacted','Demo Scheduled','Proposal Sent','Negotiation','Won','Lost') NOT NULL DEFAULT 'New',
   follow_up_on DATE NULL,
@@ -350,8 +380,15 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- ---------------------------------------------------------------------
 -- Starter data
 -- ---------------------------------------------------------------------
-INSERT INTO plans (name, annual_price, student_limit) VALUES
- ('Basic', 24999, 300), ('Standard', 59999, 1000), ('Premium', 119999, 3000), ('Enterprise', 249999, NULL);
+INSERT INTO packages (name, pricing_type, annual_price, student_limit, rate_per_student, min_students) VALUES
+ ('Basic','fixed',24999,300,NULL,NULL), ('Standard','fixed',59999,1000,NULL,NULL), ('Premium','fixed',119999,3000,NULL,NULL), ('Enterprise','fixed',249999,NULL,NULL,NULL),
+ ('Per Student Lite','per_student',NULL,NULL,99,150), ('Per Student Plus','per_student',NULL,NULL,149,300), ('Per Student Max','per_student',NULL,NULL,219,500);
+
+INSERT INTO package_cycles (package_id, billing_cycle, months, allowed, adjust_pct)
+SELECT p.id, c.cycle, c.months, IF(p.name = 'Enterprise' AND c.cycle = 'monthly', 0, 1), c.adj
+FROM packages p
+CROSS JOIN (SELECT 'monthly' cycle, 1 months, 0 adj UNION ALL SELECT 'quarterly', 3, 0
+            UNION ALL SELECT 'half_yearly', 6, -2 UNION ALL SELECT 'yearly', 12, -5) c;
 
 INSERT INTO module_types (module_key, name, description, built_in) VALUES
  ('attendance','Attendance','Daily student and staff attendance',1),

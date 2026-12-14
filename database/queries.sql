@@ -105,11 +105,36 @@ WHERE s.id = :school_id;
 SELECT id, code, name, city, address, logo_url, brand_color, tagline, status
 FROM schools WHERE slug = :slug;
 
--- 12. Subscription receipts due for auto-generation today (daily job)
---     For each active school, its period starts on the 1st of session_start_month.
-SELECT s.id, s.name, ses.label
+-- 12. Price of one billing cycle for a school (before GST)
+SELECT s.name, p.name AS package, s.billing_cycle, pc.months, pc.adjust_pct,
+       CASE p.pricing_type
+         WHEN 'fixed' THEN p.annual_price
+         ELSE p.rate_per_student * GREATEST(
+                IF(s.student_basis = 'enrolled',
+                   (SELECT COUNT(*) FROM student_enrollments e WHERE e.school_id = s.id AND e.session_id = :session_id),
+                   s.contracted_students),
+                p.min_students)
+       END AS annual_price,
+       ROUND(CASE p.pricing_type
+         WHEN 'fixed' THEN p.annual_price
+         ELSE p.rate_per_student * GREATEST(
+                IF(s.student_basis = 'enrolled',
+                   (SELECT COUNT(*) FROM student_enrollments e WHERE e.school_id = s.id AND e.session_id = :session_id),
+                   s.contracted_students),
+                p.min_students)
+       END * pc.months / 12 * (1 + pc.adjust_pct / 100)) AS amount_per_cycle
 FROM schools s
-JOIN academic_sessions ses
-  ON MAKEDATE(ses.start_year, 1) + INTERVAL (s.session_start_month - 1) MONTH = CURDATE()
+JOIN packages p        ON p.id = s.package_id
+JOIN package_cycles pc ON pc.package_id = p.id AND pc.billing_cycle = s.billing_cycle
+WHERE s.id = :school_id;
+
+-- 13. Schools whose billing cycle starts today (daily job creates their receipts)
+--     A cycle starts every pc.months months from the school's session start month.
+SELECT s.id, s.name, s.billing_cycle
+FROM schools s
+JOIN package_cycles pc ON pc.package_id = s.package_id AND pc.billing_cycle = s.billing_cycle
 LEFT JOIN subscription_receipts r ON r.school_id = s.id AND r.period_start = CURDATE()
-WHERE s.status = 'Active' AND r.id IS NULL;
+WHERE s.status = 'Active'
+  AND DAY(CURDATE()) = 1
+  AND MOD(MONTH(CURDATE()) - s.session_start_month + 12, pc.months) = 0
+  AND r.id IS NULL;
