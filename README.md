@@ -5,7 +5,7 @@ By **Elexirweb Tech**. Responsive HTML/CSS/JS screens for a school ERP. There's 
 | File | What it is |
 |---|---|
 | `index.html` | Landing page linking to both screens |
-| `school-dashboard.html` | School admin dashboard: attendance, fee chart, calendar, notices, top performers, payments |
+| `school-dashboard.html` | School admin dashboard: full 27-option admin menu with submenus and menu search, attendance, fee chart, calendar, notices, top performers, payments |
 | `super-admin.html` | Multi-school SaaS super admin panel: schools, plans, MRR, renewals, tickets, "Add school" form |
 | `parent/` | Parent portal: 11 separate pages (see below) |
 | `components.html` | Demo and how-to for the UI library |
@@ -29,6 +29,10 @@ By **Elexirweb Tech**. Responsive HTML/CSS/JS screens for a school ERP. There's 
 | `profile.html` | Child details, edit parent details, notification and dark-mode settings, change password |
 
 All parent pages share `parent/assets/style.css` and `parent/assets/app.js`. The sidebar, top bar, phone bottom bar, child switcher and dark mode are built by `app.js`, so the menu only needs changing in one place. The sample data (children, parent, timetable) is at the top of `app.js`.
+
+## School admin menu
+
+The sidebar in `school-dashboard.html` is built from one `MENU` list near the top of the page. Each entry has a title (`t`), an icon (`i`), and either an `href` or a `sub` list of submenu pages. To link an item to a real page, set its `href` (for example `href:'students.html'`). The search box above the menu finds any item or submenu.
 
 ## Elexirweb UI library (`lib/`)
 

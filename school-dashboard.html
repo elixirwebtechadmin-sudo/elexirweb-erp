@@ -347,6 +347,35 @@ tbody tr:hover{background:var(--surface-2)}
 }
 .btn-collect{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:12px;border:0;background:linear-gradient(145deg,var(--brand),var(--brand-2));color:#FFF;font:600 13px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 8px 18px rgba(122,79,0,.25)}
 #filters{margin:0}
+
+/* ================= SCHOOL ADMIN MENU (27 options, with submenus) ================= */
+.menu-search{display:flex;align-items:center;gap:8px;margin:0 4px 12px;height:42px;padding:0 12px;border-radius:13px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#B8986A;transition:border-color .2s}
+.menu-search:focus-within{border-color:#F5A524}
+.menu-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#FFF;font:inherit;font-size:13px}
+.menu-search input::placeholder{color:#B8986A}
+.app .sidebar .admin-nav .nav-item{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border:0;border-radius:13px;background:transparent;color:#E8D8BC;font:500 14px/1.25 inherit;font-family:inherit;text-align:left;cursor:pointer;transition:background .2s,color .2s}
+.app .sidebar .admin-nav .nav-item:hover{background:rgba(255,255,255,.08);color:#FFF;transform:none}
+.app .sidebar .admin-nav .nav-item:focus-visible{outline:2px solid #F5A524;outline-offset:-2px}
+.app .sidebar .admin-nav .nav-item.active{background:linear-gradient(135deg,#F5A524,#E08F00);color:#2A1B03;font-weight:600;box-shadow:0 10px 22px rgba(0,0,0,.28)}
+.app .sidebar .admin-nav .nav-item .ico{width:19px;height:19px;flex:0 0 auto}
+.admin-nav .nl{flex:1;min-width:0}
+.admin-nav .caret{width:15px!important;height:15px!important;opacity:.55;transition:transform .25s}
+.admin-nav .nav-group.open>.nav-toggle .caret{transform:rotate(90deg);opacity:.9}
+.app .sidebar .admin-nav .nav-group.has-active>.nav-toggle{color:#FFF;background:rgba(245,165,36,.14)}
+.app .sidebar .admin-nav .nav-group.has-active>.nav-toggle>.ico:first-child{color:#F5A524}
+.admin-nav .nav-sub{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .25s ease,visibility .25s}
+.admin-nav .nav-group.open>.nav-sub{grid-template-rows:1fr;visibility:visible}
+.admin-nav .nav-sub>div{overflow:hidden;margin-left:21px;padding-left:12px;border-left:1px solid rgba(255,255,255,.14)}
+.app .sidebar .admin-nav .nav-sub a{display:block;padding:8px 12px;margin:2px 0;border-radius:10px;font-size:13px;font-weight:500;color:#CDB894;box-shadow:none;background:transparent}
+.admin-nav .nav-group.open>.nav-sub>div{padding-top:2px;padding-bottom:6px}
+.app .sidebar .admin-nav .nav-sub a:hover{color:#FFF;background:rgba(255,255,255,.07);transform:none}
+.app .sidebar .admin-nav .nav-sub a.active{color:#F5A524;font-weight:600;background:rgba(245,165,36,.12)}
+.app .sidebar .admin-nav .nav-sub a[hidden]{display:none}
+.app .sidebar .admin-nav .nav-logout{color:#FFB3BF;margin-top:6px}
+.app .sidebar .admin-nav .nav-logout:hover{background:rgba(224,47,80,.18);color:#FFF}
+.admin-nav [hidden]{display:none!important}
+.menu-empty{margin:4px 8px;color:#B8986A;font-size:12.5px}
+.admin-nav mark{background:rgba(245,165,36,.35);color:inherit;border-radius:3px}
 </style>
 <link rel="stylesheet" href="lib/ewt-ui.css">
 </head>
@@ -392,22 +421,84 @@ tbody tr:hover{background:var(--surface-2)}
       <div class="brand-mark"><svg class="ico" style="width:24px;height:24px"><use href="#i-shield"/></svg></div>
       <div class="brand-name">Elexirweb Tech<small>SCHOOL ERP</small></div>
     </div>
-    <nav class="nav">
-      <a href="#" class="active"><svg class="ico"><use href="#i-home"/></svg>Dashboard</a>
-      <a href="#"><svg class="ico"><use href="#i-user"/></svg>My Profile</a>
-      <div class="nav-label">Academics</div>
-      <a href="#"><svg class="ico"><use href="#i-cap"/></svg>Student Mgmt<svg class="ico chev"><use href="#i-chev"/></svg></a>
-      <a href="#"><svg class="ico"><use href="#i-form"/></svg>Admission Mgmt<span class="count">12</span></a>
-      <a href="#"><svg class="ico"><use href="#i-check"/></svg>Attendance</a>
-      <a href="#"><svg class="ico"><use href="#i-clock"/></svg>AutoGenerate Timetable</a>
-      <a href="#"><svg class="ico"><use href="#i-chart"/></svg>Exams &amp; Results<svg class="ico chev"><use href="#i-chev"/></svg></a>
-      <div class="nav-label">Administration</div>
-      <a href="#"><svg class="ico"><use href="#i-team"/></svg>Staff Mgmt<svg class="ico chev"><use href="#i-chev"/></svg></a>
-      <a href="#"><svg class="ico"><use href="#i-db"/></svg>HR and Payroll<svg class="ico chev"><use href="#i-chev"/></svg></a>
-      <a href="#"><svg class="ico"><use href="#i-card"/></svg>Fee Management<svg class="ico chev"><use href="#i-chev"/></svg></a>
-      <a href="#"><svg class="ico"><use href="#i-bus"/></svg>Transport</a>
-      <a href="#"><svg class="ico"><use href="#i-gear"/></svg>Configuration<svg class="ico chev"><use href="#i-chev"/></svg></a>
-    </nav>
+    <label class="menu-search"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="search" id="menuSearch" placeholder="Find a menu…" aria-label="Find a menu" autocomplete="off"></label>
+    <nav class="nav admin-nav" id="adminNav" aria-label="Main navigation"></nav>
+    <p class="menu-empty" id="menuEmpty" hidden>No menu matches your search.</p>
+    <script>
+    /* ---------- School admin menu ----------
+       Edit this list to change the sidebar. Items with "sub" open a submenu.
+       "href" can point to a real page later (e.g. "students.html"). */
+    (function(){
+      var I={
+        home:'<path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/>',
+        user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+        gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+        magic:'<path d="M11 3l1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+        wallet:'<path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
+        form:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+        cap:'<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',
+        team:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',
+        rupee:'<path d="M6 3h12M6 8h12M6 3c6 0 6 10 0 10l8 8"/>',
+        bus:'<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 18v3M16 18v3"/>',
+        bed:'<path d="M2 20V6M2 14h20v6M22 14v-3a3 3 0 0 0-3-3h-8v6"/><circle cx="7" cy="10" r="2"/>',
+        check:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
+        busCheck:'<rect x="3" y="3" width="13" height="13" rx="3"/><path d="M3 10h13M7 16v3M12 16v3"/><path d="M15 19l2 2 4-4"/>',
+        mega:'<path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+        book:'<path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M8 7h8M8 11h6"/>',
+        exam:'<path d="M9 3h6l1 3H8z"/><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 12l2 2 4-4M8 17h8"/>',
+        chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>',
+        task:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M7 12l2 2 4-4M14 16h3"/>',
+        clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+        ledger:'<path d="M4 3h13l3 3v15H4z"/><path d="M8 8h8M8 12h8M8 16h4"/>',
+        tool:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+        av:'<rect x="2" y="5" width="15" height="12" rx="2"/><path d="M17 9l5-3v10l-5-3M7 21h5"/>',
+        heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
+        chart:'<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+        report:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 17v-3M12 17v-6M16 17v-4"/>',
+        slip:'<path d="M5 2v20l2.5-1.5L10 22l2-1.5 2 1.5 2.5-1.5L19 22V2l-2.5 1.5L14 2l-2 1.5L10 2 7.5 3.5z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+        logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'
+      };
+      var MENU=[
+        {t:'Dashboard',i:'home',href:'#dashboard',active:true},
+        {t:'My Profile',i:'user',href:'#profile'},
+        {t:'Configuration',i:'gear',sub:['School Profile','Academic Session','Classes & Sections','Subjects','Roles & Permissions','SMS & Email Settings']},
+        {t:'AutoGenerate Timetable',i:'magic',href:'#autogenerate-timetable'},
+        {t:'HR and Payroll',i:'wallet',sub:['Employees','Salary Structure','Process Payroll','Leave Management','Payslips']},
+        {t:'Admission Mgmt',i:'form',badge:12,sub:['New Enquiry','Admission Form','Applications','Admission Test','Admission Fee']},
+        {t:'Student Mgmt',i:'cap',sub:['All Students','Add Student','Promote Students','ID Cards','Transfer Certificate','Documents']},
+        {t:'Staff Mgmt',i:'team',sub:['All Staff','Add Staff','Departments','Staff ID Cards']},
+        {t:'Fee Management',i:'rupee',sub:['Collect Fee','Fee Structure','Fee Due List','Concessions','Fee Receipts','Online Payments']},
+        {t:'Transport Mgmt',i:'bus',sub:['Routes','Vehicles','Drivers','Stops','Assign Students','Transport Fees']},
+        {t:'Hostel Mgmt',i:'bed',sub:['Hostels','Rooms','Allocate Room','Hostel Fees','Visitors']},
+        {t:'Attendance Mgmt',i:'check',sub:['Student Attendance','Staff Attendance','Leave Requests','Attendance Report']},
+        {t:'Bus Attendance',i:'busCheck',sub:['Mark Bus Attendance','Live Tracking','Bus Attendance Report']},
+        {t:'Std. Communication',i:'mega',sub:['Send SMS','Send Notice','WhatsApp Message','Email','Message History']},
+        {t:'Library Management',i:'book',sub:['Books','Issue Book','Return Book','Members','Fines']},
+        {t:'Exam Management',i:'exam',sub:['Exam Schedule','Marks Entry','Grade System','Report Cards','Admit Cards']},
+        {t:'Staff Connect',i:'chat',sub:['Staff Notices','Staff Chat','Meetings','Circulars']},
+        {t:'Task Management',i:'task',sub:['All Tasks','Assign Task','My Tasks','Task Report']},
+        {t:'TimeTable',i:'clock',sub:['Class Timetable','Teacher Timetable','Substitutions','Exam Timetable']},
+        {t:'Misc. Account',i:'ledger',sub:['Income','Expenses','Day Book','Ledger','Bank Accounts']},
+        {t:'Tools Management',i:'tool',sub:['Inventory','Stock In / Out','Suppliers','Assets']},
+        {t:'AV ROOM',i:'av',sub:['Room Bookings','Equipment','Schedule']},
+        {t:'DONATION',i:'heart',sub:['Receive Donation','Donors','Donation Receipts','Donation Report']},
+        {t:'Report',i:'chart',sub:['Student Reports','Fee Reports','Attendance Reports','Staff Reports','Custom Report']},
+        {t:'School Report',i:'report',sub:['School Summary','Class-wise Strength','Results Analysis','Annual Report']},
+        {t:'Salary Slip',i:'slip',href:'#salary-slip'},
+        {t:'Logout',i:'logout',href:'#logout',logout:true}
+      ];
+      function slug(s){return s.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+      function ico(n){return '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+I[n]+'</svg>'}
+      var h=MENU.map(function(m,k){
+        var badge=m.badge?'<span class="count">'+m.badge+'</span>':'';
+        if(!m.sub) return '<a href="'+m.href+'" class="nav-item'+(m.active?' active':'')+(m.logout?' nav-logout':'')+'" data-title="'+m.t+'"'+(m.active?' aria-current="page"':'')+'>'+ico(m.i)+'<span class="nl">'+m.t+'</span>'+badge+'</a>';
+        var id='sub-'+slug(m.t);
+        return '<div class="nav-group" data-title="'+m.t+'"><button type="button" class="nav-item nav-toggle" data-title="'+m.t+'" aria-expanded="false" aria-controls="'+id+'">'+ico(m.i)+'<span class="nl">'+m.t+'</span>'+badge+'<svg class="ico caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>'+
+          '<div class="nav-sub" id="'+id+'"><div>'+m.sub.map(function(s){return '<a href="#'+slug(m.t)+'/'+slug(s)+'" data-parent="'+m.t+'" data-title="'+s+'">'+s+'</a>'}).join('')+'</div></div></div>';
+      }).join('');
+      document.getElementById('adminNav').innerHTML=h;
+    })();
+    </script>
     <div class="promo" style="margin-top:22px">
       <b>Term 3 fee deadline</b>
       <span>412 parents still pending · closes 15 Dec</span>
@@ -770,6 +861,56 @@ tbody tr:hover{background:var(--surface-2)}
   /* ---- Init theme ---- */
   var saved; try{saved=localStorage.getItem('ewt-theme')}catch(e){}
   setTheme(saved||'light');
+})();
+</script>
+<script>
+/* ---------- School admin menu behaviour (accordion, search, active page) ---------- */
+(function(){
+  var nav=document.getElementById('adminNav'); if(!nav) return;
+  var U=window.EwtUI, crumb=document.querySelector('.crumb'), body=document.body;
+  function setCrumb(top,title){crumb.innerHTML='<small>'+top+'</small><b>'+title+'</b>'}
+  function closeDrawer(){body.classList.remove('nav-open')}
+  function openGroup(g,on){g.classList.toggle('open',on);g.querySelector('.nav-toggle').setAttribute('aria-expanded',on)}
+  function clearActive(){nav.querySelectorAll('.active').forEach(function(a){a.classList.remove('active');a.removeAttribute('aria-current')});nav.querySelectorAll('.has-active').forEach(function(g){g.classList.remove('has-active')})}
+  nav.addEventListener('click',function(e){
+    var t=e.target.closest('.nav-toggle');
+    if(t){var g=t.parentNode,on=!g.classList.contains('open');
+      if(on&&!search.value) nav.querySelectorAll('.nav-group.open').forEach(function(x){if(x!==g)openGroup(x,false)});
+      openGroup(g,on);return;}
+    var a=e.target.closest('a'); if(!a) return;
+    if(a.getAttribute('href').charAt(0)!=='#') return; // real page link: let it navigate
+    e.preventDefault();
+    var title=a.dataset.title, parent=a.dataset.parent;
+    if(a.classList.contains('nav-logout')){
+      U.confirm({title:'Log out?',text:'You will need to sign in again to use the admin panel.',confirmText:'Log out',danger:true}).then(function(ok){if(ok){U.notify.success('You have been logged out');setTimeout(function(){location.href='index.html'},700)}});
+      return;
+    }
+    clearActive(); a.classList.add('active'); a.setAttribute('aria-current','page');
+    if(parent){a.closest('.nav-group').classList.add('has-active');}
+    else nav.querySelectorAll('.nav-group.open').forEach(function(x){openGroup(x,false)});
+    closeDrawer();
+    if(title==='Dashboard'){setCrumb('Overview','Dashboard');window.scrollTo({top:0,behavior:'smooth'});return;}
+    setCrumb(parent||'Admin',title);
+    U.notify.info('Link this menu to its page by setting its "href" in the MENU list.',{title:title+(parent?' · '+parent:''),duration:3500});
+  });
+  // search
+  var search=document.getElementById('menuSearch'), empty=document.getElementById('menuEmpty');
+  function mark(el,q){var t=el.dataset.title;var span=el.classList.contains('nav-item')?el.querySelector('.nl'):el;if(!q){span.textContent=t;return}var i=t.toLowerCase().indexOf(q);span.innerHTML=i<0?U.escape(t):U.escape(t.slice(0,i))+'<mark>'+U.escape(t.slice(i,i+q.length))+'</mark>'+U.escape(t.slice(i+q.length))}
+  search.addEventListener('input',function(){
+    var q=search.value.trim().toLowerCase(), shown=0;
+    Array.prototype.forEach.call(nav.children,function(item){
+      if(item.classList.contains('nav-group')){
+        var titleHit=!q||item.dataset.title.toLowerCase().indexOf(q)>-1, subHit=false;
+        item.querySelectorAll('.nav-sub a').forEach(function(a){var hit=!q||titleHit||a.dataset.title.toLowerCase().indexOf(q)>-1;a.hidden=!hit;if(q&&a.dataset.title.toLowerCase().indexOf(q)>-1)subHit=true;mark(a,q&&!titleHit?q:'')});
+        mark(item.querySelector('.nav-toggle'),titleHit?q:'');
+        item.hidden=!(titleHit||subHit); if(!item.hidden)shown++;
+        openGroup(item,!!q&&subHit&&!titleHit);
+      }else{var hit=!q||item.dataset.title.toLowerCase().indexOf(q)>-1;item.hidden=!hit;mark(item,q);if(hit)shown++}
+    });
+    empty.hidden=shown>0;
+    if(!q){var act=nav.querySelector('.nav-sub a.active');if(act)openGroup(act.closest('.nav-group'),true)}
+  });
+  search.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();var vis=[].filter.call(nav.querySelectorAll('a'),function(a){return a.offsetParent&&!a.closest('[hidden]')});if(vis[0]){vis[0].click()}}if(e.key==='Escape'){search.value='';search.dispatchEvent(new Event('input'))}});
 })();
 </script>
 <script>
