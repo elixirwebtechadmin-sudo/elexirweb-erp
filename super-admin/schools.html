@@ -45,7 +45,11 @@
     <div class="sheet-head"><span class="hic" style="width:42px;height:42px;border-radius:13px;background:var(--gold-soft);color:var(--brand);display:grid;place-items:center"><svg class="ico"><use href="#sa-building"/></svg></span><h2 id="amTitle">Add a school</h2><button type="button" class="act" data-close aria-label="Close">✕</button></div>
     <div class="steps" aria-hidden="true"><span class="on" id="st1"></span><span id="st2"></span></div>
     <div id="step1" class="form-grid">
+      <div class="field full logo-field"><span class="logo-prev" id="fLogoPrev">?</span><div style="flex:1;min-width:0"><label for="fLogo" style="font-size:12.5px;font-weight:600">School logo</label><div class="small muted">PNG or JPG, square works best. Shown on the school’s login page.</div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><label class="btn btn-ghost btn-sm" style="cursor:pointer">Upload logo<input id="fLogo" type="file" accept="image/*" hidden></label><button type="button" class="btn btn-ghost btn-sm" id="fLogoClear" hidden>Remove</button></div></div></div>
       <div class="field full"><label for="fName">School name</label><input id="fName" required placeholder="e.g. Green Valley School"></div>
+      <div class="field"><label for="fCode">School code</label><input id="fCode" maxlength="6" placeholder="Auto from name" style="text-transform:uppercase"><span class="small muted">Starts every Student ID, e.g. <b id="fCodeEx">GVS2627-0001</b></span></div>
+      <div class="field"><label>Login page</label><input id="fSlug" readonly placeholder="login/school.html?s=…"></div>
+      <div class="field full"><label for="fAddress">Address</label><input id="fAddress" placeholder="Street, area, city, PIN"></div>
       <div class="field"><label for="fCity">City</label><input id="fCity" required placeholder="e.g. Pune"></div>
       <div class="field"><label for="fStudents">Students (approx.)</label><input id="fStudents" type="number" min="0" placeholder="e.g. 650"></div>
       <div class="field"><label for="fAdmin">School admin email</label><input id="fAdmin" type="email" placeholder="principal@school.in"></div>
@@ -66,6 +70,18 @@
   <form class="sheet wide" id="cfgForm">
     <div class="sheet-head"><span class="hic" id="cfgLogo" style="width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#FFF;font-weight:800"></span><h2 id="cfgTitle">School configuration</h2><button type="button" class="act" data-close aria-label="Close">✕</button></div>
     <div class="kv" id="cfgInfo"></div>
+    <div class="login-box" id="cfgLogin"></div>
+    <details class="brand-box" id="cfgBrand"><summary><b>Branding</b><span class="small muted"> · logo, code, address, colour</span></summary>
+      <div class="form-grid" style="margin-top:12px">
+        <div class="field full logo-field"><span class="logo-prev" id="cLogoPrev"></span><div style="flex:1;min-width:0"><label style="font-size:12.5px;font-weight:600">Logo</label><div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><label class="btn btn-ghost btn-sm" style="cursor:pointer">Change logo<input id="cLogo" type="file" accept="image/*" hidden></label><button type="button" class="btn btn-ghost btn-sm" id="cLogoClear">Remove</button></div></div></div>
+        <div class="field"><label for="cCode">School code</label><input id="cCode" maxlength="6" style="text-transform:uppercase"></div>
+        <div class="field"><label for="cSlug">Web name (folder &amp; login link)</label><input id="cSlug" pattern="[a-z0-9-]+"></div>
+        <div class="field full"><label for="cAddress">Address</label><input id="cAddress"></div>
+        <div class="field full"><label for="cTagline">Tagline on login page</label><input id="cTagline"></div>
+        <div class="field full"><label>Brand colour</label><div class="swatches" id="cColors"></div></div>
+      </div>
+    </details>
+    <a class="btn btn-ghost btn-sm" id="cfgModules" href="modules.html" style="align-self:flex-start">Module setup: Default / Custom →</a>
     <div class="field"><label>Session start month</label><div class="months" id="cfgMonths"></div></div>
     <div><div class="cycle" id="cfgCycle"></div><p class="small muted" style="margin:8px 0 0" id="cfgCycleText"></p></div>
     <div id="cfgImpact"></div>
@@ -77,6 +93,19 @@
     <div class="sheet-foot"><a class="btn btn-ghost" id="cfgReceipts" href="receipts.html">View receipts</a><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-brand" type="submit" id="cfgSave">Save changes</button></div>
   </form>
 </div>
+<style>
+.logo-field{flex-direction:row!important;align-items:center;gap:14px}
+.logo-prev{width:64px;height:64px;border-radius:18px;border:1.5px dashed var(--line);background:var(--surface-2);display:grid;place-items:center;overflow:hidden;font-weight:800;font-size:18px;color:#FFF;flex:0 0 auto}
+.logo-prev img{width:100%;height:100%;object-fit:contain;background:#FFF;padding:4px;box-sizing:border-box}
+.login-box{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:16px;background:var(--gold-soft);font-size:13px}
+.login-box code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all;flex:1 1 220px}
+.brand-box{border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.brand-box summary{cursor:pointer}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatches button{width:34px;height:34px;border-radius:10px;border:3px solid transparent;cursor:pointer}
+.swatches button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--surface) inset}
+.school .logo img{width:100%;height:100%;object-fit:contain;background:#FFF;border-radius:inherit;padding:3px;box-sizing:border-box}
+</style>
 <script src="../lib/ewt-ui.js"></script>
 <script src="assets/store.js"></script>
 <script src="assets/sa.js"></script>
@@ -99,13 +128,13 @@ function nextFor(id){for(var i=0;i<up.length;i++)if(up[i].school.id===id)return 
 function rows(){up=SA.upcoming(400);return D.schools.map(function(s){var cur=SA.currentSession(),p=SA.periodFor(s,cur),n=nextFor(s.id),rs=SA.receiptsFor(s.id),od=rs.filter(function(r){return SA.status(r)==='Overdue'}).length;return {s:s,id:s.id,name:s.name,city:s.city,plan:s.plan,students:s.students,startMonth:s.startMonth,period:p.start,periodEnd:p.end,next:n?n.start:'',nextTotal:n?n.total:0,status:s.status,overdue:od,receipts:rs.length}})}
 var stc={Active:'green',Suspended:'red'};
 var dt=new U.DataTable('#schoolsTable',{title:'Schools',filename:'schools',pageSize:8,pageSizes:[8,16,32],toolbar:$('#filters'),searchPlaceholder:'Search school, city or ID…',data:rows(),columns:[
-  {key:'name',label:'School',searchText:function(r){return r.name+' '+r.city+' '+r.id},render:function(r){return '<div class="school '+color(r.s)+'"><span class="logo">'+ini(r.name)+'</span><div><b>'+esc(r.name)+'</b><small>'+esc(r.city)+' · '+r.id+'</small></div></div>'}},
+  {key:'name',label:'School',searchText:function(r){return r.name+' '+r.city+' '+r.id},render:function(r){return '<div class="school '+color(r.s)+'"><span class="logo" style="background:'+r.s.color+'">'+(r.s.logo?'<img src="'+r.s.logo+'" alt="">':r.s.code)+'</span><div><b>'+esc(r.name)+'</b><small>'+esc(r.city)+' · '+r.s.code+' · '+r.id+'</small></div></div>'}},
   {key:'plan',label:'Plan',render:function(r){return '<span class="pill '+SA.PLANS[r.plan].color+'">'+r.plan+'</span>'}},
   {key:'startMonth',label:'Session months',type:'number',exportValue:function(r){return M[r.startMonth]+' – '+M[SA.endMonthOf(r.startMonth)]},render:function(r){return '<span class="nowrap"><b>'+M[r.startMonth].slice(0,3)+'</b> → '+M[SA.endMonthOf(r.startMonth)].slice(0,3)+'</span>'}},
   {key:'period',label:'Current session',type:'date',hideOnMobile:true,exportValue:function(r){return SA.fmtMonth(r.period)+' – '+SA.fmtMonth(r.periodEnd)},render:function(r){return '<span class="nowrap small">'+SA.fmtMonth(r.period)+' – '+SA.fmtMonth(r.periodEnd)+'</span>'}},
   {key:'next',label:'Next receipt',type:'date',exportValue:function(r){return r.next?SA.fmt(r.next):''},render:function(r){return r.next?'<span class="nowrap"><b>'+SA.fmt(r.next)+'</b></span><div class="small muted">'+SA.inr(r.nextTotal)+'</div>':'<span class="muted small">'+(r.status==='Suspended'?'Paused':'Add next session')+'</span>'}},
   {key:'status',label:'Status',render:function(r){return '<span class="status '+stc[r.status]+'">'+r.status+'</span>'+(r.overdue?'<div class="small" style="color:var(--c-red);margin-top:3px">'+r.overdue+' overdue</div>':'')}},
-  {label:'',actions:true,sortable:false,export:false,render:function(r){return '<div style="display:flex;gap:6px;justify-content:flex-end"><a class="act" href="receipts.html#school='+r.id+'" title="Receipts" aria-label="Receipts for '+esc(r.name)+'">'+ic('receipt','width:16px;height:16px')+'</a><button class="act" data-action="config" title="Configuration" aria-label="Configure '+esc(r.name)+'">'+ic('gear','width:16px;height:16px')+'</button></div>'}}
+  {label:'',actions:true,sortable:false,export:false,render:function(r){return '<div style="display:flex;gap:6px;justify-content:flex-end"><a class="act" href="'+esc(SA.loginUrl(r.s,'../'))+'" target="_blank" rel="noopener" title="Open login page" aria-label="Open '+esc(r.name)+' login page">'+ic('login','width:16px;height:16px')+'</a><a class="act" href="receipts.html#school='+r.id+'" title="Receipts" aria-label="Receipts for '+esc(r.name)+'">'+ic('receipt','width:16px;height:16px')+'</a><button class="act" data-action="config" title="Configuration" aria-label="Configure '+esc(r.name)+'">'+ic('gear','width:16px;height:16px')+'</button></div>'}}
 ]});
 function kpis(){$('#kAll').textContent=D.schools.length;$('#kActive').textContent=D.schools.filter(function(s){return s.status==='Active'}).length;$('#kSusp').textContent=D.schools.filter(function(s){return s.status==='Suspended'}).length;var lim=SA.iso(SA.addDays(SA.today(),90));$('#kNext').textContent=SA.upcoming(90).length;$('#count').textContent=dt.getRows().length+' of '+D.schools.length+' schools'}
 dt.on('render',kpis); kpis();
@@ -117,6 +146,18 @@ $('#monthFilter').innerHTML+=M.map(function(m,i){return '<option value="'+i+'">S
 $('#monthFilter').onchange=function(){fMonth=this.value;applyF()};
 function refresh(){dt.setData(rows())}
 
+/* ---------- logo + code helpers ---------- */
+function readLogo(file,cb){if(!file)return;if(!/^image\//.test(file.type)){U.notify.error('Please choose an image file.');return}if(file.size>3*1024*1024){U.notify.error('Logo is too big. Please use an image under 3 MB.');return}
+  var fr=new FileReader();fr.onload=function(){var img=new Image();img.onload=function(){var k=Math.min(1,256/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/png'))};img.onerror=function(){U.notify.error('This image could not be read.')};img.src=fr.result};fr.readAsDataURL(file)}
+function prevLogo(el,logo,code,col){el.style.background=logo?'#FFF':col;el.style.borderStyle=logo?'solid':'dashed';el.innerHTML=logo?'<img src="'+logo+'" alt="Logo preview">':esc(code||'?')}
+var ses=SA.currentSession(), sesShort=String(ses.start).slice(2)+String(ses.start+1).slice(2);
+var newLogo='';
+function codeVal(){return ($('#fCode').value.trim()||SA.suggestCode($('#fName').value||'New School')).toUpperCase()}
+function updCode(){var c=codeVal();$('#fCodeEx').textContent=c+sesShort+'-0001';$('#fCode').placeholder=SA.suggestCode($('#fName').value||'New School');$('#fSlug').value='login/school.html?s='+(SA.slugify($('#fName').value)||'…');prevLogo($('#fLogoPrev'),newLogo,c,SA.COLORS[D.schools.length%SA.COLORS.length])}
+$('#fName').addEventListener('input',updCode);$('#fCode').addEventListener('input',function(){this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'');updCode()});
+$('#fLogo').onchange=function(){readLogo(this.files[0],function(d){newLogo=d;$('#fLogoClear').hidden=false;updCode()});this.value=''};
+$('#fLogoClear').onclick=function(){newLogo='';this.hidden=true;updCode()};
+
 /* ---------- add school (2 steps) ---------- */
 var step=1, leadId=null;
 $('#planPick').innerHTML=Object.keys(SA.PLANS).map(function(p,i){return '<label><input type="radio" name="plan" value="'+p+'"'+(p==='Standard'?' checked':'')+'><span>'+p+'<small class="muted" style="font-weight:500">'+SA.inr(SA.PLANS[p].price)+'/yr</small></span></label>'}).join('');
@@ -126,15 +167,17 @@ function sm(){return +document.querySelector('input[name="sm"]:checked').value}
 function upd2(){var m=sm();$('#cycle').innerHTML=cycleHTML(m);$('#cycleText').textContent='Session runs '+M[m]+' → '+M[SA.endMonthOf(m)]+' (12 months), every year. You can change the start month later.';$('#preview').innerHTML=prevHTML(SA.previewNew({plan:plan(),startMonth:m,joined:$('#fJoined').value||SA.iso(SA.today())}))}
 $('#monthPick').addEventListener('change',upd2); $('#fJoined').addEventListener('change',upd2);
 function setStep(n){step=n;$('#step1').style.display=n===1?'grid':'none';$('#step2').style.display=n===2?'flex':'none';$('#st2').classList.toggle('on',n===2);$('#backBtn').style.display=n===2?'':'none';$('#nextBtn').textContent=n===1?'Next: session setup':'Create school';if(n===2)upd2()}
-function openAdd(prefill){$('#addForm').reset();$('#fJoined').value=SA.iso(SA.today());leadId=null;if(prefill){leadId=prefill.id;$('#fName').value=prefill.school;$('#fCity').value=prefill.city;$('#fStudents').value=prefill.students;$('#fPhone').value=prefill.phone;var r=document.querySelector('input[name="plan"][value="'+prefill.plan+'"]');if(r)r.checked=true}$('#monthPick').innerHTML=monthsHTML('sm',3);setStep(1);$('#addModal').classList.add('open');setTimeout(function(){$('#fName').focus()},60)}
+function openAdd(prefill){$('#addForm').reset();newLogo='';$('#fLogoClear').hidden=true;$('#fJoined').value=SA.iso(SA.today());leadId=null;if(prefill){leadId=prefill.id;$('#fName').value=prefill.school;$('#fCity').value=prefill.city;$('#fStudents').value=prefill.students;$('#fPhone').value=prefill.phone;var r=document.querySelector('input[name="plan"][value="'+prefill.plan+'"]');if(r)r.checked=true}$('#monthPick').innerHTML=monthsHTML('sm',3);updCode();setStep(1);$('#addModal').classList.add('open');setTimeout(function(){$('#fName').focus()},60)}
 $('#addBtn')&&($('#addBtn').onclick=function(){openAdd()});
 $('#backBtn').onclick=function(){setStep(1)};
 $('#addForm').onsubmit=function(e){
   e.preventDefault();
-  if(step===1){var bad=[$('#fName'),$('#fCity')].filter(function(i){return !i.value.trim()});if($('#fAdmin').value&&!$('#fAdmin').checkValidity())bad.push($('#fAdmin'));if(bad.length){bad[0].focus();U.notify.warning('Please fill in the school name and city'+(bad.indexOf($('#fAdmin'))>-1?', and a valid email':'')+'.');return}setStep(2);return}
-  var res=SA.addSchool({name:$('#fName').value.trim(),city:$('#fCity').value.trim(),students:$('#fStudents').value,admin:$('#fAdmin').value,phone:$('#fPhone').value,plan:plan(),startMonth:sm(),joined:$('#fJoined').value,fromLead:leadId});
+  if(step===1){var bad=[$('#fName'),$('#fCity')].filter(function(i){return !i.value.trim()});if($('#fAdmin').value&&!$('#fAdmin').checkValidity())bad.push($('#fAdmin'));if($('#fCode').value&&SA.codeTaken($('#fCode').value)){$('#fCode').focus();U.notify.warning('School code '+$('#fCode').value+' is already used by another school.');return}if(bad.length){bad[0].focus();U.notify.warning('Please fill in the school name and city'+(bad.indexOf($('#fAdmin'))>-1?', and a valid email':'')+'.');return}setStep(2);return}
+  var res=SA.addSchool({code:codeVal(),logo:newLogo,address:$('#fAddress').value.trim(),name:$('#fName').value.trim(),city:$('#fCity').value.trim(),students:$('#fStudents').value,admin:$('#fAdmin').value,phone:$('#fPhone').value,plan:plan(),startMonth:sm(),joined:$('#fJoined').value,fromLead:leadId});
   if(leadId) SA.updateLead(leadId,{status:'Won',schoolId:res.school.id,followUp:''},'Onboarded as school '+res.school.id+'.');
   SAUI.closeModal('addModal'); refresh();
+  var lurl=new URL(SA.loginUrl(res.school,'../'),location.href).href;
+  U.alert({type:'success',title:res.school.name+' is ready',html:true,text:'Code <b>'+res.school.code+'</b> · Student IDs start with <b>'+res.school.code+sesShort+'-</b><br>Its own login page:<br><a class="link" href="'+esc(lurl)+'" target="_blank" rel="noopener" style="word-break:break-all">'+esc(lurl)+'</a>',confirmText:'Done'});
   U.notify.success(res.school.name+' was added with a '+M[res.school.startMonth]+' – '+M[SA.endMonthOf(res.school.startMonth)]+' session.'+(res.receipts.length?' Receipt '+res.receipts[0].no+' was created.':' Its first receipt will be created automatically.'),{title:'School added',duration:6000,action:res.receipts.length?{label:'View receipt',onClick:function(){location.href='receipts.html#receipt='+encodeURIComponent(res.receipts[0].no)}}:null});
 };
 
@@ -146,6 +189,15 @@ function openCfg(s){
   $('#cfgTitle').textContent=s.name;
   var rs=SA.receiptsFor(s.id);
   $('#cfgInfo').innerHTML='<div><small>School ID</small><b>'+s.id+'</b></div><div><small>City</small><b>'+esc(s.city)+'</b></div><div><small>Joined</small><b>'+SA.fmt(s.joined)+'</b></div><div><small>Receipts so far</small><b>'+rs.length+'</b></div>';
+  var lurl=new URL(SA.loginUrl(s,'../'),location.href).href;
+  $('#cfgLogin').innerHTML=ic('login','width:18px;height:18px;flex:0 0 auto')+'<b>Login page</b><code>'+esc(lurl)+'</code><button type="button" class="btn btn-ghost btn-sm" id="copyLogin">Copy link</button><a class="btn btn-ghost btn-sm" href="'+esc(SA.loginUrl(s,'../'))+'" target="_blank" rel="noopener">Open</a>';
+  $('#copyLogin').onclick=function(){(navigator.clipboard?navigator.clipboard.writeText(lurl):Promise.reject()).then(function(){U.notify.success('Login link copied')},function(){U.prompt({title:'Copy this link',value:lurl,confirmText:'Done'})})};
+  cLogo=s.logo||'';cColor=s.color;prevLogo($('#cLogoPrev'),cLogo,s.code,s.color);
+  $('#cCode').value=s.code;$('#cSlug').value=s.slug;$('#cAddress').value=s.address||'';$('#cTagline').value=s.tagline||'';
+  $('#cColors').innerHTML=SA.COLORS.map(function(c){return '<button type="button" style="background:'+c+'" class="'+(c===s.color?'on':'')+'" data-c="'+c+'" aria-label="Colour '+c+'"></button>'}).join('');
+  $('#cfgModules').href='modules.html?school='+s.id;
+  $$('#cfgBrand input, #cfgBrand button').forEach(function(i){i.disabled=!canE});
+  $('#cfgBrand').open=false;
   $('#cfgMonths').innerHTML=monthsHTML('cm',s.startMonth);
   $('#cfgPlan').innerHTML=Object.keys(SA.PLANS).map(function(p){return '<option'+(p===s.plan?' selected':'')+'>'+p+'</option>'}).join('');
   $('#cfgStatus').value=s.status;
@@ -155,6 +207,12 @@ function openCfg(s){
   $('#cfgSave').style.display=canE?'':'none';
   updCfg(); $('#cfgModal').classList.add('open');
 }
+var cLogo='',cColor='';
+$('#cLogo').onchange=function(){readLogo(this.files[0],function(d){cLogo=d;prevLogo($('#cLogoPrev'),cLogo,$('#cCode').value,cColor)});this.value=''};
+$('#cLogoClear').onclick=function(){cLogo='';prevLogo($('#cLogoPrev'),'',$('#cCode').value,cColor)};
+$('#cColors').addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(!b||b.disabled)return;cColor=b.dataset.c;$$('#cColors button').forEach(function(x){x.classList.toggle('on',x===b)});prevLogo($('#cLogoPrev'),cLogo,$('#cCode').value,cColor)});
+$('#cCode').addEventListener('input',function(){this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});
+$('#cSlug').addEventListener('input',function(){this.value=this.value.toLowerCase().replace(/[^a-z0-9-]/g,'-')});
 function cm(){return +document.querySelector('input[name="cm"]:checked').value}
 function updCfg(){var m=cm();$('#cfgCycle').innerHTML=cycleHTML(m);$('#cfgCycleText').textContent='Session: '+M[m]+' → '+M[SA.endMonthOf(m)]+' (12 months).';
   if(m===cur.startMonth){$('#cfgImpact').innerHTML='<div><b style="font-size:13.5px">Next receipts</b><div class="preview-list" style="margin-top:8px">'+prevHTML(SA.previewStartMonth(cur.id,m))+'</div></div>';return}
@@ -163,7 +221,12 @@ function updCfg(){var m=cm();$('#cfgCycle').innerHTML=cycleHTML(m);$('#cfgCycleT
 $('#cfgMonths').addEventListener('change',updCfg);
 $('#cfgForm').onsubmit=function(e){
   e.preventDefault(); var m=cm(), changes=[];
+  var code=$('#cCode').value.trim().toUpperCase(), slug=$('#cSlug').value.trim().replace(/^-+|-+$/g,'');
+  if(!code||SA.codeTaken(code,cur.id)){$('#cfgBrand').open=true;$('#cCode').focus();U.notify.warning(code?'School code '+code+' is already used.':'Please enter a school code.');return}
+  if(!slug||SA.slugTaken(slug,cur.id)){$('#cfgBrand').open=true;$('#cSlug').focus();U.notify.warning(slug?'Web name '+slug+' is already used.':'Please enter a web name.');return}
   function finish(){
+    var br={};if(code!==cur.code)br.code=code;if(slug!==cur.slug)br.slug=slug;if((cLogo||'')!==(cur.logo||''))br.logo=cLogo;if(cColor!==cur.color)br.color=cColor;if($('#cAddress').value!==(cur.address||''))br.address=$('#cAddress').value;if($('#cTagline').value!==(cur.tagline||''))br.tagline=$('#cTagline').value;
+    if(Object.keys(br).length){if(br.code)cur.history.unshift({at:SA.iso(SA.today()),text:'School code changed from '+cur.code+' to '+br.code+' (new Student IDs use the new code)'});if(br.slug)cur.history.unshift({at:SA.iso(SA.today()),text:'Web name changed to '+br.slug+' (login link and custom folders now use schools/'+br.slug+'/)'});SA.updateSchool(cur.id,br);changes.push('branding')}
     if($('#cfgPlan').value!==cur.plan){cur.history.unshift({at:SA.iso(SA.today()),text:'Plan changed from '+cur.plan+' to '+$('#cfgPlan').value+' (applies to the next receipt)'});SA.updateSchool(cur.id,{plan:$('#cfgPlan').value});changes.push('plan')}
     if($('#cfgStatus').value!==cur.status){cur.history.unshift({at:SA.iso(SA.today()),text:'Status changed to '+$('#cfgStatus').value});SA.updateSchool(cur.id,{status:$('#cfgStatus').value});changes.push('status')}
     SAUI.closeModal('cfgModal'); refresh();

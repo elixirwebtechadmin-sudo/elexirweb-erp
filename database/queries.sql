@@ -1,0 +1,115 @@
+-- =====================================================================
+--  Elexirweb Tech — common queries
+--  :placeholders are bound by your backend (PDO, mysql2, etc.)
+-- =====================================================================
+
+-- 1. Fetch a student by THIS YEAR's Student ID (e.g. 'SPS2627-0142')
+SELECT st.uid, st.admission_no, st.name, st.gender, st.dob, st.guardian_name, st.guardian_phone,
+       e.student_yearly_id, e.roll_no, e.status, e.attendance_pct,
+       c.name AS class_name, sec.name AS section_name,
+       s.id AS school_id, s.code AS school_code, s.name AS school_name,
+       ses.label AS session
+FROM student_enrollments e
+JOIN students st          ON st.id  = e.student_id
+JOIN classes c            ON c.id   = e.class_id
+JOIN sections sec         ON sec.id = e.section_id
+JOIN schools s            ON s.id   = e.school_id
+JOIN academic_sessions ses ON ses.id = e.session_id
+WHERE e.student_yearly_id = :yearly_id;
+
+-- 2. That year's results (subject-wise, per exam)
+SELECT x.name AS exam, sub.name AS subject, r.marks_obtained, r.max_marks, r.grade
+FROM student_enrollments e
+JOIN exam_results r ON r.enrollment_id = e.id
+JOIN exams x        ON x.id = r.exam_id
+JOIN subjects sub   ON sub.id = r.subject_id
+WHERE e.student_yearly_id = :yearly_id
+ORDER BY x.starts_on, sub.name;
+
+-- 3. That year's fees: total, paid, balance
+SELECT e.student_yearly_id,
+       COALESCE(f.total, 0)                     AS total_fee,
+       COALESCE(p.paid, 0)                      AS paid,
+       COALESCE(f.total, 0) - COALESCE(p.paid, 0) AS balance
+FROM student_enrollments e
+LEFT JOIN (SELECT enrollment_id, SUM(amount - concession) AS total FROM student_fees GROUP BY enrollment_id) f ON f.enrollment_id = e.id
+LEFT JOIN (SELECT enrollment_id, SUM(amount) AS paid FROM fee_payments GROUP BY enrollment_id) p ON p.enrollment_id = e.id
+WHERE e.student_yearly_id = :yearly_id;
+
+-- 4. Every year of one student (all yearly IDs) from the permanent ID
+SELECT ses.label AS session, e.student_yearly_id, c.name AS class_name, sec.name AS section_name, e.roll_no, e.status
+FROM students st
+JOIN student_enrollments e ON e.student_id = st.id
+JOIN academic_sessions ses ON ses.id = e.session_id
+JOIN classes c  ON c.id = e.class_id
+JOIN sections sec ON sec.id = e.section_id
+WHERE st.uid = :uid
+ORDER BY ses.start_year;
+
+-- 5. Class + section list for a school and session (uses ix_class_section)
+SELECT e.student_yearly_id, st.uid, st.name, e.roll_no
+FROM student_enrollments e
+JOIN students st ON st.id = e.student_id
+WHERE e.school_id = :school_id AND e.session_id = :session_id
+  AND e.class_id = :class_id AND e.section_id = :section_id
+ORDER BY e.roll_no;
+
+-- 6. Class & section strength for a school (school-wise, class-wise, section-wise)
+SELECT c.name AS class_name, sec.name AS section_name, COUNT(*) AS students
+FROM student_enrollments e
+JOIN classes c    ON c.id = e.class_id
+JOIN sections sec ON sec.id = e.section_id
+WHERE e.school_id = :school_id AND e.session_id = :session_id
+GROUP BY c.sort_order, c.name, sec.name
+ORDER BY c.sort_order, sec.name;
+
+-- 7. Platform-wide: students per school this session
+SELECT s.code, s.name, COUNT(e.id) AS students
+FROM schools s
+LEFT JOIN student_enrollments e ON e.school_id = s.id AND e.session_id = :session_id
+GROUP BY s.id ORDER BY students DESC;
+
+-- 8. Create a new yearly Student ID safely (run inside a transaction)
+--    Result looks like  SPS2627-0142  =  school code + session short code + '-' + 4-digit sequence
+START TRANSACTION;
+INSERT INTO id_sequences (school_id, session_id, last_seq) VALUES (:school_id, :session_id, 0)
+  ON DUPLICATE KEY UPDATE last_seq = last_seq;
+SELECT last_seq FROM id_sequences WHERE school_id = :school_id AND session_id = :session_id FOR UPDATE;
+UPDATE id_sequences SET last_seq = last_seq + 1 WHERE school_id = :school_id AND session_id = :session_id;
+SELECT CONCAT(s.code, ses.short_code, '-', LPAD(q.last_seq, 4, '0')) AS student_yearly_id
+FROM id_sequences q
+JOIN schools s ON s.id = q.school_id
+JOIN academic_sessions ses ON ses.id = q.session_id
+WHERE q.school_id = :school_id AND q.session_id = :session_id;
+-- then INSERT INTO student_enrollments (...) using that ID
+COMMIT;
+
+-- 9. Promote a school to the next session (classes 1-9 move up; class 10 passes out)
+--    Your backend loops over the rows below, creates a new yearly ID (query 8) for each,
+--    and inserts a new student_enrollments row in :next_session_id.
+SELECT e.id, e.student_id, e.section_id, c.sort_order
+FROM student_enrollments e JOIN classes c ON c.id = e.class_id
+WHERE e.school_id = :school_id AND e.session_id = :session_id AND e.status = 'Studying'
+ORDER BY c.sort_order, e.section_id, e.roll_no;
+
+-- 10. Which page should a module open for this school?  (Default vs Custom)
+SELECT CASE WHEN sm.mode = 'custom'
+            THEN CONCAT('schools/', s.slug, '/', m.module_key, '/index.html')
+            ELSE CONCAT('modules/', m.module_key, '/index.html') END AS page_path
+FROM schools s
+JOIN module_types m ON m.module_key = :module_key
+LEFT JOIN school_modules sm ON sm.school_id = s.id AND sm.module_id = m.id
+WHERE s.id = :school_id;
+
+-- 11. School login page data (logo, name, colour) by its web name
+SELECT id, code, name, city, address, logo_url, brand_color, tagline, status
+FROM schools WHERE slug = :slug;
+
+-- 12. Subscription receipts due for auto-generation today (daily job)
+--     For each active school, its period starts on the 1st of session_start_month.
+SELECT s.id, s.name, ses.label
+FROM schools s
+JOIN academic_sessions ses
+  ON MAKEDATE(ses.start_year, 1) + INTERVAL (s.session_start_month - 1) MONTH = CURDATE()
+LEFT JOIN subscription_receipts r ON r.school_id = s.id AND r.period_start = CURDATE()
+WHERE s.status = 'Active' AND r.id IS NULL;

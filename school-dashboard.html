@@ -690,6 +690,7 @@ tbody tr:hover{background:var(--surface-2)}
 </nav>
 
 <script src="lib/ewt-ui.js"></script>
+<script src="super-admin/assets/store.js"></script>
 <script>
 (function(){
   var $=function(s){return document.querySelector(s)}, $$=function(s){return document.querySelectorAll(s)};
@@ -882,7 +883,7 @@ tbody tr:hover{background:var(--surface-2)}
     e.preventDefault();
     var title=a.dataset.title, parent=a.dataset.parent;
     if(a.classList.contains('nav-logout')){
-      U.confirm({title:'Log out?',text:'You will need to sign in again to use the admin panel.',confirmText:'Log out',danger:true}).then(function(ok){if(ok){U.notify.success('You have been logged out');setTimeout(function(){location.href='index.html'},700)}});
+      U.confirm({title:'Log out?',text:'You will need to sign in again to use the admin panel.',confirmText:'Log out',danger:true}).then(function(ok){if(ok){U.notify.success('You have been logged out');setTimeout(function(){location.href=a.dataset.to||'login/index.html'},700)}});
       return;
     }
     clearActive(); a.classList.add('active'); a.setAttribute('aria-current','page');
@@ -911,6 +912,35 @@ tbody tr:hover{background:var(--surface-2)}
     if(!q){var act=nav.querySelector('.nav-sub a.active');if(act)openGroup(act.closest('.nav-group'),true)}
   });
   search.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();var vis=[].filter.call(nav.querySelectorAll('a'),function(a){return a.offsetParent&&!a.closest('[hidden]')});if(vis[0]){vis[0].click()}}if(e.key==='Escape'){search.value='';search.dispatchEvent(new Event('input'))}});
+})();
+</script>
+<script>
+/* ---------- School context: ?school=SCH101 (set by the school's login page) ----------
+   Shows the school's logo/name and sends module menus to the right page:
+   custom → schools/{school_name}/{module}/   default → modules/{module}/ */
+(function(){
+  if(!window.SA) return;
+  var qs=new URLSearchParams(location.search), s=SA.school(qs.get('school'));
+  if(!s) return;
+  var role=qs.get('role')==='teacher'?'Teacher':'Admin', esc=EwtUI.escape;
+  document.title=s.name+' · '+role+' Dashboard';
+  var brand=document.querySelector('.sidebar .brand');
+  if(brand) brand.innerHTML='<div class="brand-mark" style="background:'+(s.logo?'#FFF':s.color)+';color:#FFF;overflow:hidden;font-weight:800;font-size:13px">'+(s.logo?'<img src="'+s.logo+'" alt="" style="width:100%;height:100%;object-fit:contain;padding:3px;box-sizing:border-box">':esc(s.code))+'</div><div class="brand-name">'+esc(s.name)+'<small>'+esc(s.code)+' · SCHOOL ERP</small></div>';
+  var crumb=document.querySelector('.crumb small'); if(crumb) crumb.textContent=s.name;
+  var g=document.getElementById('greet'); if(g&&g.parentNode) g.parentNode.lastChild.textContent=', '+role+'!';
+  var MAP={'Exam Management':'exam','Fee Management':'fees','Attendance Mgmt':'attendance','TimeTable':'timetable','Library Management':'library','Transport Mgmt':'transport','Hostel Mgmt':'hostel','Std. Communication':'communication','Bus Attendance':'transport'};
+  function slug(t){return t.toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+  document.querySelectorAll('#adminNav .nav-group').forEach(function(grp){
+    var t=grp.dataset.title, key=MAP[t];
+    grp.querySelectorAll('.nav-sub a').forEach(function(a){
+      if(key) a.setAttribute('href',SA.moduleUrl(s,key,'')+'#'+slug(a.dataset.title));
+      else if(t==='Student Mgmt') a.setAttribute('href','super-admin/students.html?school='+s.id+(a.dataset.title==='All Students'?'':'#'+slug(a.dataset.title)));
+    });
+    if(key&&SA.moduleMode(s,key)==='custom'){var tg=grp.querySelector('.nav-toggle .nl');if(tg&&!grp.querySelector('.cust'))tg.insertAdjacentHTML('afterend',' <span class="cust" title="Custom page for this school" style="font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:99px;background:#F5A524;color:#2A1B03;vertical-align:middle">CUSTOM</span>')}
+  });
+  var at=document.querySelector('#adminNav a[data-title="AutoGenerate Timetable"]'); if(at) at.setAttribute('href',SA.moduleUrl(s,'timetable','')+'#autogenerate');
+  var lo=document.querySelector('#adminNav a.nav-logout'); if(lo) lo.dataset.to=SA.loginUrl(s,'');
+  EwtUI.notify.success('Signed in to '+s.name+' as '+role+'.',{title:s.code,duration:3000});
 })();
 </script>
 <script>

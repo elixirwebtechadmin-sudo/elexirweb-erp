@@ -26,6 +26,9 @@
     swap: '<path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
     lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    cap: '<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    login: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>',
     eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
   };
   var sprite = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + Object.keys(ICONS).map(function (k) {
@@ -40,13 +43,16 @@
       ['schools', 'schools.html', 'building', 'Schools', 'schools'],
       ['sessions', 'sessions.html', 'cal', 'Sessions', 'sessions'],
       ['receipts', 'receipts.html', 'receipt', 'Subscriptions & Receipts', 'receipts'],
+      ['students', 'students.html', 'cap', 'Students', 'students'],
       ['plans', '../super-admin.html#plans', 'layers', 'Plans & Pricing', 'super']
     ]],
     ['Sales', [
       ['leads', 'leads.html', 'target', 'Leads', 'leads']
     ]],
     ['Admin', [
+      ['modules', 'modules.html', 'grid', 'Module types', 'modules'],
       ['users', 'users.html', 'key', 'Users & Roles', 'users'],
+      ['login', '../login/index.html', 'login', 'School login page', 'super'],
       ['support', '#', 'help', 'Support Tickets', 'super'],
       ['settings', '#', 'gear', 'Platform Settings', 'super']
     ]]

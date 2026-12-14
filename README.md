@@ -7,6 +7,10 @@ By **Elexirweb Tech**. Responsive HTML/CSS/JS screens for a school ERP. There's 
 | `index.html` | Landing page linking to both screens |
 | `school-dashboard.html` | School admin dashboard: full 27-option admin menu with submenus and menu search, attendance, fee chart, calendar, notices, top performers, payments |
 | `super-admin.html` | Super admin overview: revenue, plans, platform health, schools, tickets |
+| `login/` | Common login with a school search (`index.html`) and each school's branded login page (`school.html?s={school-slug}`) |
+| `modules/` | Default module pages shared by all schools (`modules/{module}/index.html`) |
+| `schools/` | Custom module folders for individual schools (`schools/{school_name}/{module}/index.html`) |
+| `database/` | MySQL schema, queries and ER diagram |
 | `super-admin/` | Super admin modules: Sessions, Schools, Subscriptions & Receipts, Leads, Users & Roles (see below) |
 | `parent/` | Parent portal: 11 separate pages (see below) |
 | `components.html` | Demo and how-to for the UI library |
@@ -43,6 +47,8 @@ The sidebar in `school-dashboard.html` is built from one `MENU` list near the to
 | `schools.html` | Add a school in two steps (details, then session start month). The 12-month session ends automatically the month before. Change a school's start month, plan or status later, with a preview of the next receipts |
 | `receipts.html` | Every subscription receipt, created automatically on the 1st of each school's start month every year. Filter, mark as paid, print or download, see what's coming up next |
 | `leads.html` | Lead pipeline for BDEs and telecallers: board with drag and drop, list view, follow-ups, notes, mark won or lost, then onboard as a school |
+| `students.html` | Students school-wise, class-wise and section-wise. Find any student by **yearly Student ID**, permanent ID or admission no. to see their details, every year's ID, results and fees. Add students and promote a school to the next session (new IDs every year) |
+| `modules.html` | **Module types**: add module types, and for each school choose **Default** (`modules/{module}/`) or **Custom** (`schools/{school_name}/{module}/`). Includes an all-schools grid and a folder check |
 | `users.html` | Team members and roles (Super Admin, Accounts, BDE, Telecaller, Support, or your own), with a permissions table (view, create, edit, delete for each module) and **View as** to preview any user |
 
 **How receipts are generated** (`super-admin/assets/store.js`, `generate()`):
@@ -53,6 +59,22 @@ The sidebar in `school-dashboard.html` is built from one `MENU` list near the to
 - Suspended schools are not billed.
 
 In this demo the check runs each time a page opens, and the data is saved in the browser (localStorage). On a live system, run the same logic as a daily server job and keep the data in your database. BDE and Telecaller users only see the leads assigned to them.
+
+## Logins, student IDs and module routing
+
+**School branding.** Adding a school (Super Admin → Schools) asks for a logo, a **school code** (e.g. `SPS`) and an address. The school also gets a web name (e.g. `sunrise-public-school`). You can change all of these later in the school's settings, along with its colour and tagline.
+
+**Login pages**
+- Common: `login/index.html`. Type to search schools by name, city or code, then sign in as Admin, Teacher, Parent or Student.
+- Each school's own page: `login/school.html?s=sunrise-public-school`, with that school's logo, colours, address and session. Copy the link from the school's settings. See `database/README.md` for a rewrite rule that gives it a short address like `/sunrise-public-school/login`.
+- Admin and Teacher go to `school-dashboard.html?school=…`, which shows that school's name and logo. Parent and Student sign in with **this year's Student ID**.
+
+**Student IDs**
+- Permanent ID `EWT000123`: never changes.
+- Admission no. `SPS/2024/0142`: never changes.
+- **Yearly Student ID** `SPS2627-0142`: the school code, then the session, then a number. A new one is made every session when students are promoted, so one ID fetches that year's class, section, results and fees.
+
+**Module routing.** Each module (Exam, Fees, Attendance…) opens `modules/{module}/index.html` by default. If a school is set to **Custom** for that module, it opens `schools/{school_name}/{module}/index.html` instead. The school dashboard menu follows this setting automatically and shows a CUSTOM tag. The example included is `schools/sunrise-public-school/exam/`.
 
 ## Elexirweb UI library (`lib/`)
 

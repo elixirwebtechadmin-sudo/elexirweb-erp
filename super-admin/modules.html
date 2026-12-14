@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Module types · Super Admin · Elexirweb Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../lib/ewt-theme.css">
+<link rel="stylesheet" href="../lib/ewt-ui.css">
+<link rel="stylesheet" href="assets/sa.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ewt-theme')||'light'}catch(e){}</script>
+</head>
+<body data-page="modules" data-module="modules" data-title="Module types">
+<div class="app">
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+  <div class="overlay" id="overlay"></div>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="content">
+      <section class="page-head">
+        <div><h1>Module types</h1><p>Add modules, then choose for each school whether it uses the default page or its own custom folder.</p></div>
+        <div class="page-actions"><button class="btn btn-brand" id="addBtn" data-open="modModal"><svg class="ico"><use href="#sa-plus"/></svg>Add module type</button></div>
+      </section>
+
+      <section class="how">
+        <div><span class="n">D</span><span><b>Default</b>All schools share one page:<br><code class="path">modules/{module}/index.html</code></span></div>
+        <div><span class="n">C</span><span><b>Custom</b>The school gets its own folder:<br><code class="path">schools/{school_name}/{module}/index.html</code></span></div>
+        <div><span class="n">→</span><span><b>Automatic routing</b>When a school user opens a module, the ERP opens that school’s custom folder if one is set, otherwise the default page.</span></div>
+      </section>
+
+      <section class="grid g-main" style="align-items:start">
+        <div class="card blue">
+          <div class="card-head"><span class="hic"><svg class="ico"><use href="#sa-building"/></svg></span><h2>School module setup<small>Pick a school, then Default or Custom for each module</small></h2></div>
+          <div class="field"><label for="schoolPick">School</label><select id="schoolPick"></select></div>
+          <div class="list" id="setup"></div>
+        </div>
+        <div class="card orange">
+          <div class="card-head"><span class="hic"><svg class="ico"><use href="#sa-grid"/></svg></span><h2>Module types<small id="mtCount"></small></h2></div>
+          <div id="mtTable"></div>
+        </div>
+      </section>
+
+      <section class="card purple">
+        <div class="card-head"><span class="hic"><svg class="ico"><use href="#sa-grid"/></svg></span><h2>All schools at a glance<small>D = default page · C = custom folder · tap a row to edit</small></h2></div>
+        <div class="table-wrap" style="margin:0;padding:0"><table class="perm-table" id="matrix" style="min-width:760px"></table></div>
+      </section>
+    </main>
+  </div>
+</div>
+<nav class="bottom-nav" id="bottomNav" aria-label="Quick navigation"></nav>
+<div class="modal" id="modModal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <form class="sheet" id="modForm">
+    <div class="sheet-head"><span class="hic" style="width:42px;height:42px;border-radius:13px;background:var(--gold-soft);color:var(--brand);display:grid;place-items:center"><svg class="ico"><use href="#sa-grid"/></svg></span><h2 id="mTitle">Add module type</h2><button type="button" class="act" data-close aria-label="Close">✕</button></div>
+    <div class="form-grid">
+      <div class="field full"><label for="mName">Module name</label><input id="mName" required placeholder="e.g. Admission Portal"></div>
+      <div class="field"><label for="mKey">Folder name (key)</label><input id="mKey" required pattern="[a-z0-9_]+" placeholder="admission_portal"></div>
+      <div class="field"><label>Default page</label><input id="mDefault" readonly></div>
+      <div class="field full"><label for="mDesc">Description</label><input id="mDesc" placeholder="What this module does"></div>
+    </div>
+    <div class="note blue"><svg class="ico" style="flex:0 0 auto"><use href="#sa-grid"/></svg><span>Upload the default page to <code class="path" id="mPathD">modules/…/index.html</code>. For a school on Custom, upload its page to <code class="path" id="mPathC">schools/{school_name}/…/index.html</code>.</span></div>
+    <div class="sheet-foot"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-brand" type="submit">Add module type</button></div>
+  </form>
+</div>
+<style>
+.path{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;background:var(--bg-2);padding:2px 6px;border-radius:6px;word-break:break-all}
+.mod-row{display:grid;grid-template-columns:minmax(0,1.2fr) auto;gap:10px 14px;align-items:center;padding:14px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.mod-row.custom{border-color:var(--gold);background:var(--gold-soft)}
+.mod-row b{font-size:14px}
+.mod-row .p{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.chk{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px}
+.chk.ok{background:var(--c-green-s);color:var(--c-green)}.chk.no{background:var(--c-red-s);color:var(--c-red)}.chk.na{background:var(--bg-2);color:var(--muted)}
+.dc{display:inline-grid;place-items:center;width:28px;height:26px;border-radius:8px;font-size:11.5px;font-weight:800;background:var(--bg-2);color:var(--muted)}
+.dc.c{background:var(--gold);color:#3A2600}
+#matrix tbody tr{cursor:pointer}#matrix tbody tr:hover td{background:var(--surface-2)}
+</style>
+<script src="../lib/ewt-ui.js"></script>
+<script src="assets/store.js"></script>
+<script src="assets/sa.js"></script>
+<script>
+(function(){
+if(window.SAUI&&SAUI.denied) return;
+var D=SA.data, $=function(s){return document.querySelector(s)}, $$=function(s){return document.querySelectorAll(s)}, esc=EwtUI.escape, ic=SAUI.ic;
+var U=EwtUI, canC=SA.can('modules','create'), canE=SA.can('modules','edit'), canD=SA.can('modules','delete');
+if(!canC) $('#addBtn').remove();
+var isHttp=/^https?:/.test(location.protocol), cache={};
+function check(path,el){
+  if(!isHttp){el.className='chk na';el.textContent='Check online';el.title='Folder checks work when the site is served over http(s)';return}
+  if(cache[path]!==undefined){show();return}
+  el.className='chk na';el.textContent='Checking…';
+  fetch('../'+path,{method:'HEAD',cache:'no-store'}).then(function(r){cache[path]=r.ok;show()}).catch(function(){cache[path]=false;show()});
+  function show(){el.className='chk '+(cache[path]?'ok':'no');el.textContent=cache[path]?'Page found':'Folder missing — upload it'}
+}
+$('#schoolPick').innerHTML=D.schools.map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+' · '+s.code+'</option>'}).join('');
+var qs=new URLSearchParams(location.search); if(qs.get('school')&&SA.school(qs.get('school')))$('#schoolPick').value=qs.get('school');
+function drawSetup(){
+  var s=SA.school($('#schoolPick').value);
+  $('#setup').innerHTML='<div class="small muted">Folder name for this school: <code class="path">schools/'+esc(s.slug)+'/</code></div>'+D.moduleTypes.map(function(m){var mode=SA.moduleMode(s,m.key),path=SA.modulePath(s,m.key);
+    return '<div class="mod-row'+(mode==='custom'?' custom':'')+'"><div><b>'+esc(m.name)+'</b><div class="small muted">'+esc(m.desc||'')+'</div></div>'+
+      '<div class="seg" role="radiogroup" aria-label="'+esc(m.name)+' page for '+esc(s.name)+'"><button type="button" role="radio" aria-checked="'+(mode==='default')+'" class="'+(mode==='default'?'on':'')+'" data-k="'+m.key+'" data-mode="default"'+(canE?'':' disabled')+'>Default</button><button type="button" role="radio" aria-checked="'+(mode==='custom')+'" class="'+(mode==='custom'?'on':'')+'" data-k="'+m.key+'" data-mode="custom"'+(canE?'':' disabled')+'>Custom</button></div>'+
+      '<div class="p">Opens <code class="path">'+esc(path)+'</code><span class="chk na" data-path="'+esc(path)+'"></span><a class="link" style="margin-left:auto" href="'+esc(SA.moduleUrl(s,m.key,'../'))+'" target="_blank" rel="noopener">Open ↗</a></div></div>'}).join('');
+  $$('#setup [data-path]').forEach(function(el){check(el.dataset.path,el)});
+}
+$('#setup').addEventListener('click',function(e){var b=e.target.closest('[data-mode]');if(!b||b.disabled||b.classList.contains('on'))return;var s=SA.school($('#schoolPick').value),m=D.moduleTypes.filter(function(x){return x.key===b.dataset.k})[0];
+  SA.setSchoolModule(s.id,m.key,b.dataset.mode);drawAll();
+  U.notify.success(b.dataset.mode==='custom'?s.name+' will now open '+m.name+' from schools/'+s.slug+'/'+m.key+'/':s.name+' will now use the default '+m.name+' page.',{title:m.name+': '+(b.dataset.mode==='custom'?'Custom':'Default'),duration:5000})});
+$('#schoolPick').onchange=drawAll;
+var dt=new U.DataTable('#mtTable',{title:'Module types',filename:'module-types',paging:false,search:false,printable:false,compact:true,data:[],columns:[
+  {key:'name',label:'Module',render:function(r){return '<b>'+esc(r.name)+'</b><div class="small muted"><code class="path">'+r.key+'</code></div>'}},
+  {key:'custom',label:'Custom',type:'number',render:function(r){return r.custom?'<b>'+r.custom+'</b> school'+(r.custom>1?'s':''):'<span class="muted">—</span>'}},
+  {label:'',actions:true,sortable:false,export:false,render:function(r){return r.builtIn?'<span class="small muted">Built-in</span>':(canD?'<button class="act" data-action="del" aria-label="Delete '+esc(r.name)+'" style="color:var(--c-red)">✕</button>':'')}}
+]});
+dt.el.style.setProperty('--ewt-dt-min','0px');
+dt.on('action',function(e){if(e.action!=='del')return;U.confirm({title:'Delete module type '+e.row.name+'?',text:'It will disappear from every school’s module list.',confirmText:'Delete',danger:true}).then(function(ok){if(!ok)return;try{SA.removeModuleType(e.row.key);drawAll();U.notify.success('Module type deleted')}catch(err){U.alert({type:'error',title:'Can’t delete yet',text:err.message})}})});
+function drawTypes(){dt.setData(D.moduleTypes.map(function(m){return {key:m.key,name:m.name,builtIn:m.builtIn,custom:D.schools.filter(function(s){return SA.moduleMode(s,m.key)==='custom'}).length}}));$('#mtCount').textContent=D.moduleTypes.length+' modules'}
+function drawMatrix(){$('#matrix').innerHTML='<thead><tr><th>School</th>'+D.moduleTypes.map(function(m){return '<th title="'+esc(m.name)+'">'+esc(m.name.split(' ')[0])+'</th>'}).join('')+'</tr></thead><tbody>'+D.schools.map(function(s){return '<tr data-s="'+s.id+'"><td>'+esc(s.name)+'<div class="small muted">schools/'+esc(s.slug)+'/</div></td>'+D.moduleTypes.map(function(m){var c=SA.moduleMode(s,m.key)==='custom';return '<td><span class="dc'+(c?' c':'')+'" title="'+esc(m.name)+': '+(c?'Custom':'Default')+'">'+(c?'C':'D')+'</span></td>'}).join('')+'</tr>'}).join('')+'</tbody>'}
+$('#matrix').addEventListener('click',function(e){var tr=e.target.closest('tr[data-s]');if(!tr)return;$('#schoolPick').value=tr.dataset.s;drawAll();document.getElementById('schoolPick').scrollIntoView({behavior:'smooth',block:'center'})});
+function drawAll(){drawSetup();drawTypes();drawMatrix()}
+/* add module type */
+function keyOf(v){return SA.slugify(v).replace(/-/g,'_')}
+var keyTouched=false;
+$('#mName').oninput=function(){if(!keyTouched)$('#mKey').value=keyOf(this.value);upd()};
+$('#mKey').oninput=function(){keyTouched=true;this.value=this.value.toLowerCase().replace(/[^a-z0-9_]/g,'_');upd()};
+function upd(){var k=$('#mKey').value||'…';$('#mDefault').value='modules/'+k+'/index.html';$('#mPathD').textContent='modules/'+k+'/index.html';$('#mPathC').textContent='schools/{school_name}/'+k+'/index.html'}
+document.addEventListener('click',function(e){if(e.target.closest('[data-open="modModal"]')){$('#modForm').reset();keyTouched=false;upd()}},true);
+$('#modForm').onsubmit=function(e){e.preventDefault();try{var m=SA.addModuleType({name:$('#mName').value.trim(),key:$('#mKey').value.trim(),desc:$('#mDesc').value.trim()});SAUI.closeModal('modModal');drawAll();U.notify.success('Every school now has '+m.name+' set to Default. Switch a school to Custom to use its own folder.',{title:m.name+' added',duration:6000})}catch(err){U.alert({type:'error',title:'Can’t add module',text:err.message})}};
+drawAll();
+})();
+</script>
+</body>
+</html>

@@ -19,7 +19,8 @@
   /* Permission modules and actions */
   var MODULES = [
     ['overview', 'Overview'], ['schools', 'Schools'], ['sessions', 'Sessions'],
-    ['receipts', 'Subscriptions & Receipts'], ['leads', 'Leads'], ['users', 'Users & Roles']
+    ['receipts', 'Subscriptions & Receipts'], ['students', 'Students'], ['leads', 'Leads'],
+    ['modules', 'Module types'], ['users', 'Users & Roles']
   ];
   var ACTIONS = ['view', 'create', 'edit', 'delete'];
   var LEAD_STAGES = [
@@ -70,10 +71,10 @@
       receipts: [],
       roles: [
         { id: 'super_admin', name: 'Super Admin', color: 'red', locked: true, desc: 'Full access to everything', perms: all(true) },
-        { id: 'accounts', name: 'Accounts', color: 'green', desc: 'Receipts, payments and sessions', perms: p({ overview: 'v', schools: 'v', sessions: 'vce', receipts: 'vce' }) },
+        { id: 'accounts', name: 'Accounts', color: 'green', desc: 'Receipts, payments and sessions', perms: p({ overview: 'v', schools: 'v', sessions: 'vce', receipts: 'vce', students: 'v' }) },
         { id: 'bde', name: 'BDE', color: 'orange', desc: 'Business development: leads and school status', perms: p({ overview: 'v', schools: 'v', leads: 'vce' }) },
         { id: 'telecaller', name: 'Telecaller', color: 'purple', desc: 'Calls leads and updates their status', perms: p({ leads: 'vce' }) },
-        { id: 'support', name: 'Support', color: 'blue', desc: 'Helps schools after onboarding', perms: p({ overview: 'v', schools: 've' }) }
+        { id: 'support', name: 'Support', color: 'blue', desc: 'Helps schools after onboarding', perms: p({ overview: 'v', schools: 've', students: 've' }) }
       ],
       users: [
         { id: 'u1', name: 'Rajiv Malhotra', email: 'rajiv@elexirweb.tech', phone: '+91 98765 00001', role: 'super_admin', status: 'Active', joined: iso(d(cy - 2, 0, 5)) },
@@ -219,11 +220,128 @@
     return today() > parse(r.due) ? 'Overdue' : 'Due';
   }
 
+
+  /* =====================================================================
+     v2: school branding, module types, students with yearly IDs
+     ===================================================================== */
+  var COLORS = ['#7A4F00', '#1C5DA6', '#16995A', '#7C4DDB', '#C2410C', '#0F766E', '#B91C1C', '#4338CA', '#A16207', '#0E7490'];
+  var SUBJECTS = ['English', 'Hindi', 'Mathematics', 'Science', 'Social Studies', 'Computer'];
+  var DEFAULT_MODULES = [
+    ['attendance', 'Attendance', 'Daily student and staff attendance'],
+    ['exam', 'Exam Management', 'Exam schedule, marks entry, report cards'],
+    ['fees', 'Fee Management', 'Fee structure, collection and receipts'],
+    ['timetable', 'Timetable', 'Class and teacher timetables'],
+    ['library', 'Library', 'Books, issue and return'],
+    ['transport', 'Transport', 'Routes, vehicles, bus attendance'],
+    ['hostel', 'Hostel', 'Rooms and allocation'],
+    ['communication', 'Communication', 'SMS, notices, WhatsApp']
+  ];
+  function slugify(n) { return String(n).toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+  function makeCode(data, name, exceptId) {
+    var w = name.replace(/['’]/g, '').split(/[^A-Za-z0-9]+/).filter(function (x) { return x && !/^(the|of|and)$/i.test(x); });
+    var base = w.map(function (x) { return x[0]; }).join('').toUpperCase().slice(0, 4);
+    if (base.length < 3) base = (w[0] || 'SCH').toUpperCase().slice(0, 3);
+    var code = base, i = 2;
+    while (data.schools.some(function (s) { return s.code === code && s.id !== exceptId; })) code = base + (i++);
+    return code;
+  }
+  function uniqueSlug(data, name, exceptId) {
+    var b = slugify(name) || 'school', sl = b, i = 2;
+    while (data.schools.some(function (s) { return s.slug === sl && s.id !== exceptId; })) sl = b + '-' + (i++);
+    return sl;
+  }
+  function rng(seed) { var a = 0; for (var i = 0; i < seed.length; i++) a = (a * 31 + seed.charCodeAt(i)) | 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var FIRST = ['Aarav', 'Diya', 'Kabir', 'Isha', 'Rohan', 'Ananya', 'Vihaan', 'Meera', 'Arjun', 'Sana', 'Kiaan', 'Riya', 'Advait', 'Myra', 'Reyansh', 'Anika', 'Vivaan', 'Saanvi', 'Ishaan', 'Aadhya', 'Krish', 'Navya', 'Atharv', 'Pari', 'Dhruv', 'Tara', 'Yash', 'Zoya', 'Om', 'Kavya', 'Neil', 'Ira', 'Aryan', 'Kiara', 'Shaurya', 'Avni', 'Rudra', 'Siya', 'Veer', 'Mahi'];
+  var LAST = ['Sharma', 'Verma', 'Reddy', 'Nair', 'Mehta', 'Gupta', 'Iyer', 'Joshi', 'Khan', 'Patel', 'Singh', 'Das', 'Kulkarni', 'Rao', 'Bose', 'Menon', 'Pillai', 'Chopra', 'Malhotra', 'Desai'];
+  var PARENT_FIRST = ['Rajesh', 'Sunita', 'Amit', 'Pooja', 'Vikram', 'Neha', 'Suresh', 'Anjali', 'Manoj', 'Kavita', 'Rakesh', 'Priya'];
+
+  function sessShort(s) { return String(s.start).slice(2) + String(s.start + 1).slice(2); }
+  function nextYid(data, school, s) {
+    var k = school.id + '|' + s.id; data.meta.yidSeq[k] = (data.meta.yidSeq[k] || 0) + 1;
+    return school.code + sessShort(s) + '-' + String(data.meta.yidSeq[k]).padStart(4, '0');
+  }
+  function newStudent(data, school, r, cls, admittedOn) {
+    data.meta.uidSeq++; data.meta.admSeq[school.id] = (data.meta.admSeq[school.id] || 0) + 1;
+    var first = FIRST[Math.floor(r() * FIRST.length)], last = LAST[Math.floor(r() * LAST.length)], y = parse(admittedOn).getFullYear();
+    var st = {
+      uid: 'EWT' + String(data.meta.uidSeq).padStart(6, '0'), school: school.id,
+      adm: school.code + '/' + y + '/' + String(data.meta.admSeq[school.id]).padStart(4, '0'),
+      name: first + ' ' + last, gender: FIRST.indexOf(first) % 2 ? 'Female' : 'Male',
+      dob: iso(d(y - 5 - cls, Math.floor(r() * 12), 1 + Math.floor(r() * 27))),
+      guardian: PARENT_FIRST[Math.floor(r() * PARENT_FIRST.length)] + ' ' + last,
+      phone: '+91 9' + String(Math.floor(100000000 + r() * 899999999)), admitted: admittedOn, status: 'Active'
+    };
+    data.students.push(st); return st;
+  }
+  function feeFor(cls) { return 24000 + cls * 1500; }
+  function enroll(data, school, s, st, cls, sec, roll, r, isPast) {
+    var total = feeFor(cls), start = parse(SA_period(school, s).start), paid, pays = [];
+    if (isPast) { paid = total; pays.push([iso(addDays(start, 10)), Math.round(total / 2), 'UPI'], [iso(addDays(start, 190)), total - Math.round(total / 2), 'UPI']); }
+    else { var k = r(); paid = k < .55 ? total : k < .85 ? Math.round(total / 2) : 0; if (paid) pays.push([iso(addDays(start, 12)), Math.min(paid, Math.round(total / 2)), k < .3 ? 'Cash' : 'UPI']); if (paid === total) pays.push([iso(addDays(start, 160)), total - Math.round(total / 2), 'Net banking']); }
+    var lvl = 0.55 + r() * 0.4, marks = SUBJECTS.map(function () { return Math.max(35, Math.min(100, Math.round(lvl * 100 + (r() - .5) * 22))); });
+    var e = { yid: nextYid(data, school, s), uid: st.uid, school: school.id, session: s.id, cls: cls, sec: sec, roll: roll, att: Math.round(78 + r() * 21), marks: isPast || r() < .9 ? marks : null, fee: { total: total, paid: paid, pays: pays }, status: 'Studying' };
+    data.enrollments.push(e); return e;
+  }
+  function SA_period(school, s) { return { start: iso(d(s.start, school.startMonth, 1)), end: iso(lastDayBefore(d(s.start + 1, school.startMonth, 1))) }; }
+  function promoteSchool(data, school, from, to, r, isPast) {
+    var list = data.enrollments.filter(function (e) { return e.school === school.id && e.session === from.id && e.status === 'Studying'; });
+    list.sort(function (a, b) { return a.cls - b.cls || (a.sec < b.sec ? -1 : a.sec > b.sec ? 1 : a.roll - b.roll); });
+    var made = 0, roll = {};
+    list.forEach(function (e) {
+      var st = data.students.filter(function (x) { return x.uid === e.uid; })[0];
+      var avg = e.marks ? e.marks.reduce(function (a, b) { return a + b; }, 0) / e.marks.length : 60;
+      if (e.cls >= 10) { e.status = 'Passed out'; st.status = 'Alumni'; return; }
+      e.status = 'Promoted';
+      var k = (e.cls + 1) + e.sec; roll[k] = (roll[k] || 0) + 1;
+      enroll(data, school, to, st, e.cls + 1, e.sec, roll[k], r, isPast); made++;
+    });
+    return made;
+  }
+  function seedStudents(data, school) {
+    var r = rng(school.id), t = today();
+    var started = data.sessions.slice().sort(function (a, b) { return a.start - b.start; }).filter(function (s) { var p = SA_period(school, s); return parse(p.start) <= t && parse(p.end) >= parse(school.joined); }).slice(-3);
+    if (!started.length) return;
+    var cur = started[started.length - 1];
+    started.forEach(function (s, i) {
+      var past = s !== cur, admitted = SA_period(school, s).start;
+      if (i === 0) {
+        for (var c = 1; c <= 10; c++) ['A', 'B'].forEach(function (sec) { for (var k = 1; k <= 3; k++) enroll(data, school, s, newStudent(data, school, r, c, admitted), c, sec, k, r, past); });
+      } else {
+        promoteSchool(data, school, started[i - 1], s, r, past);
+        ['A', 'B'].forEach(function (sec) { for (var k = 1; k <= 3; k++) { var roll = data.enrollments.filter(function (e) { return e.school === school.id && e.session === s.id && e.cls === 1 && e.sec === sec; }).length + 1; enroll(data, school, s, newStudent(data, school, r, 1, admitted), 1, sec, roll, r, past); } });
+      }
+    });
+  }
+  function migrate(data) {
+    if (data.meta.version >= 2) return;
+    data.meta.uidSeq = data.meta.uidSeq || 0; data.meta.yidSeq = data.meta.yidSeq || {}; data.meta.admSeq = data.meta.admSeq || {};
+    data.schools.forEach(function (s, i) {
+      if (!s.code) s.code = makeCode(data, s.name, s.id);
+      if (!s.slug) s.slug = uniqueSlug(data, s.name, s.id);
+      if (!s.color) s.color = COLORS[i % COLORS.length];
+      if (s.logo === undefined) s.logo = '';
+      if (!s.address) s.address = s.city + ', India';
+      if (!s.tagline) s.tagline = 'Learning today, leading tomorrow';
+      if (!s.modules) s.modules = {};
+    });
+    var sun = byId(data.schools, 'SCH101'); if (sun && sun.slug === 'sunrise-public-school') sun.modules.exam = 'custom';
+    if (!data.moduleTypes) data.moduleTypes = DEFAULT_MODULES.map(function (m) { return { key: m[0], name: m[1], desc: m[2], builtIn: true }; });
+    data.roles.forEach(function (r) {
+      ['students', 'modules'].forEach(function (m) {
+        if (!r.perms[m]) r.perms[m] = r.id === 'super_admin' ? [true, true, true, true] : (m === 'students' && (r.id === 'support' || r.id === 'accounts')) ? [true, false, false, false] : [false, false, false, false];
+      });
+    });
+    data.students = data.students || []; data.enrollments = data.enrollments || [];
+    data.schools.slice(0, 5).forEach(function (s) { seedStudents(data, s); });
+    data.meta.version = 2;
+  }
+
   /* ---------- load / save ---------- */
   var data;
   function load() {
     try { data = JSON.parse(localStorage.getItem(KEY)); } catch (e) { data = null; }
-    if (!data || !data.meta) { data = seed(); save(); }
+    if (!data || !data.meta) { data = seed(); }
+    migrate(data); save();
     return data;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
@@ -240,7 +358,7 @@
   var SA = {
     MONTHS: MONTHS, PLANS: PLANS, GST: GST, DUE_DAYS: DUE_DAYS, MODULES: MODULES, ACTIONS: ACTIONS, LEAD_STAGES: LEAD_STAGES,
     get data() { return data; }, autoCreated: autoCreated,
-    save: save, reset: function () { localStorage.removeItem(KEY); data = seed(); save(); },
+    save: save, reset: function () { localStorage.removeItem(KEY); data = seed(); migrate(data); save(); },
     iso: iso, parse: parse, fmt: fmt, fmtMonth: fmtMonth, inr: inr, today: today, addDays: addDays, monthsBetween: monthsBetween,
     sessionLabel: sessionLabel, endMonthOf: endMonthOf, status: status, byId: byId,
     school: function (id) { return byId(data.schools, id); },
@@ -273,6 +391,8 @@
       var s = {
         id: 'SCH' + data.meta.schoolSeq, name: o.name, city: o.city || '', plan: o.plan || 'Standard', students: +o.students || 0,
         startMonth: +o.startMonth, joined: o.joined || iso(today()), status: o.status || 'Active', admin: o.admin || '', phone: o.phone || '',
+        code: o.code ? String(o.code).toUpperCase() : makeCode(data, o.name), slug: uniqueSlug(data, o.slug || o.name), logo: o.logo || '', color: o.color || COLORS[data.schools.length % COLORS.length],
+        address: o.address || ((o.city || '') + ', India'), tagline: o.tagline || 'Learning today, leading tomorrow', modules: {},
         history: [{ at: iso(today()), text: 'School added with session ' + MONTHS[+o.startMonth] + ' – ' + MONTHS[endMonthOf(+o.startMonth)] + (o.fromLead ? ' (converted from lead ' + o.fromLead + ')' : '') }]
       };
       data.schools.push(s);
@@ -370,6 +490,71 @@
       if (note) l.notes.unshift({ at: iso(today()), by: SA.me().id, text: note });
       save(); return l;
     },
+
+    /* ---------- v2: branding, logins, modules ---------- */
+    SUBJECTS: SUBJECTS, COLORS: COLORS, slugify: slugify,
+    schoolBySlug: function (slug) { return data.schools.filter(function (s) { return s.slug === slug; })[0] || null; },
+    suggestCode: function (name, exceptId) { return makeCode(data, name, exceptId); },
+    codeTaken: function (code, exceptId) { return data.schools.some(function (s) { return s.code === String(code).toUpperCase() && s.id !== exceptId; }); },
+    slugTaken: function (slug, exceptId) { return data.schools.some(function (s) { return s.slug === slug && s.id !== exceptId; }); },
+    /* login page of a school, relative to the site root (base = '' at root, '../' one level down) */
+    loginUrl: function (school, base) { return (base || '') + 'login/school.html?s=' + encodeURIComponent(school.slug); },
+    moduleMode: function (school, key) { return (school.modules || {})[key] === 'custom' ? 'custom' : 'default'; },
+    modulePath: function (school, key) { return SA.moduleMode(school, key) === 'custom' ? 'schools/' + school.slug + '/' + key + '/index.html' : 'modules/' + key + '/index.html'; },
+    moduleUrl: function (school, key, base) { return (base || '') + SA.modulePath(school, key) + '?school=' + school.id; },
+    setSchoolModule: function (schoolId, key, mode) {
+      var s = byId(data.schools, schoolId); s.modules = s.modules || {};
+      if (mode === 'custom') s.modules[key] = 'custom'; else delete s.modules[key];
+      s.history.unshift({ at: iso(today()), text: (byId(data.moduleTypes.map(function (m) { return { id: m.key, name: m.name }; }), key) || { name: key }).name + ' module set to ' + (mode === 'custom' ? 'Custom (schools/' + s.slug + '/' + key + '/)' : 'Default') });
+      save();
+    },
+    addModuleType: function (o) {
+      var key = slugify(o.key || o.name).replace(/-/g, '_');
+      if (!key) throw new Error('Please enter a module name.');
+      if (data.moduleTypes.some(function (m) { return m.key === key; })) throw new Error('A module with the key “' + key + '” already exists.');
+      var m = { key: key, name: o.name, desc: o.desc || '', builtIn: false, created: iso(today()) };
+      data.moduleTypes.push(m); log('Module type ' + o.name + ' added'); save(); return m;
+    },
+    removeModuleType: function (key) {
+      var users = data.schools.filter(function (s) { return (s.modules || {})[key] === 'custom'; });
+      if (users.length) throw new Error('Set it back to Default for ' + users.length + ' school(s) first.');
+      data.moduleTypes = data.moduleTypes.filter(function (m) { return m.key !== key; }); save();
+    },
+
+    /* ---------- v2: students with a permanent UID and a new Student ID every year ---------- */
+    studentByUid: function (uid) { return data.students.filter(function (s) { return s.uid === uid; })[0] || null; },
+    enrollmentsOf: function (uid) { return data.enrollments.filter(function (e) { return e.uid === uid; }).sort(function (a, b) { return a.session < b.session ? -1 : 1; }); },
+    roster: function (schoolId, sessionId, cls, sec) {
+      return data.enrollments.filter(function (e) { return e.school === schoolId && e.session === sessionId && (!cls || e.cls === +cls) && (!sec || e.sec === sec); });
+    },
+    /* find by yearly Student ID (e.g. SPS2627-0007), permanent UID (EWT000123) or admission no. */
+    findStudent: function (q) {
+      q = String(q || '').trim().toUpperCase(); if (!q) return null;
+      var e = data.enrollments.filter(function (x) { return x.yid.toUpperCase() === q; })[0];
+      var st = e ? SA.studentByUid(e.uid) : data.students.filter(function (s) { return s.uid.toUpperCase() === q || s.adm.toUpperCase() === q; })[0];
+      if (!st) return null;
+      var all = SA.enrollmentsOf(st.uid);
+      return { student: st, enrollment: e || all[all.length - 1], all: all, matchedBy: e ? 'yearly' : (st.uid.toUpperCase() === q ? 'uid' : 'adm') };
+    },
+    addStudent: function (schoolId, sessionId, o) {
+      var school = byId(data.schools, schoolId), s = byId(data.sessions, sessionId), r = rng(schoolId + Date.now());
+      var st = newStudent(data, school, r, +o.cls, iso(today()));
+      st.name = o.name; st.gender = o.gender || st.gender; if (o.dob) st.dob = o.dob; if (o.guardian) st.guardian = o.guardian; if (o.phone) st.phone = o.phone;
+      var roll = data.enrollments.filter(function (e) { return e.school === schoolId && e.session === sessionId && e.cls === +o.cls && e.sec === o.sec; }).length + 1;
+      var e = enroll(data, school, s, st, +o.cls, o.sec, roll, r, false); e.marks = null; e.fee.paid = 0; e.fee.pays = [];
+      log('Student ' + st.name + ' added to ' + school.code + ' as ' + e.yid); save(); return { student: st, enrollment: e };
+    },
+    canPromote: function (schoolId, fromId, toId) {
+      return SA.roster(schoolId, fromId).some(function (e) { return e.status === 'Studying'; }) && !SA.roster(schoolId, toId).length;
+    },
+    promote: function (schoolId, fromId, toId) {
+      var school = byId(data.schools, schoolId), from = byId(data.sessions, fromId), to = byId(data.sessions, toId);
+      if (SA.roster(schoolId, toId).length) throw new Error(toId + ' already has students for this school.');
+      var n = promoteSchool(data, school, from, to, rng(schoolId + toId), false);
+      data.enrollments.filter(function (e) { return e.school === schoolId && e.session === toId; }).forEach(function (e) { e.marks = null; e.fee.paid = 0; e.fee.pays = []; });
+      log(n + ' students of ' + school.code + ' promoted to ' + toId + ' with new Student IDs'); save(); return n;
+    },
+    feeFor: feeFor,
     removeLead: function (id) { data.leads = data.leads.filter(function (l) { return l.id !== id; }); save(); }
   };
   global.SA = SA;

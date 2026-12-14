@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Communication · School ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../lib/ewt-theme.css">
+<link rel="stylesheet" href="../../lib/ewt-ui.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ewt-theme')||'light'}catch(e){}</script>
+<style>
+.mod-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;padding:14px 28px;background:var(--school,#7A4F00);color:#FFF;flex-wrap:wrap}
+.mod-top .lg{width:44px;height:44px;border-radius:13px;background:#FFF;display:grid;place-items:center;overflow:hidden;font-weight:800;color:var(--school,#7A4F00)}
+.mod-top .lg img{width:100%;height:100%;object-fit:contain;padding:4px;box-sizing:border-box}
+.mod-top b{font-size:16px} .mod-top small{display:block;font-size:12px;opacity:.8}
+.mod-top a{margin-left:auto;color:#FFF;font-weight:600;font-size:13px;padding:9px 14px;border-radius:11px;background:rgba(255,255,255,.15)}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 60px;display:flex;flex-direction:column;gap:22px}
+.path{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:rgba(0,0,0,.06);padding:2px 6px;border-radius:6px}
+.tbl{width:100%;min-width:0;border-collapse:collapse} .tbl th{text-align:left;font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:10px;background:var(--surface-2)} .tbl td{padding:11px 10px;border-bottom:1px solid var(--line);font-size:13.5px}
+</style>
+</head>
+<body>
+<header class="mod-top" id="top"></header>
+<main class="wrap" id="main"></main>
+<script src="../../lib/ewt-ui.js"></script>
+<script src="../../super-admin/assets/store.js"></script>
+<script>
+(function(){
+  var KEY='communication', TITLE='Communication', CUSTOM=false, BASE='../../';
+  var esc=EwtUI.escape, qs=new URLSearchParams(location.search);
+  var s=SA.school(qs.get('school'))||SA.data.schools[0];
+  document.documentElement.style.setProperty('--school',s.color);
+  document.title=TITLE+' · '+s.name;
+  document.getElementById('top').innerHTML='<span class="lg">'+(s.logo?'<img src="'+s.logo+'" alt="">':esc(s.code))+'</span><span><b>'+esc(s.name)+'</b><small>'+TITLE+(CUSTOM?' · custom page':' · default page')+'</small></span><a href="'+BASE+'school-dashboard.html?school='+s.id+'">← Back to dashboard</a>';
+  var main=document.getElementById('main'), mode=SA.moduleMode(s,KEY), right=SA.modulePath(s,KEY);
+  var banner=CUSTOM
+    ? '<div class="ewt-alert ewt-success"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg><div class="ewt-alert-body"><b>Custom page.</b> Loaded from <span class="path">schools/'+esc(s.slug)+'/'+KEY+'/</span> because '+esc(s.name)+' is set to <b>Custom</b> for '+TITLE+'.</div></div>'
+    : '<div class="ewt-alert ewt-info"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div class="ewt-alert-body"><b>Default page</b> shared by every school (<span class="path">modules/'+KEY+'/</span>). To give '+esc(s.name)+' its own version, set '+TITLE+' to <b>Custom</b> in Super Admin → Module types and upload <span class="path">schools/'+esc(s.slug)+'/'+KEY+'/index.html</span>.</div></div>';
+  if((mode==='custom')!==CUSTOM) banner+='<div class="ewt-alert ewt-warning" style="margin-top:10px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg><div class="ewt-alert-body">'+esc(s.name)+' is set to <b>'+(mode==='custom'?'Custom':'Default')+'</b>, so its users are sent to <a class="link" href="'+BASE+right+'?school='+s.id+'">'+right+'</a>.</div></div>';
+  main.innerHTML='<section><h1 style="margin:0;font-size:26px">'+TITLE+'</h1><p style="margin:4px 0 0;color:var(--muted)">SMS, notices, WhatsApp · '+esc(s.name)+' · Session '+SA.currentSession().id+'</p></section>'+banner+'<div id="content" style="display:flex;flex-direction:column;gap:22px"></div>';
+  window.MOD={school:s,el:document.getElementById('content'),esc:esc};
+})();
+</script>
+<script>
+(function(){var M=window.MOD,s=M.school,ses=SA.currentSession(),r=SA.roster(s.id,ses.id);
+M.el.innerHTML='<section class="kpis"><div class="kpi blue"><div class="t"><b>'+r.length+'</b><small>Students this session</small></div></div><div class="kpi green"><div class="t"><b>'+Object.keys(r.reduce(function(o,e){o[e.cls+e.sec]=1;return o},{})).length+'</b><small>Class sections</small></div></div><div class="kpi orange"><div class="t"><b>'+SA.MONTHS[s.startMonth].slice(0,3)+' – '+SA.MONTHS[SA.endMonthOf(s.startMonth)].slice(0,3)+'</b><small>Session months</small></div></div><div class="kpi purple"><div class="t"><b>'+s.code+'</b><small>School code</small></div></div></section><section class="card" style="align-items:center;text-align:center;padding:40px 20px"><h2 style="margin:0">Build your module screens here</h2><p style="margin:0;color:var(--muted);max-width:560px">This default page receives the school as <span class="path">?school='+s.id+'</span>. Load that school’s data from your API and show it here.</p></section>';})();
+</script>
+</body>
+</html>
