@@ -122,8 +122,7 @@
             return '<button role="menuitem" class="' + k.color + (k.id === c.id ? ' on' : '') + '" data-child="' + k.id + '"><span class="child-av" style="width:36px;height:36px;border-radius:11px;font-size:12.5px">' + k.ini + '</span><span><b>' + k.name + '</b><small>Class ' + k.cls + '</small></span></button>';
           }).join('') + '</div>' +
         '</div>' +
-        '<nav class="nav" aria-label="Main navigation">' + nav + '</nav>' +
-        '<div class="promo" style="margin-top:22px"><b>Need help?</b><span>School office: ' + SCHOOL.office + '<br>Mon–Sat · 8 AM – 3 PM</span><a href="messages.html">Message school</a></div>';
+        '<nav class="nav" aria-label="Main navigation">' + nav + '</nav>';
     }
 
     var tb = document.getElementById('topbar');
@@ -261,9 +260,55 @@
     return html || '<div class="empty">No classes — it’s a holiday.</div>';
   }
 
+  window.EWT_HELP = {
+    sub: 'Call, chat or email', team: 'School office · Elexirweb Tech', phone: SCHOOL.office,
+    email: 'office@elexirweb.tech', extra: ['Message the school', 'Chat with teachers in the app', 'messages.html', 'chat'],
+    hours: 'School office is open Mon–Sat, 8 AM – 3 PM'
+  };
+
   window.EWT = {
     ic: ic, inr: inr, child: child, children: CHILDREN, parent: PARENT, school: SCHOOL,
     toast: toast, countUp: countUp, animate: animate, greeting: greeting, longDate: longDate,
     months: M, days: D, subjects: SUBJECTS, week: WEEK, slots: SLOTS, periodsHTML: periodsHTML
   };
+})();
+
+/* ---- Help & Support button + panel (Elexirweb Tech) ---- */
+(function(){
+  function svg(d,s){return '<svg viewBox="0 0 24 24" width="'+(s||20)+'" height="'+(s||20)+'" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'}
+  var P={
+    help:'<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+    chev:'<path d="M9 18l6-6-6-6"/>', x:'<path d="M18 6L6 18M6 6l12 12"/>',
+    phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8.1 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.8 2z"/>',
+    wa:'<path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/>',
+    mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/>',
+    book:'<path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M8 7h8M8 11h6"/>',
+    chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    ticket:'<path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M13 5v14" stroke-dasharray="2 3"/>'
+  };
+  var cfg=window.EWT_HELP||{};
+  var phone=cfg.phone||'+91 98765 43210', tel=phone.replace(/[^\d+]/g,''), wa=tel.replace('+','');
+  var email=cfg.email||'support@elexirweb.tech';
+  var extra=cfg.extra||['Raise a support ticket','We reply within 2 hours','#','ticket'];
+  var sb=document.getElementById('sidebar'); if(!sb) return;
+  var wrap=document.createElement('div'); wrap.className='help-wrap';
+  wrap.innerHTML='<button class="help-btn" type="button" id="helpBtn" aria-haspopup="dialog"><span class="hi">'+svg(P.help,22)+'</span><span class="ht"><b>Help &amp; Support</b><small>'+(cfg.sub||'Call, chat or email us')+'</small></span><span class="hc">'+svg(P.chev,16)+'</span></button>';
+  sb.appendChild(wrap);
+  var m=document.createElement('div'); m.className='help-modal'; m.id='helpModal'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-labelledby','helpTitle');
+  function opt(href,col,icon,b,s,ext){return '<a class="help-opt" href="'+href+'"'+(ext?' target="_blank" rel="noopener"':'')+'><span class="oi" style="background:'+col+'">'+svg(icon)+'</span><span class="ot"><b>'+b+'</b><small>'+s+'</small></span>'+svg(P.chev,16)+'</a>'}
+  m.innerHTML='<div class="help-sheet"><div class="help-top"><span class="hi">'+svg(P.help,26)+'</span><div><h2 id="helpTitle">How can we help?</h2><p>'+(cfg.team||'Elexirweb Tech support team')+'</p></div><button class="x" type="button" data-hclose aria-label="Close">'+svg(P.x,16)+'</button></div>'+
+    '<div class="help-body">'+
+      opt('tel:'+tel,'linear-gradient(145deg,#16995A,#0F6E40)',P.phone,'Call us',phone)+
+      opt('https://wa.me/'+wa,'linear-gradient(145deg,#25D366,#128C4A)',P.wa,'Chat on WhatsApp','Quick replies during working hours',true)+
+      opt('mailto:'+email,'linear-gradient(145deg,#2F6BEF,#1C4FC0)',P.mail,'Email us',email)+
+      opt(extra[2],'linear-gradient(145deg,#F5A524,#C77A00)',P[extra[3]]||P.chat,extra[0],extra[1])+
+      opt(cfg.faq||'#','linear-gradient(145deg,#7C4DDB,#5631A8)',P.book,'Help centre &amp; FAQs','Guides for common questions')+
+      '<div class="help-hours"><i></i>'+(cfg.hours||'Support is available Mon–Sat, 9 AM – 7 PM')+'</div>'+
+    '</div></div>';
+  document.body.appendChild(m);
+  var btn=document.getElementById('helpBtn');
+  function close(){m.classList.remove('open');btn.focus()}
+  btn.addEventListener('click',function(){m.classList.add('open');document.body.classList.remove('nav-open');setTimeout(function(){m.querySelector('[data-hclose]').focus()},50)});
+  m.addEventListener('click',function(e){if(e.target===m||e.target.closest('[data-hclose]'))close()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&m.classList.contains('open'))close()});
 })();
