@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="../lib/ewt-ui.css">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('ewt-theme')||'light'}catch(e){}</script>
 </head>
 <body data-page="profile" data-title="Profile & Settings">
@@ -18,7 +19,7 @@
     <main class="content">
       <section class="page-head">
         <div><h1>Profile &amp; Settings</h1><p>Your child’s details, your contact info and app settings</p></div>
-        <a class="btn btn-ghost" href="login.html"><svg class="ico"><use href="#i-logout"/></svg>Log out</a>
+        <a class="btn btn-ghost" href="login.html" id="logout"><svg class="ico"><use href="#i-logout"/></svg>Log out</a>
       </section>
 
       <section class="grid g-main">
@@ -92,6 +93,7 @@
   </div>
 </div>
 <nav class="bottom-nav" id="bottomNav" aria-label="Quick navigation"></nav>
+<script src="../lib/ewt-ui.js"></script>
 <script src="assets/app.js"></script>
 <script>
 (function(){
@@ -113,6 +115,7 @@ document.addEventListener('ewt:theme',function(e){dt.checked=e.detail==='dark'})
 $$('.set-row .switch input').forEach(function(s){if(s.id!=='darkToggle') s.onchange=function(){E.toast(s.getAttribute('aria-label')+(s.checked?' turned on':' turned off'))}});
 $('#pwForm').onsubmit=function(e){e.preventDefault();if($('#pw1').value!==$('#pw2').value){$('#pw2').setCustomValidity('Passwords do not match');$('#pw2').reportValidity();return}$('#pwModal').classList.remove('open');e.target.reset();E.toast('Password updated')};
 $('#pw2').oninput=function(){this.setCustomValidity('')};
+$('#logout').onclick=function(e){e.preventDefault();var href=this.href;EwtUI.confirm({title:'Log out?',text:'You will need to sign in again to see '+c.first+'’s updates.',confirmText:'Log out',danger:true}).then(function(ok){if(ok)location.href=href})};
 })();
 </script>
 </body>

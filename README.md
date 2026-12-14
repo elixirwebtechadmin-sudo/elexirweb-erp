@@ -8,6 +8,8 @@ By **Elexirweb Tech**. Responsive HTML/CSS/JS screens for a school ERP. There's 
 | `school-dashboard.html` | School admin dashboard: attendance, fee chart, calendar, notices, top performers, payments |
 | `super-admin.html` | Multi-school SaaS super admin panel: schools, plans, MRR, renewals, tickets, "Add school" form |
 | `parent/` | Parent portal: 11 separate pages (see below) |
+| `components.html` | Demo and how-to for the UI library |
+| `lib/ewt-ui.css`, `lib/ewt-ui.js` | Elexirweb UI library (see below) |
 | `archive/school-dashboard-v1.html` | First version of the school dashboard |
 
 ## Parent portal (`parent/`)
@@ -27,6 +29,29 @@ By **Elexirweb Tech**. Responsive HTML/CSS/JS screens for a school ERP. There's 
 | `profile.html` | Child details, edit parent details, notification and dark-mode settings, change password |
 
 All parent pages share `parent/assets/style.css` and `parent/assets/app.js`. The sidebar, top bar, phone bottom bar, child switcher and dark mode are built by `app.js`, so the menu only needs changing in one place. The sample data (children, parent, timetable) is at the top of `app.js`.
+
+## Elexirweb UI library (`lib/`)
+
+A small library with no dependencies (no jQuery) that follows the page's theme and dark mode. Add it to any page:
+
+```html
+<link rel="stylesheet" href="lib/ewt-ui.css">
+<script src="lib/ewt-ui.js"></script>
+```
+
+| Feature | Example |
+|---|---|
+| Notify (toasts) | `EwtUI.notify.success('Saved!', { title: 'Done', action: { label: 'Undo', onClick: fn } })` |
+| Alert | `EwtUI.alert({ type: 'success', title: 'Published' })` |
+| Confirm | `EwtUI.confirm({ title: 'Delete?', danger: true }).then(ok => …)` |
+| Prompt | `EwtUI.prompt({ title: 'Reason', required: true }).then(text => …)` |
+| Inline alert | `EwtUI.banner('warning', 'Fees due soon')`, or use `.ewt-alert ewt-warning` markup |
+| DataTable | `new EwtUI.DataTable('#el', { columns, data, selectable: true })`: search, sort, pages, filters, bulk actions, CSV export, print, card layout on phones |
+
+See `components.html` for live demos and every option. Where it's used:
+- **Super admin:** the schools table, plus suspend/re-activate confirmations, Undo, reminders and export.
+- **School dashboard:** the fee payments table, "Record payment" (prompt), the Send Notice and Attendance quick actions, and the reminder confirmation.
+- **Parent portal:** all messages, the marks table on Results, Undo on Homework, and the log-out confirmation.
 
 ## Features
 - Theme: cream, brown-gold and blue, with the Poppins font

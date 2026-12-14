@@ -197,16 +197,10 @@
     }
   });
 
-  /* Toast */
-  var toastEl;
-  function toast(msg) {
-    if (!toastEl) {
-      toastEl = document.createElement('div'); toastEl.className = 'toast'; toastEl.setAttribute('role', 'status');
-      body.appendChild(toastEl);
-    }
-    toastEl.innerHTML = ic('tick') + '<span>' + msg + '</span>';
-    toastEl.classList.add('show');
-    clearTimeout(toastEl._t); toastEl._t = setTimeout(function () { toastEl.classList.remove('show'); }, 2800);
+  /* Toast — uses the Elexirweb UI library (lib/ewt-ui.js) when it is loaded */
+  function toast(msg, opts) {
+    if (window.EwtUI) return window.EwtUI.notify(msg, Object.assign({ type: 'success' }, opts));
+    alert(msg);
   }
 
   /* Count-up for [data-count] */

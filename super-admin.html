@@ -411,7 +411,6 @@ tbody tr:hover{background:var(--surface-2)}
 .rev-row{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
 .btn{white-space:nowrap}
 .school b{white-space:nowrap}
-.schools-table{min-width:760px}
 .grid-side{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
 @media (max-width:1560px){.grid-side{grid-template-columns:1fr}.grid-side>.stack:last-child{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}}
 .stack{display:flex;flex-direction:column;gap:24px;min-width:0}
@@ -432,18 +431,6 @@ tbody tr:hover{background:var(--surface-2)}
   .sheet{padding:20px;border-radius:24px 24px 0 0;max-height:92vh;align-self:flex-end}
   .modal{padding:0}
   .mini-search{max-width:none;min-width:0;flex:1 1 100%}
-  /* table → cards */
-  .schools-table{min-width:0}
-  .schools-table thead{display:none}
-  .schools-table, .schools-table tbody, .schools-table tr, .schools-table td{display:block;width:100%}
-  .schools-table tr{background:var(--surface-2);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
-  .schools-table td{border:0;padding:6px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}
-  .schools-table td::before{content:attr(data-label);font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-  .schools-table td:first-child{padding-bottom:12px;margin-bottom:6px;border-bottom:1px dashed var(--line)}
-  .schools-table td:first-child::before,.schools-table td:last-child::before{display:none}
-  .schools-table td:last-child{justify-content:flex-end}
-  .schools-table .usage{min-width:150px}
-  .table-wrap{overflow:visible;margin:0;padding:0}
 }
 
 /* ================= COLOURED SIDEBAR + HELP BUTTON ================= */
@@ -500,7 +487,11 @@ tbody tr:hover{background:var(--surface-2)}
   .help-sheet{border-radius:24px 24px 0 0;max-height:92vh}
   .help-top{border-radius:24px 24px 0 0}
 }
+#schoolsTable .usage{min-width:120px}
+#schoolsTable td.nowrap{white-space:nowrap}
+#filters{margin:0}
 </style>
+<link rel="stylesheet" href="lib/ewt-ui.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -702,18 +693,10 @@ tbody tr:hover{background:var(--surface-2)}
               <h2>Schools<small id="schoolCount">Showing all schools</small></h2>
               <button class="btn btn-brand right" data-open="addSchool"><svg class="ico"><use href="#i-plus"/></svg>Add school</button>
             </div>
-            <div class="toolbar">
-              <label class="mini-search"><svg class="ico" style="width:16px;height:16px"><use href="#i-search"/></svg><input id="schoolSearch" placeholder="Search by school or city" aria-label="Search schools"></label>
-              <div class="filters" id="filters">
-                <button class="on" data-f="all">All</button><button data-f="Active">Active</button><button data-f="Trial">Trial</button><button data-f="Overdue">Overdue</button><button data-f="Suspended">Suspended</button>
-              </div>
+            <div class="filters" id="filters">
+              <button class="on" data-f="all">All</button><button data-f="Active">Active</button><button data-f="Trial">Trial</button><button data-f="Overdue">Overdue</button><button data-f="Suspended">Suspended</button>
             </div>
-            <div class="table-wrap">
-              <table class="schools-table">
-                <thead><tr><th>School</th><th>Plan</th><th>Students</th><th>Usage</th><th>Renewal</th><th>Status</th><th></th></tr></thead>
-                <tbody id="tbody"></tbody>
-              </table>
-            </div>
+            <div id="schoolsTable"></div>
           </div>
 
           <div id="plans" style="display:flex;flex-direction:column;gap:14px">
@@ -811,7 +794,6 @@ tbody tr:hover{background:var(--surface-2)}
     </div>
   </form>
 </div>
-<div class="toast" id="toast" role="status"><svg class="ico"><use href="#i-tick"/></svg><span id="toastMsg">School created</span></div>
 
 <nav class="bottom-nav" aria-label="Quick navigation">
   <a href="#" class="on"><svg class="ico"><use href="#i-home"/></svg>Home</a>
@@ -821,6 +803,7 @@ tbody tr:hover{background:var(--surface-2)}
   <a href="#" id="moreBtn"><svg class="ico"><use href="#i-menu"/></svg>More</a>
 </nav>
 
+<script src="lib/ewt-ui.js"></script>
 <script>
 (function(){
   var $=function(s){return document.querySelector(s)}, $$=function(s){return document.querySelectorAll(s)};
@@ -836,7 +819,7 @@ tbody tr:hover{background:var(--surface-2)}
   function setTheme(t){root.dataset.theme=t;$('#themeIco').setAttribute('href',t==='dark'?'#i-sun':'#i-moon');try{localStorage.setItem('ewt-theme',t)}catch(e){}drawChart()}
   $('#themeBtn').onclick=function(){setTheme(root.dataset.theme==='dark'?'light':'dark')};
   addEventListener('keydown',function(e){
-    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();($('#globalSearch').offsetParent?$('#globalSearch'):$('#schoolSearch')).focus()}
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();($('#globalSearch').offsetParent?$('#globalSearch'):document.querySelector('#schoolsTable .ewt-dt-search input')).focus()}
     if(e.key==='Escape') closeModal();
   });
 
@@ -894,40 +877,66 @@ tbody tr:hover{background:var(--surface-2)}
   $$('[data-range]').forEach(function(b){b.onclick=function(){$$('[data-range]').forEach(function(x){x.classList.remove('on');x.setAttribute('aria-selected','false')});b.classList.add('on');b.setAttribute('aria-selected','true');range=+b.dataset.range;drawChart()}});
   addEventListener('resize',function(){clearTimeout(window.__r);window.__r=setTimeout(drawChart,120)});
 
-  /* Schools (sample data — connect to your API) */
+  /* Schools — EwtUI.DataTable (sample data, connect to your API) */
+  var U=window.EwtUI;
   var colors=['blue','green','orange','purple','red'];
   var schools=[
-    ['Sunrise Public School','Nagpur','Premium',2140,82,'12 Mar 2027','Active'],
-    ['Green Valley School','Pune','Standard',640,35,'07 Dec 2027','Active'],
-    ["St. Mary's Convent",'Indore','Premium',1820,74,'21 Jan 2027','Active'],
-    ['Little Stars Academy','Bhopal','Basic',280,91,'02 Dec 2026','Overdue'],
-    ['Delhi Heritage School','New Delhi','Enterprise',5400,58,'30 Jun 2027','Active'],
-    ['Bright Minds International','Hyderabad','Standard',910,88,'18 Dec 2026','Trial'],
-    ['Riverside Model School','Nashik','Basic',190,22,'15 Nov 2026','Suspended'],
-    ['Lotus Valley School','Jaipur','Premium',2600,69,'09 Aug 2027','Active']
-  ];
-  var stC={Active:'green',Trial:'blue',Overdue:'orange',Suspended:'red'}, plC={Basic:'blue',Standard:'green',Premium:'orange',Enterprise:'purple',Trial:'blue'};
-  var filter='all',q='';
+    ['Sunrise Public School','Nagpur','Premium',2140,82,'2027-03-12','Active'],
+    ['Green Valley School','Pune','Standard',640,35,'2027-12-07','Active'],
+    ["St. Mary's Convent",'Indore','Premium',1820,74,'2027-01-21','Active'],
+    ['Little Stars Academy','Bhopal','Basic',280,91,'2026-12-02','Overdue'],
+    ['Delhi Heritage School','New Delhi','Enterprise',5400,58,'2027-06-30','Active'],
+    ['Bright Minds International','Hyderabad','Standard',910,88,'2026-12-18','Trial'],
+    ['Riverside Model School','Nashik','Basic',190,22,'2026-11-15','Suspended'],
+    ['Lotus Valley School','Jaipur','Premium',2600,69,'2027-08-09','Active'],
+    ['Silver Oak Academy','Pune','Standard',820,47,'2027-04-18','Active'],
+    ['Kendriya Model School','Nagpur','Basic',300,96,'2026-12-28','Overdue'],
+    ['Blue Bells School','Indore','Standard',990,61,'2027-02-11','Active'],
+    ['Cambridge Heights','Hyderabad','Premium',2210,77,'2027-05-05','Active'],
+    ['Wisdom Tree School','Jaipur','Basic',240,18,'2027-01-02','Trial'],
+    ['Navodaya Public School','Nashik','Standard',760,53,'2027-09-14','Active'],
+    ['Pearl International','New Delhi','Enterprise',4800,64,'2027-07-22','Active'],
+    ['Little Angels School','Bhopal','Basic',210,84,'2026-12-10','Overdue']
+  ].map(function(s,i){return {name:s[0],city:s[1],plan:s[2],students:s[3],usage:s[4],renewal:s[5],status:s[6],color:colors[i%colors.length]}});
+  var stC={Active:'green',Trial:'blue',Overdue:'orange',Suspended:'red'}, plC={Basic:'blue',Standard:'green',Premium:'orange',Enterprise:'purple'};
   function initials(n){return n.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).slice(0,2).map(function(w){return w[0]}).join('').toUpperCase()}
-  function drawSchools(){
-    var list=schools.filter(function(s){return (filter==='all'||s[6]===filter)&&(s[0]+' '+s[1]).toLowerCase().indexOf(q)>-1});
-    $('#schoolCount').textContent=list.length+' of '+schools.length+' schools';
-    $('#tbody').innerHTML=list.length?list.map(function(s,i){
-      var c=colors[schools.indexOf(s)%colors.length];
-      return '<tr><td data-label="School"><div class="school '+c+'"><span class="logo">'+initials(s[0])+'</span><div><b>'+s[0]+'</b><small>'+s[1]+'</small></div></div></td>'+
-        '<td data-label="Plan"><span class="pill '+plC[s[2]]+'">'+s[2]+'</span></td>'+
-        '<td data-label="Students"><b>'+s[3].toLocaleString('en-IN')+'</b></td>'+
-        '<td data-label="Usage"><div class="usage"><div class="track"><i data-w="'+s[4]+'"></i></div><em>'+s[4]+'%</em></div></td>'+
-        '<td data-label="Renewal">'+s[5]+'</td>'+
-        '<td data-label="Status"><span class="status '+stC[s[6]]+'">'+s[6]+'</span></td>'+
-        '<td><button class="act" aria-label="Actions for '+s[0]+'"><svg class="ico" style="width:16px;height:16px"><use href="#i-dots"/></svg></button></td></tr>';
-    }).join(''):'<tr><td colspan="7" class="empty">No schools match your search.</td></tr>';
-    requestAnimationFrame(function(){requestAnimationFrame(function(){$$('#tbody .track i').forEach(function(i){i.style.width=i.dataset.w+'%'})})});
-  }
-  $$('#filters button').forEach(function(b){b.onclick=function(){$$('#filters button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');filter=b.dataset.f;drawSchools()}});
-  $('#schoolSearch').oninput=function(e){q=e.target.value.trim().toLowerCase();drawSchools()};
-  $('#globalSearch').oninput=function(e){$('#schoolSearch').value=e.target.value;q=e.target.value.trim().toLowerCase();drawSchools()};
-  drawSchools();
+  function fdate(iso){var d=new Date(iso);return String(d.getDate()).padStart(2,'0')+' '+M[d.getMonth()].slice(0,3)+' '+d.getFullYear()}
+  function ic(n){return '<svg class="ico" style="width:16px;height:16px"><use href="#i-'+n+'"/></svg>'}
+  var dt=new U.DataTable('#schoolsTable',{
+    title:'Schools on Elexirweb Tech', filename:'schools', pageSize:8, pageSizes:[8,16,32], selectable:true,
+    searchPlaceholder:'Search school or city…', toolbar:$('#filters'),
+    columns:[
+      {key:'name',label:'School',searchText:function(r){return r.name+' '+r.city},render:function(r){return '<div class="school '+r.color+'"><span class="logo">'+initials(r.name)+'</span><div><b>'+U.escape(r.name)+'</b><small>'+U.escape(r.city)+'</small></div></div>'}},
+      {key:'plan',label:'Plan',render:function(r){return '<span class="pill '+plC[r.plan]+'">'+r.plan+'</span>'}},
+      {key:'students',label:'Students',type:'number',render:function(r){return '<b>'+r.students.toLocaleString('en-IN')+'</b>'}},
+      {key:'usage',label:'Usage',type:'number',exportValue:function(r){return r.usage+'%'},render:function(r){return '<div class="usage"><div class="track"><i style="width:'+r.usage+'%"></i></div><em>'+r.usage+'%</em></div>'}},
+      {key:'renewal',label:'Renewal',type:'date',className:'nowrap',exportValue:function(r){return fdate(r.renewal)},render:function(r){return fdate(r.renewal)}},
+      {key:'status',label:'Status',render:function(r){return '<span class="status '+stC[r.status]+'">'+r.status+'</span>'}},
+      {label:'',actions:true,sortable:false,export:false,render:function(r){
+        return '<div style="display:flex;gap:6px;justify-content:flex-end">'+
+          (r.status==='Overdue'||r.status==='Trial'?'<button class="act" data-action="remind" title="Send payment reminder" aria-label="Send payment reminder to '+U.escape(r.name)+'">'+ic('bell')+'</button>':'')+
+          (r.status==='Suspended'?'<button class="act" data-action="activate" title="Re-activate" aria-label="Re-activate '+U.escape(r.name)+'" style="color:var(--c-green)">'+ic('tick')+'</button>':'<button class="act" data-action="suspend" title="Suspend" aria-label="Suspend '+U.escape(r.name)+'" style="color:var(--c-red)">'+ic('x')+'</button>')+
+        '</div>'}}
+    ],
+    data:schools,
+    selectionActions:[
+      {label:'Send reminder',onClick:function(rows){U.notify.success('Payment reminder sent to '+rows.length+' school'+(rows.length>1?'s':''),{title:'Reminders sent'});dt.clearSelection()}},
+      {label:'Suspend',danger:true,onClick:function(rows){U.confirm({title:'Suspend '+rows.length+' school'+(rows.length>1?'s':'')+'?',text:'Their staff, parents and students will lose access until you re-activate them.',confirmText:'Suspend',danger:true}).then(function(ok){if(!ok)return;rows.forEach(function(r){r.status='Suspended'});dt.clearSelection();U.notify.warning(rows.length+' school'+(rows.length>1?'s':'')+' suspended',{title:'Suspended'})})}}
+    ]
+  });
+  function count(){var n=dt.getRows().length;$('#schoolCount').textContent=n+' of '+dt.data.length+' schools'}
+  dt.on('render',count); count();
+  dt.on('export',function(e){U.notify.success(e.rows+' schools exported to CSV')});
+  dt.on('action',function(e){
+    var r=e.row;
+    if(e.action==='remind'){U.notify.success('Payment reminder sent to '+r.name,{title:'Reminder sent'})}
+    if(e.action==='suspend'){U.confirm({title:'Suspend '+r.name+'?',text:'Staff, parents and students of this school will lose access until you re-activate it.',confirmText:'Suspend school',danger:true}).then(function(ok){if(!ok)return;var old=r.status;dt.updateRow(r,{status:'Suspended'});U.notify(r.name+' has been suspended.',{type:'warning',title:'School suspended',duration:6000,action:{label:'Undo',onClick:function(){dt.updateRow(r,{status:old});U.notify.success(r.name+' is active again')}}})})}
+    if(e.action==='activate'){U.confirm({type:'question',title:'Re-activate '+r.name+'?',text:'Everyone at this school will get access again.',confirmText:'Re-activate'}).then(function(ok){if(ok){dt.updateRow(r,{status:'Active'});U.notify.success(r.name+' is active again',{title:'Re-activated'})}})}
+  });
+  $$('#filters button').forEach(function(b){b.onclick=function(){$$('#filters button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');var f=b.dataset.f;dt.setFilter(f==='all'?null:function(r){return r.status===f})}});
+  $('#globalSearch').oninput=function(e){dt.search(e.target.value)};
+  $$('.btn-glass').forEach(function(b){if(/Export report/.test(b.textContent))b.onclick=function(){dt.exportCSV('schools-report')}});
+  var renewBtn=document.querySelector('.promo a'); if(renewBtn) renewBtn.onclick=function(e){e.preventDefault();U.confirm({type:'info',title:'Review 9 renewals',text:'Send a renewal reminder to the 9 schools whose plans end before 31 Dec?',confirmText:'Send reminders'}).then(function(ok){if(ok)U.notify.success('Renewal reminders sent to 9 schools',{title:'Done'})})};
 
   /* Regions */
   var regions=[['Pune',18],['Nagpur',14],['Indore',11],['Jaipur',9],['Hyderabad',8]];
@@ -945,10 +954,10 @@ tbody tr:hover{background:var(--surface-2)}
     e.preventDefault();
     var plan=$('input[name="plan"]:checked').value, d=new Date(); d.setFullYear(d.getFullYear()+(plan==='Trial'?0:1)); if(plan==='Trial') d.setDate(d.getDate()+30);
     var nm=$('#fName').value.trim();
-    schools.unshift([nm,$('#fCity').value.trim(),plan==='Trial'?'Standard':plan,+$('#fStudents').value||0,0,String(d.getDate()).padStart(2,'0')+' '+M[d.getMonth()].slice(0,3)+' '+d.getFullYear(),plan==='Trial'?'Trial':'Active']);
-    filter='all';$$('#filters button').forEach(function(x){x.classList.toggle('on',x.dataset.f==='all')});
-    drawSchools();closeModal();e.target.reset();
-    $('#toastMsg').textContent=nm+' added to the platform';$('#toast').classList.add('show');setTimeout(function(){$('#toast').classList.remove('show')},2600);
+    $$('#filters button').forEach(function(x){x.classList.toggle('on',x.dataset.f==='all')});dt.setFilter(null);dt.search('');
+    dt.addRow({name:nm,city:$('#fCity').value.trim(),plan:plan==='Trial'?'Standard':plan,students:+$('#fStudents').value||0,usage:0,renewal:d.toISOString().slice(0,10),status:plan==='Trial'?'Trial':'Active',color:colors[dt.data.length%colors.length]});
+    closeModal();e.target.reset();
+    U.notify.success(nm+' has been added to the platform. Login details were emailed to the school admin.',{title:'School created'});
     document.getElementById('schools').scrollIntoView({behavior:'smooth',block:'start'});
   };
 

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI Components · Elexirweb Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="parent/assets/style.css">
+<link rel="stylesheet" href="lib/ewt-ui.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('ewt-theme')||'light'}catch(e){}</script>
+<style>
+body{padding:0}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px;display:flex;flex-direction:column;gap:28px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.01em}
+.top p{margin:2px 0 0;color:var(--muted)}
+.top .spacer{flex:1}
+.sec{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sec>h2{margin:0;font-size:20px;display:flex;align-items:center;gap:10px}
+.sec>h2 .n{width:32px;height:32px;border-radius:10px;background:var(--gold-soft);color:var(--brand);display:grid;place-items:center;font-size:14px}
+.sec>p{margin:-8px 0 0;color:var(--muted);font-size:13.5px}
+.demo-row{display:flex;gap:10px;flex-wrap:wrap}
+pre{max-width:100%;min-width:0;margin:0;background:#1F1402;color:#F3E6CF;border-radius:16px;padding:16px 18px;font-size:12.5px;line-height:1.6;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre .c{color:#B8986A}pre .s{color:#9BE3B8}pre .k{color:#F5C25E}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+.toc{display:flex;gap:8px;flex-wrap:wrap}
+.toc a{font-size:13px;font-weight:600;padding:8px 14px;border-radius:99px;background:var(--surface);border:1px solid var(--line)}
+.toc a:hover{border-color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand-mark" style="width:52px;height:52px;border-radius:16px;background:linear-gradient(145deg,#F5A524,#D98700);color:#2A1B03;display:grid;place-items:center">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M8 11l4-2 4 2-4 2z"/></svg>
+    </div>
+    <div><h1>Elexirweb UI</h1><p>Notify · Alert, confirm &amp; prompt · Inline alerts · DataTable — no dependencies</p></div>
+    <div class="spacer"></div>
+    <button class="btn btn-ghost" id="themeBtn" type="button">Toggle dark mode</button>
+    <a class="btn btn-brand" href="index.html">Back to home</a>
+  </header>
+
+  <nav class="toc" aria-label="Sections"><a href="#setup">Setup</a><a href="#notify">Notify</a><a href="#dialogs">Alert &amp; confirm</a><a href="#banners">Inline alerts</a><a href="#datatable">DataTable</a></nav>
+
+  <section class="sec" id="setup">
+    <h2><span class="n">1</span>Setup</h2>
+    <p>Add two files to any page. They pick up the page’s theme colours and dark mode automatically.</p>
+    <pre><span class="k">&lt;link</span> rel=<span class="s">"stylesheet"</span> href=<span class="s">"lib/ewt-ui.css"</span><span class="k">&gt;</span>
+<span class="k">&lt;script</span> src=<span class="s">"lib/ewt-ui.js"</span><span class="k">&gt;&lt;/script&gt;</span>
+<span class="c">// everything is on window.EwtUI</span></pre>
+  </section>
+
+  <section class="sec" id="notify">
+    <h2><span class="n">2</span>Notify</h2>
+    <p>Toast messages. They pause when you hover, stack up to 5, and sit at the top on phones.</p>
+    <div class="card">
+      <div class="demo-row">
+        <button class="ewt-btn ewt-btn-primary" data-n="success">Success</button>
+        <button class="ewt-btn ewt-btn-danger" data-n="error">Error</button>
+        <button class="ewt-btn ewt-btn-ghost" data-n="warning">Warning</button>
+        <button class="ewt-btn ewt-btn-ghost" data-n="info">Info</button>
+        <button class="ewt-btn ewt-btn-ghost" id="nUndo">With “Undo”</button>
+        <button class="ewt-btn ewt-btn-ghost" id="nSticky">Stays until closed</button>
+        <button class="ewt-btn ewt-btn-ghost" id="nBottom">Bottom-left</button>
+        <button class="ewt-btn ewt-btn-ghost" id="nClear">Clear all</button>
+      </div>
+    </div>
+    <pre>EwtUI.notify.success(<span class="s">'Fee of ₹12,500 received'</span>);
+EwtUI.notify.error(<span class="s">'Payment failed'</span>, { title: <span class="s">'UPI error'</span> });
+EwtUI.notify(<span class="s">'Student archived'</span>, {
+  type: <span class="s">'info'</span>, duration: 6000, position: <span class="s">'bottom-right'</span>,
+  action: { label: <span class="s">'Undo'</span>, onClick: () =&gt; restore() }
+});
+EwtUI.notify.config({ position: <span class="s">'top-center'</span>, duration: 5000 }); <span class="c">// change defaults</span></pre>
+  </section>
+
+  <section class="sec" id="dialogs">
+    <h2><span class="n">3</span>Alert, confirm &amp; prompt</h2>
+    <p>Pop-up dialogs that return a Promise. Esc or a click outside cancels. On phones they slide up from the bottom.</p>
+    <div class="card">
+      <div class="demo-row">
+        <button class="ewt-btn ewt-btn-ghost" id="dAlert">Alert</button>
+        <button class="ewt-btn ewt-btn-ghost" id="dSuccess">Success alert</button>
+        <button class="ewt-btn ewt-btn-primary" id="dConfirm">Confirm</button>
+        <button class="ewt-btn ewt-btn-danger" id="dDanger">Delete (danger)</button>
+        <button class="ewt-btn ewt-btn-ghost" id="dPrompt">Prompt</button>
+        <button class="ewt-btn ewt-btn-ghost" id="dNotice">Prompt (multi-line)</button>
+      </div>
+    </div>
+    <pre>EwtUI.alert({ type: <span class="s">'success'</span>, title: <span class="s">'Saved'</span>, text: <span class="s">'Timetable published.'</span> });
+
+<span class="k">const</span> ok = <span class="k">await</span> EwtUI.confirm({
+  title: <span class="s">'Delete this student?'</span>, text: <span class="s">'This cannot be undone.'</span>,
+  confirmText: <span class="s">'Delete'</span>, danger: <span class="k">true</span>
+});
+<span class="k">if</span> (ok) deleteStudent();
+
+<span class="k">const</span> reason = <span class="k">await</span> EwtUI.prompt({
+  title: <span class="s">'Reason for leave'</span>, placeholder: <span class="s">'e.g. Fever'</span>, required: <span class="k">true</span>
+}); <span class="c">// null if cancelled</span></pre>
+  </section>
+
+  <section class="sec" id="banners">
+    <h2><span class="n">4</span>Inline alerts</h2>
+    <p>Banners inside the page. Add <code>data-ewt-dismiss</code> to a button to make one closable.</p>
+    <div class="card" id="bannerBox" style="gap:12px">
+      <div class="ewt-alert ewt-success"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><div class="ewt-alert-body"><b>Attendance saved.</b> 42 of 44 students marked present.</div><button type="button" data-ewt-dismiss aria-label="Dismiss"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+      <div class="ewt-alert ewt-warning"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div class="ewt-alert-body"><b>Fees due soon.</b> Term 3 fees close on 15 December.</div></div>
+      <div class="ewt-alert ewt-error"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg><div class="ewt-alert-body"><b>SMS credits finished.</b> Top up to keep sending messages to parents.</div></div>
+      <div class="ewt-alert ewt-info"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><div class="ewt-alert-body"><b>New:</b> report cards can now be downloaded as PDF.</div></div>
+      <div class="demo-row"><button class="ewt-btn ewt-btn-ghost ewt-btn-sm" id="addBanner">Add one with JavaScript</button></div>
+    </div>
+    <pre><span class="k">const</span> el = EwtUI.banner(<span class="s">'success'</span>, <span class="s">'Report cards published.'</span>, { title: <span class="s">'Done!'</span> });
+document.querySelector(<span class="s">'#box'</span>).prepend(el);</pre>
+  </section>
+
+  <section class="sec" id="datatable">
+    <h2><span class="n">5</span>DataTable</h2>
+    <p>Search, click headers to sort, pages, row selection with bulk actions, custom filters, CSV export and print. On phones each row turns into a card.</p>
+    <div class="card"><div id="studentsTable"></div></div>
+    <pre><span class="k">const</span> dt = <span class="k">new</span> EwtUI.DataTable(<span class="s">'#studentsTable'</span>, {
+  title: <span class="s">'Students'</span>, filename: <span class="s">'students'</span>, pageSize: 10, selectable: <span class="k">true</span>,
+  columns: [
+    { key: <span class="s">'name'</span>, label: <span class="s">'Student'</span>, render: r =&gt; `&lt;b&gt;${r.name}&lt;/b&gt;` },
+    { key: <span class="s">'cls'</span>, label: <span class="s">'Class'</span> },
+    { key: <span class="s">'fee'</span>, label: <span class="s">'Fee due'</span>, type: <span class="s">'number'</span>, render: r =&gt; <span class="s">'₹'</span> + r.fee },
+    { key: <span class="s">'joined'</span>, label: <span class="s">'Joined'</span>, type: <span class="s">'date'</span>, hideOnMobile: <span class="k">true</span> },
+    { label: <span class="s">''</span>, actions: <span class="k">true</span>, sortable: <span class="k">false</span>, export: <span class="k">false</span>,
+      render: () =&gt; <span class="s">'&lt;button data-action="delete"&gt;Delete&lt;/button&gt;'</span> }
+  ],
+  data: students,
+  selectionActions: [{ label: <span class="s">'Delete selected'</span>, danger: <span class="k">true</span>, onClick: rows =&gt; dt.removeRows(rows) }]
+});
+dt.on(<span class="s">'action'</span>, ({ action, row }) =&gt; { <span class="c">/* handle row buttons */</span> });
+dt.setFilter(r =&gt; r.status === <span class="s">'Active'</span>);   <span class="c">// custom filter (e.g. from chips)</span>
+dt.search(<span class="s">'sharma'</span>); dt.sort(<span class="s">'fee'</span>, <span class="s">'desc'</span>); dt.exportCSV(); dt.print();</pre>
+  </section>
+</div>
+
+<script src="lib/ewt-ui.js"></script>
+<script>
+(function(){
+  var U=EwtUI, $=function(s){return document.querySelector(s)};
+  // theme
+  $('#themeBtn').onclick=function(){var t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('ewt-theme',t)}catch(e){}};
+
+  // notify
+  var msgs={success:['Fee received','₹12,500 paid by Rajesh Sharma for Aarav (8-B).'],error:['Payment failed','The UPI request timed out. Please try again.'],warning:['Low attendance','5 students in Class 9-C are below 75%.'],info:['Heads up','Report cards will be published on Friday.']};
+  document.querySelectorAll('[data-n]').forEach(function(b){b.onclick=function(){var m=msgs[b.dataset.n];U.notify[b.dataset.n](m[1],{title:m[0]})}});
+  $('#nUndo').onclick=function(){U.notify('Riya Patel was moved to Class 6-B.',{type:'info',title:'Student moved',duration:6000,action:{label:'Undo',onClick:function(){U.notify.success('Move undone')}}})};
+  $('#nSticky').onclick=function(){U.notify.warning('This message stays until you close it.',{title:'Server maintenance tonight',duration:0})};
+  $('#nBottom').onclick=function(){U.notify.success('Saved as draft.',{position:'bottom-left'})};
+  $('#nClear').onclick=function(){U.notify.clear()};
+
+  // dialogs
+  $('#dAlert').onclick=function(){U.alert({title:'School closed tomorrow',text:'Due to heavy rain, the school will remain closed on Tuesday.'})};
+  $('#dSuccess').onclick=function(){U.alert({type:'success',title:'Timetable published',text:'All teachers and parents can now see the new timetable.',confirmText:'Great!'})};
+  $('#dConfirm').onclick=function(){U.confirm({title:'Send fee reminders?',text:'412 parents will get an SMS and app notification.',confirmText:'Send reminders'}).then(function(ok){if(ok)U.notify.success('Reminders sent to 412 parents');else U.notify.info('Cancelled')})};
+  $('#dDanger').onclick=function(){U.confirm({title:'Delete this student?',text:'Aarav Sharma’s records, fees and attendance will be removed. This cannot be undone.',confirmText:'Delete',danger:true}).then(function(ok){if(ok)U.notify.error('Student deleted',{title:'Deleted'})})};
+  $('#dPrompt').onclick=function(){U.prompt({title:'Rename section',text:'Enter a new name for Class 8-B.',value:'8-B',required:true,validate:function(v){return v.length>6?'Keep it under 7 characters.':''}}).then(function(v){if(v!==null)U.notify.success('Section renamed to '+v)})};
+  $('#dNotice').onclick=function(){U.prompt({title:'Send a notice',text:'This goes to all parents of Class 8-B.',placeholder:'Type your notice…',multiline:true,required:true,confirmText:'Send notice'}).then(function(v){if(v)U.notify.success('Notice sent to 42 parents')})};
+
+  // banners
+  $('#addBanner').onclick=function(){$('#bannerBox').insertBefore(U.banner('success','Report cards for Class 10 are now live.',{title:'Published!'}),$('#bannerBox').firstChild)};
+
+  // datatable sample data
+  var first=['Aarav','Diya','Kabir','Isha','Rohan','Ananya','Vihaan','Meera','Arjun','Sana','Kiaan','Riya','Advait','Myra','Reyansh','Anika','Vivaan','Saanvi','Ishaan','Aadhya','Krish','Navya','Atharv','Pari','Dhruv','Tara','Yash','Zoya','Om','Kavya','Neil','Ira'];
+  var last=['Sharma','Verma','Reddy','Nair','Mehta','Gupta','Iyer','Joshi','Khan','Patel','Singh','Das'];
+  var status=['Active','Active','Active','Active','On leave','Fee due'];
+  var students=first.map(function(f,i){var d=new Date(2019+(i%7),(i*5)%12,1+(i*3)%27);return {id:'EWT-'+(1000+i*37),name:f+' '+last[(i*7)%last.length],cls:(4+i%7)+'-'+'ABC'[i%3],att:72+(i*13)%28,fee:(i%4===0)?0:((i*1750)%15000),joined:d.toISOString().slice(0,10),status:status[i%status.length]}});
+  var col={Active:'green','On leave':'orange','Fee due':'red'};
+  var chips=document.createElement('div'); chips.className='filters';
+  chips.innerHTML=['All','Active','On leave','Fee due'].map(function(s,i){return '<button type="button" data-f="'+s+'"'+(i?'':' class="on"')+'>'+s+'</button>'}).join('');
+  var dt=new U.DataTable('#studentsTable',{
+    title:'Students', filename:'students', pageSize:8, pageSizes:[8,16,32], selectable:true, toolbar:chips, searchPlaceholder:'Search name, ID or class…',
+    columns:[
+      {key:'name',label:'Student',render:function(r){return '<div class="who blue"><span>'+r.name.split(' ').map(function(w){return w[0]}).join('')+'</span><div>'+U.escape(r.name)+'<small>'+r.id+'</small></div></div>'},searchText:function(r){return r.name+' '+r.id}},
+      {key:'cls',label:'Class'},
+      {key:'att',label:'Attendance',type:'number',render:function(r){return '<b style="color:var(--c-'+(r.att<75?'red':'green')+')">'+r.att+'%</b>'},exportValue:function(r){return r.att+'%'}},
+      {key:'fee',label:'Fee due',type:'number',render:function(r){return r.fee?'₹'+r.fee.toLocaleString('en-IN'):'<span style="color:var(--muted)">—</span>'}},
+      {key:'joined',label:'Joined',type:'date',hideOnMobile:true,render:function(r){return new Date(r.joined).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}},
+      {key:'status',label:'Status',render:function(r){return '<span class="pill '+col[r.status]+'">'+r.status+'</span>'}},
+      {label:'',actions:true,sortable:false,export:false,render:function(){return '<div style="display:flex;gap:6px;justify-content:flex-end"><button class="act" data-action="remind" aria-label="Send reminder" title="Send reminder"><svg class="ico" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button><button class="act" data-action="delete" aria-label="Delete student" title="Delete"><svg class="ico" style="width:16px;height:16px;color:var(--c-red)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button></div>'}}
+    ],
+    data:students,
+    selectionActions:[
+      {label:'Send reminder',onClick:function(rows){U.notify.success('Reminder sent to '+rows.length+' parent'+(rows.length>1?'s':''));dt.clearSelection()}},
+      {label:'Delete selected',danger:true,onClick:function(rows){U.confirm({title:'Delete '+rows.length+' student'+(rows.length>1?'s':'')+'?',text:'Their records will be removed. This cannot be undone.',confirmText:'Delete',danger:true}).then(function(ok){if(ok){dt.removeRows(rows);U.notify.error(rows.length+' deleted',{title:'Deleted'})}})}}
+    ]
+  });
+  chips.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;chips.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});var f=b.dataset.f;dt.setFilter(f==='All'?null:function(r){return r.status===f})});
+  dt.on('action',function(e){
+    if(e.action==='remind') U.notify.success('Reminder sent to '+e.row.name+'’s parents');
+    if(e.action==='delete') U.confirm({title:'Delete '+e.row.name+'?',text:'This cannot be undone.',confirmText:'Delete',danger:true}).then(function(ok){if(ok){dt.removeRows(e.row);U.notify('Student deleted',{type:'error',action:{label:'Undo',onClick:function(){dt.addRow(e.row);U.notify.success('Restored')}}})}});
+  });
+  dt.on('export',function(e){U.notify.success(e.rows+' rows exported to CSV')});
+})();
+</script>
+</body>
+</html>

@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="../lib/ewt-ui.css">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('ewt-theme')||'light'}catch(e){}</script>
 </head>
 <body data-page="results" data-title="Exams & Results">
@@ -33,9 +34,9 @@
       </section>
 
       <section class="grid g-main">
-        <div class="card blue reveal" style="animation-delay:.2s">
+        <div class="card blue reveal" style="animation-delay:.2s;--ewt-dt-min:520px">
           <div class="card-head"><span class="hic"><svg class="ico"><use href="#i-book"/></svg></span><h2>Subject-wise marks<small id="examName">Mid-term</small></h2></div>
-          <div class="table-wrap"><table class="marks"><thead><tr><th>Subject</th><th>Marks</th><th>Class avg</th><th>Highest</th><th>Grade</th></tr></thead><tbody id="rows"></tbody></table></div>
+          <div id="marksTable"></div>
         </div>
         <div style="display:flex;flex-direction:column;gap:24px">
           <div class="card purple reveal" style="animation-delay:.25s">
@@ -62,6 +63,7 @@
   </div>
 </div>
 <nav class="bottom-nav" id="bottomNav" aria-label="Quick navigation"></nav>
+<script src="../lib/ewt-ui.js"></script>
 <script src="assets/app.js"></script>
 <script>
 (function(){
@@ -80,13 +82,25 @@ var REM={aarav:'Aarav is attentive and participates well in class. His problem-s
 function draw(){
   var e=EX[+$('#exam').value], tot=e.marks.reduce(function(a,b){return a+b},0), pct=tot/(SUBS.length);
   $('#examName').textContent=e.name; $('#kPct').textContent=pct.toFixed(1)+'%'; $('#kGrade').textContent=grade(pct)[0]; $('#kRank').textContent='#'+e.rank+' of 42'; $('#kTotal').textContent=tot+' / '+SUBS.length*100;
-  $('#rows').innerHTML=SUBS.map(function(s,i){var g=grade(e.marks[i]),m=E.subjects[s];return '<tr><td><div class="who '+m[1]+'"><span>'+m[0]+'</span>'+s+'</div></td><td><b>'+e.marks[i]+'</b> / 100</td><td>'+e.avg[i]+'</td><td>'+e.hi[i]+'</td><td><span class="grade '+g[1]+'">'+g[0]+'</span></td></tr>'}).join('');
+  var rows=SUBS.map(function(s,i){return {subject:s,marks:e.marks[i],avg:e.avg[i],hi:e.hi[i],grade:grade(e.marks[i])[0],gc:grade(e.marks[i])[1],diff:e.marks[i]-e.avg[i]}});
+  if(!window.marksDT){
+    window.marksDT=new EwtUI.DataTable('#marksTable',{title:c.name+' · '+e.name,filename:'marks-'+c.id,search:false,paging:false,printable:true,exportable:true,
+      columns:[
+        {key:'subject',label:'Subject',render:function(r){var m=E.subjects[r.subject];return '<div class="who '+m[1]+'"><span>'+m[0]+'</span>'+r.subject+'</div>'}},
+        {key:'marks',label:'Marks',type:'number',render:function(r){return '<b>'+r.marks+'</b> / 100'}},
+        {key:'avg',label:'Class avg',type:'number'},
+        {key:'diff',label:'vs avg',type:'number',render:function(r){return '<b style="color:var(--c-'+(r.diff>=0?'green':'red')+')">'+(r.diff>=0?'+':'')+r.diff+'</b>'}},
+        {key:'hi',label:'Highest',type:'number',hideOnMobile:true},
+        {key:'grade',label:'Grade',render:function(r){return '<span class="grade '+r.gc+'">'+r.grade+'</span>'}}
+      ],data:rows});
+    marksDT.on('export',function(){E.toast('Marks downloaded as CSV')});
+  } else { marksDT.o.title=c.name+' · '+e.name; marksDT.setData(rows); }
   $('#bars').innerHTML=SUBS.map(function(s,i){return '<div class="hbar"><span>'+s.replace('Social Studies','Social').replace('Mathematics','Maths')+'</span><div class="track"><i style="width:0" data-w="'+e.marks[i]+'"></i><span class="avg" style="left:'+e.avg[i]+'%"></span></div><em>'+e.marks[i]+'</em></div>'}).join('');
   E.animate();
 }
 $('#remBy').textContent=c.teacher+' · Class teacher';
 $('#remark').textContent=REM[c.id];
-$('#exam').onchange=draw; draw();
+$('#exam').onchange=function(){draw();E.toast('Showing '+this.options[this.selectedIndex].text,{type:'info'})}; draw();
 })();
 </script>
 </body>

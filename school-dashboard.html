@@ -345,7 +345,10 @@ tbody tr:hover{background:var(--surface-2)}
   .help-sheet{border-radius:24px 24px 0 0;max-height:92vh}
   .help-top{border-radius:24px 24px 0 0}
 }
+.btn-collect{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:12px;border:0;background:linear-gradient(145deg,var(--brand),var(--brand-2));color:#FFF;font:600 13px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 8px 18px rgba(122,79,0,.25)}
+#filters{margin:0}
 </style>
+<link rel="stylesheet" href="lib/ewt-ui.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -373,6 +376,7 @@ tbody tr:hover{background:var(--surface-2)}
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-mega" viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
     <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
     <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol>
     <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></symbol>
@@ -574,16 +578,12 @@ tbody tr:hover{background:var(--surface-2)}
         <div class="card-head">
           <span class="hic"><svg class="ico"><use href="#i-card"/></svg></span>
           <h2>Recent Fee Payments<small>Latest transactions</small></h2>
-          <div class="filters right" id="filters">
-            <button class="on" data-f="all">All</button><button data-f="Paid">Paid</button><button data-f="Partial">Partial</button><button data-f="Pending">Pending</button>
-          </div>
+          <button class="btn-collect right" id="collectBtn" type="button"><svg class="ico" style="width:18px;height:18px"><use href="#i-plus"/></svg>Record payment</button>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Student</th><th>Class</th><th>Receipt</th><th>Date</th><th>Mode</th><th>Amount</th><th>Status</th><th></th></tr></thead>
-            <tbody id="tbody"></tbody>
-          </table>
+        <div class="filters" id="filters">
+          <button class="on" data-f="all">All</button><button data-f="Paid">Paid</button><button data-f="Partial">Partial</button><button data-f="Pending">Pending</button>
         </div>
+        <div id="payTable"></div>
       </section>
     </main>
   </div>
@@ -598,6 +598,7 @@ tbody tr:hover{background:var(--surface-2)}
   <a href="#" id="moreBtn"><svg class="ico"><use href="#i-menu"/></svg>More</a>
 </nav>
 
+<script src="lib/ewt-ui.js"></script>
 <script>
 (function(){
   var $=function(s){return document.querySelector(s)}, $$=function(s){return document.querySelectorAll(s)};
@@ -717,22 +718,54 @@ tbody tr:hover{background:var(--surface-2)}
   }});
   addEventListener('resize',function(){clearTimeout(window.__r);window.__r=setTimeout(drawChart,120)});
 
-  /* ---- Payments table (sample data) ---- */
-  var rows=[
-    ['Aarav Sharma','AS','blue','8-B','#RC-2291','07 Dec','UPI',12500,'Paid'],
-    ['Priya Kapoor','PK','orange','5-A','#RC-2290','07 Dec','Card',9800,'Paid'],
-    ['Rohan Mehta','RM','green','10-C','#RC-2289','06 Dec','Cash',15000,'Partial'],
-    ['Sana Noor','SN','red','3-B','#RC-2288','06 Dec','UPI',7200,'Pending'],
-    ['Vihaan Gupta','VG','purple','7-A','#RC-2287','05 Dec','Net banking',11400,'Paid']
-  ];
+  /* ---- Payments — EwtUI.DataTable (sample data) ---- */
+  var U=window.EwtUI;
+  var names=[['Aarav Sharma','8-B'],['Priya Kapoor','5-A'],['Rohan Mehta','10-C'],['Sana Noor','3-B'],['Vihaan Gupta','7-A'],['Isha Reddy','10-A'],['Kabir Verma','9-C'],['Ananya Nair','10-B'],['Meera Joshi','8-A'],['Arjun Singh','6-B'],['Zoya Khan','4-A'],['Dhruv Patel','9-A'],['Tara Das','7-C'],['Om Iyer','5-C'],['Kavya Rao','6-A'],['Neil Bose','8-C'],['Pari Menon','3-A'],['Yash Kulkarni','10-A']];
+  var modes=['UPI','Card','Cash','UPI','Net banking','UPI'], sts=['Paid','Paid','Partial','Paid','Pending','Paid'], cols=['blue','orange','green','red','purple'];
+  var pays=names.map(function(n,i){var d=new Date(2026,11,7-Math.floor(i/2));return {name:n[0],cls:n[1],rc:'RC-'+(2291-i),date:d.toISOString().slice(0,10),mode:modes[i%modes.length],amount:[12500,9800,15000,7200,11400,8600,13200,6400,9900,10800][i%10],status:sts[i%sts.length],color:cols[i%cols.length]}});
   var sCls={Paid:'green',Partial:'orange',Pending:'red'};
-  function drawRows(f){
-    $('#tbody').innerHTML=rows.filter(function(r){return f==='all'||r[8]===f}).map(function(r){
-      return '<tr><td><div class="who '+r[2]+'"><span>'+r[1]+'</span><div>'+r[0]+'<small>Roll · '+r[4].slice(-3)+'</small></div></div></td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td><td>'+r[6]+'</td><td><b>'+inr(r[7])+'</b></td><td><span class="pill '+sCls[r[8]]+'">'+r[8]+'</span></td><td><button class="act" aria-label="More options"><svg class="ico" style="width:16px;height:16px"><use href="#i-dots"/></svg></button></td></tr>';
-    }).join('');
-  }
-  $$('#filters button').forEach(function(b){b.onclick=function(){$$('#filters button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');drawRows(b.dataset.f)}});
-  drawRows('all');
+  function ini(n){return n.split(' ').map(function(w){return w[0]}).join('').slice(0,2)}
+  function fd(iso){var d=new Date(iso);return String(d.getDate()).padStart(2,'0')+' '+M[d.getMonth()].slice(0,3)}
+  function ico(n,c){return '<svg class="ico" style="width:16px;height:16px'+(c?';color:'+c:'')+'"><use href="#i-'+n+'"/></svg>'}
+  var dt=new U.DataTable('#payTable',{
+    title:'Fee payments', filename:'fee-payments', pageSize:6, pageSizes:[6,12,24], toolbar:$('#filters'), searchPlaceholder:'Search student, class or receipt…',
+    sort:{key:'date',dir:'desc'},
+    columns:[
+      {key:'name',label:'Student',searchText:function(r){return r.name+' '+r.rc+' '+r.cls},render:function(r){return '<div class="who '+r.color+'"><span>'+ini(r.name)+'</span><div>'+U.escape(r.name)+'<small>Class '+r.cls+'</small></div></div>'}},
+      {key:'cls',label:'Class',hideOnMobile:true},
+      {key:'rc',label:'Receipt',render:function(r){return '#'+r.rc}},
+      {key:'date',label:'Date',type:'date',render:function(r){return fd(r.date)},exportValue:function(r){return fd(r.date)}},
+      {key:'mode',label:'Mode',hideOnMobile:true},
+      {key:'amount',label:'Amount',type:'number',render:function(r){return '<b>'+inr(r.amount)+'</b>'}},
+      {key:'status',label:'Status',render:function(r){return '<span class="pill '+sCls[r.status]+'">'+r.status+'</span>'}},
+      {label:'',actions:true,sortable:false,export:false,render:function(r){return '<div style="display:flex;gap:6px;justify-content:flex-end">'+(r.status!=='Paid'?'<button class="act" data-action="remind" title="Send reminder" aria-label="Send reminder to '+U.escape(r.name)+'’s parents">'+ico('bell')+'</button>':'<button class="act" data-action="receipt" title="Download receipt" aria-label="Download receipt '+r.rc+'">'+ico('doc')+'</button>')+'<button class="act" data-action="delete" title="Delete" aria-label="Delete payment '+r.rc+'">'+ico('x','var(--c-red)')+'</button></div>'}}
+    ],
+    data:pays
+  });
+  dt.on('export',function(e){U.notify.success(e.rows+' payments exported to CSV')});
+  dt.on('action',function(e){var r=e.row;
+    if(e.action==='remind') U.notify.success('Fee reminder sent to '+r.name+'’s parents by SMS and app',{title:'Reminder sent'});
+    if(e.action==='receipt') U.notify.info('Receipt #'+r.rc+' is ready to download',{title:'Receipt'});
+    if(e.action==='delete') U.confirm({title:'Delete payment #'+r.rc+'?',text:inr(r.amount)+' from '+r.name+' will be removed from the records.',confirmText:'Delete',danger:true}).then(function(ok){if(!ok)return;dt.removeRows(r);U.notify('Payment #'+r.rc+' deleted',{type:'error',title:'Deleted',duration:6000,action:{label:'Undo',onClick:function(){dt.addRow(r);U.notify.success('Payment restored')}}})});
+  });
+  $$('#filters button').forEach(function(b){b.onclick=function(){$$('#filters button').forEach(function(x){x.classList.remove('on')});b.classList.add('on');var f=b.dataset.f;dt.setFilter(f==='all'?null:function(r){return r.status===f})}});
+  $('.search input').oninput=function(e){dt.search(e.target.value)};
+  $('#collectBtn').onclick=function(){
+    U.prompt({title:'Record a payment',text:'Enter the amount received in cash for Aarav Sharma (8-B).',inputType:'number',placeholder:'Amount in ₹',required:true,confirmText:'Save payment',validate:function(v){return +v>0?'':'Enter an amount greater than 0.'}}).then(function(v){
+      if(v===null) return; var d=new Date();
+      dt.addRow({name:'Aarav Sharma',cls:'8-B',rc:'RC-'+(2292+dt.data.length),date:d.toISOString().slice(0,10),mode:'Cash',amount:+v,status:'Paid',color:'blue'});
+      U.notify.success(inr(+v)+' recorded for Aarav Sharma',{title:'Payment saved'});
+    });
+  };
+  /* Quick actions + sidebar card use the alert library */
+  $$('.qa').forEach(function(a){a.addEventListener('click',function(e){
+    var t=a.textContent.trim(); e.preventDefault();
+    if(t==='Send Notice') U.prompt({title:'Send a notice',text:'This goes to all parents and staff.',multiline:true,placeholder:'Type your notice…',required:true,confirmText:'Send notice'}).then(function(v){if(v)U.notify.success('Notice sent to 997 parents and 89 staff',{title:'Notice sent'})});
+    else if(t==='Collect Fee') $('#collectBtn').click();
+    else if(t==='Attendance') U.confirm({type:'question',title:'Mark everyone present?',text:'All 997 students will be marked present for today. You can change individual students after.',confirmText:'Mark present'}).then(function(ok){if(ok)U.notify.success('Attendance saved for today',{title:'Attendance'})});
+    else U.notify.info(t+' opens here in the full app.',{title:t});
+  })});
+  var sc=document.querySelector('.promo a'); if(sc) sc.onclick=function(e){e.preventDefault();U.confirm({type:'info',title:'Send fee reminders?',text:'412 parents with pending Term 3 fees will get an SMS and app notification.',confirmText:'Send reminders'}).then(function(ok){if(ok)U.notify.success('Reminders sent to 412 parents',{title:'Done'})})};
 
   /* ---- Init theme ---- */
   var saved; try{saved=localStorage.getItem('ewt-theme')}catch(e){}
